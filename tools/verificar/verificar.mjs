@@ -27,6 +27,7 @@ import { tomarFotoRutinas, UI_ORBITA as UI_ORBITA_RUTINAS, ARCHIVO_ANTES_RUTINAS
 import { tomarFotoProgreso, UI_ORBITA as UI_ORBITA_PROGRESO, ARCHIVO_ANTES_PROGRESO } from './foto-progreso.mjs';
 import { tomarFotoSesion, UI_ORBITA as UI_ORBITA_SESION, ARCHIVO_ANTES_SESION } from './foto-sesion.mjs';
 import { tomarFotoHojas, UI_ORBITA as UI_ORBITA_HOJAS, ARCHIVO_ANTES_HOJAS } from './foto-hojas.mjs';
+import { comprobarInstalabilidad } from './instalabilidad.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -2180,6 +2181,15 @@ async function main() {
     await page.waitForSelector(SEL.vistaTitulo, { state: 'visible', timeout: 15000 });
     await capturar(page, 'offline-390.png');
     await context.setOffline(false);
+  });
+
+  // ---------- Instalación como PWA (requisitos estáticos) ----------
+  // Manifest, íconos 192/512/maskable con su tamaño real, service worker
+  // activo y los 143 archivos de PRECACHE_URLS respondiendo 200. No mide la
+  // decisión de Chrome (Playwright no la evalúa); ver instalabilidad.mjs.
+  await prueba('Instalación · manifest, íconos, service worker y precaché cumplen los requisitos de la PWA', async () => {
+    const { problemas } = await comprobarInstalabilidad(browser, BASE);
+    if (problemas.length) throw new Error(problemas.join(' | '));
   });
 
   // ---------- Componentes Órbita (muestra fuera de la app) ----------
