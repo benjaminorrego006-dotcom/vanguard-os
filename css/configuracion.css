@@ -1,0 +1,26 @@
+/* =====================================================================
+   CONFIGURACIÓN (Órbita, Fase 10a) — js/views/configuracion.js
+   ---------------------------------------------------------------------
+   Una columna centrada y angosta, con las secciones agrupadas bajo un
+   rótulo. Neutra (.o-mod-notas): sin color de módulo propio. Las tarjetas
+   (.o-card), botones, campos y chips son de orbita.css; el contenedor de
+   vista (.o-vista), de hoy.css. Aquí solo lo propio de Configuración, con
+   tokens --o-*.
+   ===================================================================== */
+
+.o-cfg { max-width: var(--o-content-narrow); }
+.o-cfg > .o-mod-cab { margin-bottom: var(--o-sp-5); }
+
+/* --- Grupos: un rótulo y sus tarjetas --- */
+.o-cfg-grupo { display: grid; gap: var(--o-sp-3); min-width: 0; }
+.o-cfg-grupo + .o-cfg-grupo, .o-cfg-grupo + .o-cfg-seccion { margin-top: var(--o-sp-5); }
+.o-cfg-grupo > .o-rotulo { padding-inline: var(--o-sp-1); }
+
+/* --- Sección (tarjeta) --- */
+.o-cfg-seccion { min-width: 0; }
+.o-cfg-sub { margin-bottom: var(--o-sp-4); }
+.o-cfg-marca { color: var(--o-text); font-weight: var(--o-fw-bold); }
+
+/* --- Apariencia: dos opciones que se reparten el ancho --- */
+.o-cfg-temas { flex-wrap: nowrap; }
+.o-cfg-temas .o-chip { flex: 1; justify-content: center; }

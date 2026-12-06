@@ -24,14 +24,19 @@ import { temaActual, aplicarTema, colorTexto } from '../utils/tema.js';
 
 const NIVEL_LABELS = { 'menos-1': 'Menos de 1 año', '1-3': '1 a 3 años', 'mas-3': 'Más de 3 años' };
 
+// Fase 10a: cada sección es una tarjeta Órbita (.o-card). Los data-foto son
+// los que lee tools/verificar/foto-configuracion.mjs.
 function seccion(titulo, subtitulo, contenidoHtml) {
   return `
-    <div class="card" style="padding: 18px 20px; margin-bottom: 16px; border-radius: 18px;">
-      <h3 style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px 0;">${escapeHtml(titulo)}</h3>
-      ${subtitulo ? `<p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 14px 0;">${subtitulo}</p>` : ''}
+    <section class="o-card o-cfg-seccion" data-foto="cfg-seccion">
+      <div class="o-card-cab"><h3 class="o-card-titulo" data-foto="cfg-titulo">${escapeHtml(titulo)}</h3></div>
+      ${subtitulo ? `<p class="o-card-texto o-cfg-sub" data-foto="cfg-sub">${subtitulo}</p>` : ''}
       ${contenidoHtml}
-    </div>`;
+    </section>`;
 }
+
+// Un grupo de secciones con su rótulo (Fase 10a: mismo orden de siempre).
+const grupoAbre = (id, rotulo) => `<section class="o-cfg-grupo" aria-labelledby="${id}"><h2 class="o-rotulo" id="${id}" data-foto="cfg-grupo">${rotulo}</h2>`;
 
 // Secundario: recto y con borde, mismas medidas que el principal (4.3).
 const btnSecundario = (id, texto) => `<button id="${id}" type="button" class="btn-secundario tappable">${escapeHtml(texto)}</button>`;
@@ -80,18 +85,21 @@ export async function render() {
       persistMsg = 'Este navegador no soporta almacenamiento persistente. Exporta respaldos seguido para no perder tu progreso.';
     }
     return `
-      <p style="color: ${colorTexto(backupColor)}; font-size: 13px; margin: 0 0 8px 0; font-weight: 600;">${backupMsg}</p>
-      <p style="color: var(--text-secondary); font-size: 12px; margin: 0 0 16px 0;">${persistMsg}</p>
+      <p data-foto="cfg-estado" style="color: ${colorTexto(backupColor)}; font-size: 13px; margin: 0 0 8px 0; font-weight: 600;">${backupMsg}</p>
+      <p data-foto="cfg-estado" style="color: var(--text-secondary); font-size: 12px; margin: 0 0 16px 0;">${persistMsg}</p>
     `;
   })();
 
   return `
-    <div style="padding: 20px 20px 0 20px; font-family: var(--font-body);">
-      <div style="margin-bottom: 20px;">
-        <h1 style="font-size: 30px; font-weight: 800; margin: 0; color: var(--text-primary); letter-spacing: -0.5px;">Configuración</h1>
-        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Perfil, seguridad, respaldos y preferencias.</div>
-      </div>
+    <div class="o-vista o-cfg o-mod-notas">
+      <header class="o-mod-cab">
+        <div>
+          <h1 class="o-mod-titulo" data-foto="cfg-cab-titulo">Configuración</h1>
+          <p class="o-mod-sub" data-foto="cfg-cab-sub">Perfil, seguridad, respaldos y preferencias.</p>
+        </div>
+      </header>
 
+      ${grupoAbre('cfg-g-cuenta', 'Cuenta y respaldos')}
       ${seccion('Cuenta', 'Sincroniza tus datos entre dispositivos con email y contraseña. Es opcional — la app sigue funcionando 100% offline sin esto.', `
         <div id="cfg-auth-container">${renderAuthSection(authSession, estadoSync.ultimaSyncTs)}</div>
       `)}
@@ -120,9 +128,12 @@ export async function render() {
         </div>
       `)}
 
+      </section>
+
+      ${grupoAbre('cfg-g-preferencias', 'Preferencias')}
       ${seccion('Apariencia', 'Órbita usa el color de cada módulo y luces de fondo. Sobrio deja el fondo neutro y el color solo en anillos y estados. Se guarda en este dispositivo.', `
-        <div class="segmented-control" role="radiogroup" aria-label="Tema">
-          ${[['color', 'Órbita'], ['gris', 'Sobrio']].map(([t, etiqueta]) => `<button type="button" class="cfg-tema-btn tappable${temaActual() === t ? ' active' : ''}" role="radio" aria-checked="${temaActual() === t}" data-tema="${t}" style="min-height: 44px;">${etiqueta}</button>`).join('')}
+        <div class="o-chips o-cfg-temas" role="radiogroup" aria-label="Tema">
+          ${[['color', 'Órbita'], ['gris', 'Sobrio']].map(([t, etiqueta]) => `<button type="button" class="o-chip cfg-tema-btn" role="radio" aria-checked="${temaActual() === t}" data-tema="${t}">${etiqueta}</button>`).join('')}
         </div>
       `)}
 
@@ -139,7 +150,7 @@ export async function render() {
         </details>
       `)}
 
-      ${seccion('Perfil', escapeHtml(perfilResumen), btnSecundario('btn-cfg-perfil', 'Editar perfil'))}
+      ${seccion('Perfil', escapeHtml(perfilResumen), `<button id="btn-cfg-perfil" type="button" class="o-btn o-btn--secundario o-btn--bloque">Editar perfil</button>`)}
 
       ${seccion('Entrenamiento', escapeHtml(nivelResumen), `
         ${btnSecundario('btn-cfg-nivel', 'Editar nivel declarado')}
@@ -170,6 +181,9 @@ export async function render() {
         <button id="btn-cfg-rule-save" type="button" class="btn-primary tappable" style="background: var(--accent-primary); color: #000;">Guardar regla</button>
       `)}
 
+      </section>
+
+      ${grupoAbre('cfg-g-seguridad', 'Seguridad y privacidad')}
       ${seccion('Seguridad', 'Bloquea la app con un PIN de 4 dígitos. Si lo olvidas, la única recuperación es borrar los datos del dispositivo y restaurarlos desde un respaldo — por eso exportamos uno automáticamente antes de activarlo.', `
         <div id="cfg-pin-container">${renderPinSecuritySection()}</div>
       `)}
@@ -181,6 +195,9 @@ export async function render() {
         </label>
       `) : ''}
 
+      </section>
+
+      ${grupoAbre('cfg-g-datos', 'Datos')}
       ${seccion('Datos de prueba', 'Carga unos 60 días de datos de ejemplo en los 4 módulos para ver la app funcionando. Borra todo lo que haya en este dispositivo.', authSession?.user
         // Con sesión de Supabase, los datos de ejemplo se subirían a la sync.
         ? `<button id="btn-cfg-demo" type="button" class="btn-secundario" disabled>Cierra sesión para usar datos de prueba</button>`
@@ -190,11 +207,10 @@ export async function render() {
         <button id="btn-cfg-wipe" type="button" class="btn-secundario peligro tappable">Borrar todos los datos</button>
       `)}
 
+      </section>
+
       ${seccion('Acerca de', null, `
-        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
-          <strong style="color: var(--text-primary);">Vanguard OS</strong> — tu sistema operativo personal.<br>
-          Progressive Web App · datos 100% locales en este dispositivo.
-        </div>
+        <p class="o-card-texto"><strong class="o-cfg-marca">Vanguard OS</strong> — tu sistema operativo personal.<br>Progressive Web App · datos 100% locales en este dispositivo.</p>
       `)}
     </div>
     ${renderProfileForm()}
@@ -262,9 +278,7 @@ export function mountListeners() {
   document.querySelectorAll('.cfg-tema-btn').forEach(btn => btn.addEventListener('click', () => {
     const t = aplicarTema(btn.dataset.tema);
     document.querySelectorAll('.cfg-tema-btn').forEach(b => {
-      const activo = b.dataset.tema === t;
-      b.classList.toggle('active', activo);
-      b.setAttribute('aria-checked', String(activo));
+      b.setAttribute('aria-checked', String(b.dataset.tema === t));
     });
   }));
 

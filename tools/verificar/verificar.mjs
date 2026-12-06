@@ -1503,6 +1503,75 @@ async function main() {
     afirmar(difs.length === 0, `${difs.length} diferencias: ${difs.slice(0, 3).join(' | ')}`);
   });
 
+  await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {
+    // Lo ya migrado a Órbita. Cada commit de la Fase 10a suma sus secciones
+    // aquí; las que siguen en MK III todavía no se miden.
+    const MIGRADAS = ['Apariencia', 'Perfil', 'Acerca de'];
+    const GRUPOS = ['Cuenta y respaldos', 'Preferencias', 'Seguridad y privacidad', 'Datos'];
+    const ORDEN = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Datos de prueba', 'Datos', 'Acerca de'];
+    try {
+      for (const tema of ['color', 'gris']) {
+        await page.evaluate((t) => localStorage.setItem('vg-tema', t), tema);
+        for (const vp of VIEWPORTS) {
+          await page.setViewportSize({ width: vp.width, height: vp.height });
+          await page.reload();
+          await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
+          await irA(page, 'configuracion');
+          const donde = `${tema} ${vp.nombre}`;
+          const grupos = await page.$$eval('.o-cfg h2.o-rotulo', (hs) => hs.map((h) => h.textContent.trim()));
+          afirmar(JSON.stringify(grupos) === JSON.stringify(GRUPOS), `${donde}: grupos ${JSON.stringify(grupos)}`);
+          const secciones = await page.$$eval('.o-cfg [data-foto="cfg-titulo"]', (hs) => hs.map((h) => h.textContent.trim()));
+          afirmar(JSON.stringify(secciones) === JSON.stringify(ORDEN), `${donde}: orden de las secciones ${JSON.stringify(secciones)}`);
+          // Una columna centrada: ni más ancha que --o-content-narrow ni pegada a un borde.
+          // Contra #view-root, no contra la ventana: desde 768 px el riel ocupa el lado izquierdo.
+          const caja = await page.$eval('.o-cfg', (e) => { const r = e.getBoundingClientRect(); const p = e.parentElement.getBoundingClientRect(); return { izq: Math.round(r.left - p.left), der: Math.round(p.right - r.right), ancho: Math.round(r.width) }; });
+          afirmar(Math.abs(caja.izq - caja.der) <= 1 && caja.ancho <= 720, `${donde}: columna ${JSON.stringify(caja)}`);
+          const sinChaflan = await page.$$eval('.o-cfg .o-card', (cs) => cs.every((c) => getComputedStyle(c).clipPath === 'none'));
+          afirmar(sinChaflan, `${donde}: una tarjeta con chaflán`);
+          // Marca lo migrado para medirlo (la cabecera, los rótulos y las tarjetas de MIGRADAS).
+          await page.evaluate((nombres) => {
+            document.querySelectorAll('.o-cfg > .o-mod-cab, .o-cfg h2.o-rotulo').forEach((e) => e.setAttribute('data-verif', ''));
+            document.querySelectorAll('.o-cfg [data-foto="cfg-seccion"]').forEach((c) => {
+              if (nombres.includes(c.querySelector('[data-foto="cfg-titulo"]').textContent.trim())) c.setAttribute('data-verif', '');
+            });
+          }, MIGRADAS);
+          const chicos = await page.$$eval('[data-verif] :is(button, a, input, select, summary), [data-verif]:is(button, a)', (bs) => bs.filter((b) => {
+            const r = b.getBoundingClientRect();
+            return r.width > 0 && (r.width < 44 || r.height < 44);
+          }).map((b) => `${b.getAttribute('aria-label') || b.textContent.trim()} (${Math.round(b.getBoundingClientRect().width)}×${Math.round(b.getBoundingClientRect().height)})`));
+          afirmar(chicos.length === 0, `${donde}: objetivos bajo 44 px: ${chicos.slice(0, 3).join(', ')}`);
+          const fallas = await fallasContraste(page, '[data-verif], [data-verif] *');
+          afirmar(fallas.length === 0, `${donde}: «${fallas[0]?.texto}» ${fallas[0]?.q}:1`);
+          await page.screenshot({ path: path.join(SALIDA, `configuracion-${tema}-${vp.nombre}.png`), fullPage: true });
+        }
+      }
+      // El tema se cambia con las dos opciones y se conserva al recargar (390, color).
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => localStorage.setItem('vg-tema', 'color'));
+      await page.reload();
+      await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
+      await irA(page, 'configuracion');
+      await page.locator('.cfg-tema-btn[data-tema="gris"]').click();
+      afirmar(await page.evaluate(() => document.documentElement.dataset.tema === 'gris'), 'Sobrio no aplicó el tema');
+      afirmar(await page.$eval('.cfg-tema-btn[data-tema="gris"]', (b) => b.getAttribute('aria-checked') === 'true'), 'Sobrio no quedó marcado');
+      await page.reload();
+      await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
+      afirmar(await page.evaluate(() => document.documentElement.dataset.tema === 'gris'), 'el tema no se conservó al recargar');
+      // «Editar perfil» (ahora .o-btn) sigue abriendo su hoja y atrás la cierra.
+      await irA(page, 'configuracion');
+      await page.locator('#btn-cfg-perfil').click();
+      await abierta('#profile-modal');
+      await page.goBack();
+      await cerrada('#profile-modal');
+      afirmar(await page.evaluate(() => window.appRouter.currentView === 'configuracion'), 'atrás en la hoja de perfil sacó de Configuración');
+    } finally {
+      await page.evaluate(() => localStorage.setItem('vg-tema', 'color'));
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.reload();
+      await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
+    }
+  });
+
   // ---------- Entreno (Órbita, Fase 9a) ----------
   await prueba('Entreno · cifras de Inicio idénticas a la foto de antes de la Fase 9', async () => {
     // Contexto propio (datos demo y reloj de foto-entreno.mjs), leído por la interfaz Órbita.

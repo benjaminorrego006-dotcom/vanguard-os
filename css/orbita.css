@@ -178,7 +178,7 @@ textarea.o-input { min-height: calc(var(--o-touch) * 2); padding: var(--o-sp-3) 
 :is(a, button).o-chip { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :is(a, button).o-chip:hover { border-color: var(--o-line-strong); color: var(--o-text); }
 .o-chip:focus-visible { outline: none; box-shadow: var(--o-focus); }
-.o-chip[aria-pressed="true"], .o-chip[aria-current="true"] {
+.o-chip[aria-pressed="true"], .o-chip[aria-current="true"], .o-chip[aria-checked="true"] {
   background: var(--o-mod-soft, var(--o-surface-3)); border-color: var(--o-mod, var(--o-line-strong));
   color: var(--o-mod-t, var(--o-text));
 }

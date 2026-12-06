@@ -373,6 +373,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-sp-6: 24px; --o-sp-7: 32px; --o-sp-8: 40px; --o-sp-9: 48px; --o-sp-10: 64px;
   --o-gutter: 18px;         /* margen lateral en celular; tablet y PC usan --o-sp-6 / --o-sp-7 */
   --o-content-max: 1200px;  /* ancho máximo del contenido en PC */
+  --o-content-narrow: 720px; /* ancho de una vista de una sola columna (Configuración) */
 
   /* --- Tamaños de interfaz --- */
   --o-touch: 44px;          /* objetivo táctil mínimo */

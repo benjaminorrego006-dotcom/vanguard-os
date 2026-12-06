@@ -95,8 +95,30 @@ export const UI_MK3 = {
   }
 };
 
-// Interfaz Órbita (Fase 10a): cada commit de la fase la va completando.
-export const UI_ORBITA = UI_MK3;
+// Interfaz Órbita (Fase 10a): las secciones y sus textos llevan data-foto en
+// la vista. Lo demás (temas, recordatorios, diagnóstico) se lee igual que en
+// MK III hasta que su commit lo migre y cambie su lector.
+export const UI_ORBITA = {
+  ...UI_MK3,
+  nombre: 'orbita',
+  secciones: () => {
+    const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
+    const f = (k, raiz = document) => raiz.querySelector(`[data-foto="${k}"]`);
+    return {
+      titulo: t(f('cfg-cab-titulo')),
+      subtitulo: t(f('cfg-cab-sub')),
+      // La foto de antes leyó los `p` que cuelgan de la tarjeta: `subtitulo`
+      // era el primero (en Respaldos, sin subtítulo, el estado) y `parrafos`
+      // los incluía todos, subtítulo incluido. Se arma la misma forma.
+      lista: [...document.querySelectorAll('[data-foto="cfg-seccion"]')].map((c) => {
+        const sub = t(f('cfg-sub', c));
+        const estados = [...c.querySelectorAll('[data-foto="cfg-estado"]')].map(t);
+        const parrafos = [...(sub === null ? [] : [sub]), ...estados];
+        return { titulo: t(f('cfg-titulo', c)), subtitulo: parrafos[0] ?? null, parrafos };
+      })
+    };
+  }
+};
 
 // Lo que tiene cada id, sin depender de cómo se dibuja.
 function leerIds(ids) {
