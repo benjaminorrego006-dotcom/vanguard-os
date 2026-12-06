@@ -1601,25 +1601,55 @@ async function main() {
       await page.goBack();
       await cerrada('#nivel-onboarding-modal');
       afirmar(await page.evaluate(() => window.appRouter.currentView === 'configuracion'), 'atrás en la hoja de nivel sacó de Configuración');
-      // Con el teclado se llega al descanso, a los tres porcentajes y a sus botones, y su foco se ve.
-      // En color: en sobrio los botones primarios (.o-btn--primario) no muestran el anillo de foco
-      // (orbita.css: html[data-tema="gris"] .o-btn--primario pone box-shadow: none y le gana a
-      // :focus-visible); está anotado en rediseno-total.md, Fase 10a, a la espera de decisión.
-      await page.locator('.cfg-tema-btn[data-tema="color"]').click();
-      await page.evaluate(() => document.activeElement?.blur());
+      // Con el teclado se llega al descanso, a los tres porcentajes y a sus botones, y su foco se ve (color y sobrio).
       const faltaFoco = [];
-      for (const id of ['cfg-rest-timer', 'btn-cfg-rest-timer', 'cfg-rule-needs', 'cfg-rule-wants', 'cfg-rule-savings', 'btn-cfg-rule-save']) {
-        let visto = null;
-        for (let i = 0; i < 80 && visto === null; i++) {
-          await page.keyboard.press('Tab');
-          visto = await page.evaluate((x) => { const a = document.activeElement; if (a?.id !== x) return null; const cs = getComputedStyle(a); return cs.boxShadow !== 'none' || (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0); }, id);
+      for (const tema of ['color', 'gris']) {
+        await page.locator(`.cfg-tema-btn[data-tema="${tema}"]`).click();
+        await page.evaluate(() => document.activeElement?.blur());
+        for (const id of ['cfg-rest-timer', 'btn-cfg-rest-timer', 'cfg-rule-needs', 'cfg-rule-wants', 'cfg-rule-savings', 'btn-cfg-rule-save']) {
+          let visto = null;
+          for (let i = 0; i < 80 && visto === null; i++) {
+            await page.keyboard.press('Tab');
+            visto = await page.evaluate((x) => { const a = document.activeElement; if (a?.id !== x) return null; const cs = getComputedStyle(a); return cs.boxShadow !== 'none' || (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0); }, id);
+          }
+          if (visto !== true) faltaFoco.push(`${id} (${tema})`);
         }
-        if (visto !== true) faltaFoco.push(id);
       }
       afirmar(faltaFoco.length === 0, `sin foco visible (o inalcanzables con Tab): ${faltaFoco.join(', ')}`);
     } finally {
       await page.evaluate(() => localStorage.setItem('vg-tema', 'color'));
       await page.setViewportSize({ width: 390, height: 844 });
+      await page.reload();
+      await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
+    }
+  });
+
+  await prueba('Sobrio · el botón principal de Hábitos, Finanzas y Plan muestra el anillo de foco con el teclado', async () => {
+    // En sobrio, .o-btn--primario pierde el color del módulo y su sombra de color; el anillo de
+    // foco es una box-shadow y no debe perderse con ella (orbita.css).
+    const PRINCIPALES = [['habitos', '#btn-new-habito'], ['finanzas', '#btn-fab-gasto'], ['tareas', '#btn-new-task']];
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => localStorage.setItem('vg-tema', 'gris'));
+      await page.reload();
+      await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
+      const fallas = [];
+      for (const [vista, id] of PRINCIPALES) {
+        await irA(page, vista);
+        await page.waitForSelector(id, { state: 'visible' });
+        await page.evaluate(() => document.activeElement?.blur());
+        let visto = null;
+        const recorrido = [];
+        for (let i = 0; i < 80 && visto === null; i++) {
+          await page.keyboard.press('Tab');
+          const r = await page.evaluate((x) => { const a = document.activeElement; const nom = a ? `${a.tagName.toLowerCase()}${a.id ? '#' + a.id : ''}` : 'null'; if (!a || '#' + a.id !== x) return { nom, visto: null }; const cs = getComputedStyle(a); return { nom, visto: cs.boxShadow !== 'none' || (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) }; }, id);
+          recorrido.push(r.nom); visto = r.visto;
+        }
+        if (visto !== true) fallas.push(`${vista}: ${id} ${visto === null ? `no se alcanza con Tab (recorrido: ${recorrido.slice(0, 8).join(' ')}…)` : 'no muestra foco'}`);
+      }
+      afirmar(fallas.length === 0, `en sobrio, ${fallas.join(' | ')}`);
+    } finally {
+      await page.evaluate(() => localStorage.setItem('vg-tema', 'color'));
       await page.reload();
       await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
     }
