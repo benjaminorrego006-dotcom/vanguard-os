@@ -158,32 +158,32 @@ export async function render() {
       ${seccion('Perfil', escapeHtml(perfilResumen), `<button id="btn-cfg-perfil" type="button" class="o-btn o-btn--secundario o-btn--bloque">Editar perfil</button>`)}
 
       ${seccion('Entrenamiento', escapeHtml(nivelResumen), `
-        ${btnSecundario('btn-cfg-nivel', 'Editar nivel declarado')}
-        <div class="input-group" style="margin-top: 16px; margin-bottom: 0;">
+        <button id="btn-cfg-nivel" type="button" class="o-btn o-btn--secundario o-btn--bloque">Editar nivel declarado</button>
+        <div class="o-campo o-cfg-campo">
           <label for="cfg-rest-timer">Descanso entre series (segundos)</label>
-          <div style="display: flex; gap: 10px;">
-            <input type="number" inputmode="numeric" id="cfg-rest-timer" value="${restTimerSecs}" min="15" style="flex: 1; min-width: 0;">
-            <button id="btn-cfg-rest-timer" type="button" class="btn-primary tappable" style="background: var(--accent-primary); color: #000; flex-shrink: 0; width: auto; padding: 0 18px;">Guardar</button>
+          <div class="o-cfg-fila">
+            <input type="number" inputmode="numeric" id="cfg-rest-timer" class="o-input o-num" value="${restTimerSecs}" min="15">
+            <button id="btn-cfg-rest-timer" type="button" class="o-btn o-btn--primario">Guardar</button>
           </div>
         </div>
       `)}
 
       ${seccion('Presupuesto', 'Regla de asignación mensual — los porcentajes deben sumar exactamente 100.', `
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-          <div class="input-group" style="margin-bottom: 0;">
+        <div class="o-cfg-trio">
+          <div class="o-campo">
             <label for="cfg-rule-needs">Necesidades %</label>
-            <input type="number" inputmode="numeric" id="cfg-rule-needs" value="${Math.round(rule.needs * 100)}" min="0" max="100">
+            <input type="number" inputmode="numeric" id="cfg-rule-needs" class="o-input o-num" value="${Math.round(rule.needs * 100)}" min="0" max="100">
           </div>
-          <div class="input-group" style="margin-bottom: 0;">
+          <div class="o-campo">
             <label for="cfg-rule-wants">Deseos %</label>
-            <input type="number" inputmode="numeric" id="cfg-rule-wants" value="${Math.round(rule.wants * 100)}" min="0" max="100">
+            <input type="number" inputmode="numeric" id="cfg-rule-wants" class="o-input o-num" value="${Math.round(rule.wants * 100)}" min="0" max="100">
           </div>
-          <div class="input-group" style="margin-bottom: 0;">
+          <div class="o-campo">
             <label for="cfg-rule-savings">Ahorro %</label>
-            <input type="number" inputmode="numeric" id="cfg-rule-savings" value="${Math.round(rule.savings * 100)}" min="0" max="100">
+            <input type="number" inputmode="numeric" id="cfg-rule-savings" class="o-input o-num" value="${Math.round(rule.savings * 100)}" min="0" max="100">
           </div>
         </div>
-        <button id="btn-cfg-rule-save" type="button" class="btn-primary tappable" style="background: var(--accent-primary); color: #000;">Guardar regla</button>
+        <button id="btn-cfg-rule-save" type="button" class="o-btn o-btn--primario o-btn--bloque">Guardar regla</button>
       `)}
 
       </section>

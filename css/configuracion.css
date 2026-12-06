@@ -43,3 +43,12 @@
 .o-cfg-archivo { position: relative; cursor: pointer; }
 .o-cfg-archivo-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .o-cfg-archivo:focus-within { box-shadow: var(--o-focus); }
+
+/* --- Entrenamiento y Presupuesto: campos --- */
+.o-cfg-campo { margin-top: var(--o-sp-4); }
+.o-cfg-fila { display: flex; gap: var(--o-sp-3); }
+.o-cfg-fila .o-input { flex: 1; min-width: 0; }
+.o-cfg-fila .o-btn { flex-shrink: 0; }
+/* Los tres porcentajes de la regla: si una etiqueta se parte en dos líneas,
+   los campos siguen alineados abajo. */
+.o-cfg-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--o-sp-3); align-items: end; margin-bottom: var(--o-sp-4); }

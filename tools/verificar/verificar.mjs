@@ -1537,7 +1537,7 @@ async function main() {
   await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {
     // Lo ya migrado a Órbita. Cada commit de la Fase 10a suma sus secciones
     // aquí; las que siguen en MK III todavía no se miden.
-    const MIGRADAS = ['Respaldos', 'Apariencia', 'Perfil', 'Acerca de'];
+    const MIGRADAS = ['Respaldos', 'Apariencia', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Acerca de'];
     const GRUPOS = ['Cuenta y respaldos', 'Preferencias', 'Seguridad y privacidad', 'Datos'];
     const ORDEN = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Datos de prueba', 'Datos', 'Acerca de'];
     try {
@@ -1595,6 +1595,28 @@ async function main() {
       await page.goBack();
       await cerrada('#profile-modal');
       afirmar(await page.evaluate(() => window.appRouter.currentView === 'configuracion'), 'atrás en la hoja de perfil sacó de Configuración');
+      // «Editar nivel declarado» también abre su hoja y atrás la cierra.
+      await page.locator('#btn-cfg-nivel').click();
+      await abierta('#nivel-onboarding-modal');
+      await page.goBack();
+      await cerrada('#nivel-onboarding-modal');
+      afirmar(await page.evaluate(() => window.appRouter.currentView === 'configuracion'), 'atrás en la hoja de nivel sacó de Configuración');
+      // Con el teclado se llega al descanso, a los tres porcentajes y a sus botones, y su foco se ve.
+      // En color: en sobrio los botones primarios (.o-btn--primario) no muestran el anillo de foco
+      // (orbita.css: html[data-tema="gris"] .o-btn--primario pone box-shadow: none y le gana a
+      // :focus-visible); está anotado en rediseno-total.md, Fase 10a, a la espera de decisión.
+      await page.locator('.cfg-tema-btn[data-tema="color"]').click();
+      await page.evaluate(() => document.activeElement?.blur());
+      const faltaFoco = [];
+      for (const id of ['cfg-rest-timer', 'btn-cfg-rest-timer', 'cfg-rule-needs', 'cfg-rule-wants', 'cfg-rule-savings', 'btn-cfg-rule-save']) {
+        let visto = null;
+        for (let i = 0; i < 80 && visto === null; i++) {
+          await page.keyboard.press('Tab');
+          visto = await page.evaluate((x) => { const a = document.activeElement; if (a?.id !== x) return null; const cs = getComputedStyle(a); return cs.boxShadow !== 'none' || (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0); }, id);
+        }
+        if (visto !== true) faltaFoco.push(id);
+      }
+      afirmar(faltaFoco.length === 0, `sin foco visible (o inalcanzables con Tab): ${faltaFoco.join(', ')}`);
     } finally {
       await page.evaluate(() => localStorage.setItem('vg-tema', 'color'));
       await page.setViewportSize({ width: 390, height: 844 });
