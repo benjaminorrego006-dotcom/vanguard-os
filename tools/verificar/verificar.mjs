@@ -1530,6 +1530,8 @@ async function main() {
     afirmar(r.trasCancelar.marca && r.trasCancelar.sobres === r.conMarca.sobres, `cancelar cambió datos: ${JSON.stringify(r.trasCancelar)}`);
     afirmar(/Datos restaurados/.test(r.restaurarAviso), `restaurar: ${r.restaurarAviso}`);
     afirmar(!r.restaurado.marca && r.restaurado.sobres === r.antes.sobres && r.restaurado.rutinas === r.antes.rutinas && r.restaurado.sesiones === r.antes.sesiones, `lo restaurado no coincide: antes ${JSON.stringify(r.antes)}, después ${JSON.stringify(r.restaurado)}`);
+    // Las fotos no viajan en el respaldo (van en su archivo aparte): restaurar las deja como están.
+    afirmar(r.antes.fotos === 2 && r.restaurado.fotos === 2, `fotos al restaurar: antes ${r.antes.fotos}, después ${r.restaurado.fotos}`);
   });
 
   await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {

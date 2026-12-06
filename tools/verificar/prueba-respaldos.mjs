@@ -24,8 +24,8 @@ const vistaMontada = () => window.appRouter && window.appRouter.currentView && (
 // Cuántos datos hay de cada cosa (los de la demostración, más lo que agrega la prueba).
 const contar = (page) => page.evaluate(async () => {
   const { db } = await import('/js/core/db.js');
-  const [sobres, rutinas, sesiones] = await Promise.all([db.getEnvelopes(), db.getRutinas(), db.getSesiones()]);
-  return { sobres: sobres.length, rutinas: rutinas.length, sesiones: sesiones.length, marca: sobres.some((s) => s.name === 'Marca de la prueba') };
+  const [sobres, rutinas, sesiones, fotos] = await Promise.all([db.getEnvelopes(), db.getRutinas(), db.getSesiones(), db.getFotos()]);
+  return { sobres: sobres.length, rutinas: rutinas.length, sesiones: sesiones.length, fotos: fotos.length, marca: sobres.some((s) => s.name === 'Marca de la prueba') };
 });
 
 // Abre Configuración con la vista pintada de nuevo (Respaldos lee su estado al pintarse).
