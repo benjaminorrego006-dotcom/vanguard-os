@@ -588,6 +588,12 @@ async function recorrerSalidaHiit(page, hiit, correr) {
     await page.waitForSelector('#btn-descanso-activo-hecho');
     await correr(60);
     await salir();
+    // ir() vuelve cuando empieza a navegar, no cuando Entreno se montó. La tarjeta
+    // «sesión en curso» calcula sus minutos al pintarse (entrenamiento.js:305) y
+    // no se actualiza sola: sin esta espera se pintaba a veces antes y a veces
+    // después del segundo correr(60) («1 min» o «2 min»). Con ella siempre se
+    // pinta al volver, que es lo que ve el usuario.
+    await enMain(page);
     await correr(60);
     await alInicio();
     const d = { tarjeta: await tarjeta() };
