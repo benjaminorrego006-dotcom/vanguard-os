@@ -60,6 +60,9 @@
 .o-btn--bloque { display: flex; width: 100%; }
 /* Modo sobrio: los botones pierden el color del módulo (queda en anillos y estados). */
 html[data-tema="gris"] .o-btn--primario { background: var(--o-text); box-shadow: none; }
+/* El anillo de foco es una box-shadow: la regla de arriba (más específica que
+   .o-btn:focus-visible) se lo quitaba al botón principal en sobrio. */
+html[data-tema="gris"] .o-btn--primario:focus-visible { box-shadow: var(--o-focus); }
 html[data-tema="gris"] .o-btn--fantasma { color: var(--o-text); }
 
 /* ---------------------------------------------------------------------
