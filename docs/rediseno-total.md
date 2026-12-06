@@ -242,7 +242,7 @@ Ninguna funcionalidad se elimina. El panel ☰ desaparece como contenedor: su co
 | 9 | **Entreno** (Inicio · Rutinas · Progreso · Sesión activa) | `js/views/entrenamiento.js`, `rutina-session.js`, `rutinas-lista.js`, `mk3-muscle-map.*`, `sesiones-historial.js`, `cuerpo.js`… |
 | 10 | **Perfil**: Laboratorio, Ritual y Configuración | `views/laboratorio.js` + `components/lab-*.js`, `views/ritual.js`, `views/configuracion.js` |
 | 11 | **Onboarding** + lock screen + revisión de diálogos y toasts en toda la app | `components/onboarding-inicial.js`, `nivel-onboarding-form.js`, `core/lock.js` |
-| Final | Limpieza: vistas, CSS y componentes viejos (MK III, ámbitos `.mk3-*`, `#menu-overlay`); revisión de consistencia; `docs/CHANGELOG.md` | — |
+| Final | Limpieza: vistas, CSS y componentes viejos (MK III, ámbitos `.mk3-*`, `#menu-overlay`); revisión de consistencia; `docs/CHANGELOG.md`. **Incluye la limpieza de Configuración (C8 de la 10a):** el ámbito `.mk3-dashboard` de `app.js` y sus reglas en `components.css`/`variables.css`, y los `.cfg-*` de `layout.css` | — |
 
 En cada fase: `CACHE_NAME` se incrementa, los archivos nuevos van a `PRECACHE_URLS`, ESLint `no-undef` queda limpio, se prueba con Playwright (Supabase bloqueado, zona `America/Santiago`) y se revisan la consola, las 5 acciones, crear/editar/borrar, el botón atrás, el modo offline y la sincronización. Después: commit, `git push origin rediseno-orbita` y confirmación del push.
 
@@ -482,6 +482,20 @@ En cada fase: `CACHE_NAME` se incrementa, los archivos nuevos van a `PRECACHE_UR
   - **Atrás con el resumen abierto:** la sesión queda guardada con 1 min y sale un solo `sesion_registrada`, que sigue siendo uno después de recargar. `verificar.mjs` además lo afirma explícitamente.
 - **Sin cambios de esquemas ni de eventos.**
 - **Verificación (`fase-9f-2`, 69/70, 0 errores de consola):** pasan las pruebas propias de la 9f (el HIIT y el descanso activo se retoman, atrás en el resumen guarda una sola vez) y las de 44 px y contraste AA, color y sobrio, en 390 y 1440. La única falla fue la foto de la 9c: las dos metas de Entreno salieron en otro orden, sin otra diferencia de cifras. La foto las crea seguidas con el reloj simulado y quedan con la misma marca de tiempo. Corrida sola dos veces, pasó sin diferencias. Se arregla en el commit de herramientas, junto con las esperas vencidas.
+
+#### Fase 10a · Configuración (plan aprobado el 6-12-2026)
+- **Decisiones del usuario:**
+  1. Color de módulo: el neutro, `.o-mod-notas`, sin tokens nuevos.
+  2. Pantallas grandes: una columna centrada (sin lista + detalle).
+  3. Las 12 secciones se agrupan, con el mismo orden de hoy: Cuenta y respaldos (Cuenta, Respaldos) · Preferencias (Apariencia, Recordatorios, Perfil, Entrenamiento, Presupuesto) · Seguridad y privacidad (Seguridad, Reportes de errores) · Datos (Datos de prueba, Datos) · Acerca de.
+  4. Rojo solo en «Borrar todos los datos» y «Cargar datos de demostración». «Cerrar sesión» y «Desactivar PIN» van en secundario.
+  5. Interruptor nuevo `.o-switch` en `orbita.css`: `role="switch"`, 44 px y estado con algo más que color.
+  6. `lock.js` y la pantalla de PIN quedan para la Fase 11 (siguen en MK III).
+  7. Solo interfaz: ninguna función cambia de comportamiento.
+- **Plan en commits** (uno por tarea, con su push; se para a esperar confirmación entre uno y otro): **C0** foto «antes» (hecho, `e84bf6a`) · **C1** esqueleto Órbita, cabecera, Perfil, Apariencia y Acerca de · **C2** Respaldos y fotos · **C3** Entrenamiento y Presupuesto · **C4** Cuenta · **C5** Seguridad · **C6** Recordatorios y Diagnóstico (con el interruptor) · **C7** Reportes de errores, Datos de prueba y Datos · cierre de fase (`verificar.mjs`, `SEL` y esta nota).
+- **C8 (limpieza de Configuración) queda para la limpieza final**, junto con Laboratorio y Ritual: quitar `.mk3-dashboard` de `app.js` y de `components.css`/`variables.css`, y los `.cfg-*` de `layout.css`. No se borra `.segmented-control`, `.input-group` ni `.btn-secundario` mientras Laboratorio o Ritual los usen.
+- **C0** (`tools/verificar/foto-configuracion.mjs` + `configuracion-antes.json`): la foto lee los 33 ids de la pantalla (presencia, texto, estado y valor), las secciones, el tema, los recordatorios y el diagnóstico, y lo que guardan las acciones (tema, descanso entre series, regla de presupuesto, diagnóstico, cancelar el borrado). Idéntica en 3 corridas. **Límites:** sin cuenta, Recordatorios solo muestra «sin sesión» (no hay interruptores que leer) y Reportes de errores no está configurado en el entorno; para cubrirlos hace falta un stub de sesión (C4 y C6). Además, «Cargar datos de demostración» de `verificar.mjs` ahora espera la recarga de la app en vez del aviso efímero.
+- **Hallazgo, sin corregir (solo interfaz):** `db.setRestTimerSecs` sí valida (`Math.max(15, toSafeNumber(secs))`), pero la vista muestra «Descanso entre series actualizado» siempre y no reescribe el campo: un valor bajo o vacío se guarda como 15 y el campo sigue mostrando lo escrito (medido en la foto: 5 → guardado 15, vacío → guardado 15).
 
 ## 9. Riesgos y cómo se controlan
 
