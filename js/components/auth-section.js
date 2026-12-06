@@ -10,6 +10,7 @@ import { escapeHtml } from '../utils/escape.js';
 import { getSupabase, isSupabaseConfigured, cargarSupabase, estadoSupabase } from '../core/supabase-client.js';
 import { runFullSync, getEstadoSincronizacion } from '../core/sync.js';
 import { formatHaceCuanto } from '../utils/fecha.js';
+import { oIcono } from './orbita.js';
 
 // Espera la carga del bundle de Supabase (la dispara initSync al arrancar;
 // si todavía no terminó, se espera acá) antes de pedir la sesión.
@@ -23,47 +24,55 @@ export async function getAuthSession() {
 // Página estática aparte (privacidad.html en la raíz, no una vista del
 // router). "Volver a Vanguard OS" en esa página cubre la PWA instalada, que
 // no tiene botón atrás del navegador.
-const PRIVACIDAD_LINK = `<p style="font-size: 12px; color: var(--text-secondary); margin: 14px 0 0;">Al usar una cuenta se guarda una copia de tus datos en la nube. <a href="privacidad.html" style="color: var(--accent-primary-t);">Política de privacidad</a></p>`;
+const PRIVACIDAD_LINK = `<p class="o-card-texto o-cfg-nota">Al usar una cuenta se guarda una copia de tus datos en la nube. <a href="privacidad.html" class="o-cfg-enlace">Política de privacidad</a></p>`;
 
 export function renderAuthSection(session, ultimaSyncTs = null) {
   const estado = estadoSupabase();
   if (estado === 'no-configurado') {
-    return `<p style="font-size: 13px; color: var(--text-secondary); margin: 0;">Todavía no está configurado el proyecto de Supabase — completa SUPABASE_URL y SUPABASE_ANON_KEY en js/core/supabase-client.js.</p>`;
+    return `<p class="o-card-texto">Todavía no está configurado el proyecto de Supabase — completa SUPABASE_URL y SUPABASE_ANON_KEY en js/core/supabase-client.js.</p>`;
   }
   if (estado !== 'listo') {
     // El bundle de Supabase no cargó: la app funciona igual, solo sin sync.
     return `
-      <div id="auth-no-disponible" style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px;">Sincronización no disponible</div>
-      <p style="font-size: 12px; color: var(--text-secondary); margin: 0; line-height: 1.4;">No se pudo cargar el módulo de sincronización. Tus datos siguen guardados en este dispositivo; vuelve a intentarlo al recargar la app.</p>`;
+      <div class="o-alerta o-alerta--aviso" role="note">
+        <span class="o-alerta-ico" aria-hidden="true">${oIcono('alerta')}</span>
+        <span class="o-alerta-cuerpo">
+          <span id="auth-no-disponible" class="o-alerta-titulo">Sincronización no disponible</span>
+          <span class="o-alerta-linea">No se pudo cargar el módulo de sincronización. Tus datos siguen guardados en este dispositivo; vuelve a intentarlo al recargar la app.</span>
+        </span>
+      </div>`;
   }
 
   if (session?.user) {
+    // Con la sesión iniciada: ✓ y el correo (no solo un color), cuándo fue la
+    // última sync y dos acciones. Cerrar sesión no es una alerta: va en secundario.
     return `
-      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; color: var(--state-success-t); font-weight: 600;">
-        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--state-success); flex-shrink: 0;"></span>
-        Sesión iniciada: ${escapeHtml(session.user.email)}
-      </div>
-      <p id="auth-ultima-sync" style="font-size: 12px; color: var(--text-secondary); margin: -8px 0 14px;">${ultimaSyncTs ? `Sincronizado ${formatHaceCuanto(ultimaSyncTs)}` : 'Todavía sin sincronizar en este dispositivo'}</p>
-      <div style="display: flex; gap: 10px;">
-        <button id="btn-auth-sync" type="button" class="btn-secundario tappable" style="flex: 1; min-width: 0;">Sincronizar ahora</button>
-        <button id="btn-auth-logout" type="button" class="btn-secundario peligro tappable" style="flex: 1; min-width: 0;">Cerrar sesión</button>
+      <p class="o-cfg-estado-ok o-cfg-sesion"><span class="o-cfg-estado-ico" aria-hidden="true">${oIcono('check')}</span><span>Sesión iniciada: ${escapeHtml(session.user.email)}</span></p>
+      <p id="auth-ultima-sync" class="o-card-texto o-cfg-sync">${ultimaSyncTs ? `Sincronizado ${formatHaceCuanto(ultimaSyncTs)}` : 'Todavía sin sincronizar en este dispositivo'}</p>
+      <div class="o-cfg-acciones o-cfg-acciones--par">
+        <button id="btn-auth-sync" type="button" class="o-btn o-btn--secundario o-btn--bloque">Sincronizar ahora</button>
+        <button id="btn-auth-logout" type="button" class="o-btn o-btn--secundario o-btn--bloque">Cerrar sesión</button>
       </div>
       ${PRIVACIDAD_LINK}
     `;
   }
 
+  // Los campos conservan su type, autocomplete y placeholder: así el gestor de
+  // contraseñas del navegador los sigue reconociendo.
   return `
-    <div class="input-group" style="margin-bottom: 12px;">
-      <label for="auth-email">Email</label>
-      <input type="email" id="auth-email" autocomplete="email" placeholder="tu@ejemplo.com">
+    <div class="o-cfg-campos">
+      <div class="o-campo">
+        <label for="auth-email">Email</label>
+        <input type="email" id="auth-email" class="o-input" autocomplete="email" placeholder="tu@ejemplo.com">
+      </div>
+      <div class="o-campo">
+        <label for="auth-password">Contraseña</label>
+        <input type="password" id="auth-password" class="o-input" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+      </div>
     </div>
-    <div class="input-group" style="margin-bottom: 14px;">
-      <label for="auth-password">Contraseña</label>
-      <input type="password" id="auth-password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
-    </div>
-    <div style="display: flex; gap: 10px;">
-      <button id="btn-auth-signup" type="button" class="btn-secundario tappable" style="flex: 1; min-width: 0;">Crear cuenta</button>
-      <button id="btn-auth-login" type="button" class="btn-primary tappable" style="flex: 1; min-width: 0; background: var(--accent-primary); color: #000;">Iniciar sesión</button>
+    <div class="o-cfg-acciones o-cfg-acciones--par">
+      <button id="btn-auth-signup" type="button" class="o-btn o-btn--secundario o-btn--bloque">Crear cuenta</button>
+      <button id="btn-auth-login" type="button" class="o-btn o-btn--primario o-btn--bloque">Iniciar sesión</button>
     </div>
     ${PRIVACIDAD_LINK}
   `;

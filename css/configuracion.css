@@ -52,3 +52,16 @@
 /* Los tres porcentajes de la regla: si una etiqueta se parte en dos líneas,
    los campos siguen alineados abajo. */
 .o-cfg-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--o-sp-3); align-items: end; margin-bottom: var(--o-sp-4); }
+
+/* --- Cuenta --- */
+.o-cfg-campos { display: grid; gap: var(--o-sp-3); margin-bottom: var(--o-sp-4); }
+.o-cfg-sesion { margin-bottom: var(--o-sp-2); }
+.o-cfg-estado-ok span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.o-cfg-sync { margin-bottom: var(--o-sp-4); }
+.o-cfg-nota { margin-top: var(--o-sp-4); }
+.o-cfg-enlace { color: var(--o-text); text-decoration: underline; text-underline-offset: 3px; border-radius: var(--o-radius-check); }
+.o-cfg-enlace:focus-visible { outline: none; box-shadow: var(--o-focus); }
+/* Dos botones lado a lado cuando caben; en celular, uno bajo el otro. */
+@media (min-width: 640px) {
+  .o-cfg-acciones--par { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

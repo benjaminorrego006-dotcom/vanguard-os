@@ -29,6 +29,7 @@ import { tomarFotoSesion, UI_ORBITA as UI_ORBITA_SESION, ARCHIVO_ANTES_SESION } 
 import { tomarFotoHojas, UI_ORBITA as UI_ORBITA_HOJAS, ARCHIVO_ANTES_HOJAS } from './foto-hojas.mjs';
 import { tomarFotoConfiguracion, UI_ORBITA as UI_ORBITA_CONFIGURACION, ARCHIVO_ANTES_CONFIGURACION } from './foto-configuracion.mjs';
 import { probarRespaldos } from './prueba-respaldos.mjs';
+import { probarCuenta } from './prueba-cuenta.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -1534,10 +1535,43 @@ async function main() {
     afirmar(r.antes.fotos === 2 && r.restaurado.fotos === 2, `fotos al restaurar: antes ${r.antes.fotos}, después ${r.restaurado.fotos}`);
   });
 
+  await prueba('Configuración › Cuenta · los 4 estados con el stub de Supabase (color y sobrio, 3 anchos): contraste AA, 44 px, foco del teclado y lo que hace cada botón', async () => {
+    // Nunca la cuenta real ni la red de Supabase: el bundle se reemplaza por supabase-stub.mjs.
+    const r = await probarCuenta(browser, BASE, path.join(SALIDA, 'cuenta'), { fallasContraste });
+    fs.writeFileSync(path.join(SALIDA, 'cuenta-resultado.json'), JSON.stringify(r, null, 2) + '\n');
+    afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
+    afirmar(r.solicitudes.length === 0, `hubo ${r.solicitudes.length} solicitudes a supabase.co: ${r.solicitudes[0]}`);
+    const TEXTO = {
+      'sin-sesion': /^Email Contraseña Crear cuenta Iniciar sesión Al usar una cuenta se guarda una copia de tus datos en la nube\. Política de privacidad$/,
+      'con-sesion': /^Sesión iniciada: demo@ejemplo\.com .*Sincronizar ahora Cerrar sesión Al usar una cuenta/,
+      'no-disponible': /^Sincronización no disponible No se pudo cargar el módulo de sincronización\./,
+      'no-configurado': /^Todavía no está configurado el proyecto de Supabase — completa SUPABASE_URL y SUPABASE_ANON_KEY en js\/core\/supabase-client\.js\.$/
+    };
+    const CONTROLES = { 'sin-sesion': 5, 'con-sesion': 3, 'no-disponible': 0, 'no-configurado': 0 };
+    for (const [clave, e] of Object.entries(r.estados)) {
+      const modo = clave.split(' ')[0];
+      afirmar(TEXTO[modo].test(e.texto), `${clave}: texto «${e.texto.slice(0, 90)}»`);
+      afirmar(e.contraste.length === 0, `${clave}: «${e.contraste[0]?.texto}» ${e.contraste[0]?.q}:1`);
+      afirmar(e.chicos.length === 0, `${clave}: objetivos bajo 44 px: ${e.chicos.slice(0, 3).join(', ')}`);
+      afirmar(e.foco.esperados === CONTROLES[modo] && e.foco.vistos === e.foco.esperados && e.foco.sinFoco.length === 0, `${clave}: foco del teclado ${JSON.stringify(e.foco)}`);
+    }
+    // Los campos conservan type, autocomplete y placeholder (el gestor de contraseñas los reconoce).
+    const { campos, botones, vacio, mala, crear, entrar, sincronizar, salir } = r.flujos;
+    afirmar(campos.email.type === 'email' && campos.email.autocomplete === 'email' && campos.email.placeholder === 'tu@ejemplo.com' && campos.email.etiqueta === 'Email', `campo de correo: ${JSON.stringify(campos.email)}`);
+    afirmar(campos.password.type === 'password' && campos.password.autocomplete === 'current-password' && campos.password.placeholder === 'Mínimo 6 caracteres' && campos.password.etiqueta === 'Contraseña', `campo de contraseña: ${JSON.stringify(campos.password)}`);
+    afirmar(botones.crear === 'Crear cuenta' && botones.entrar === 'Iniciar sesión', `botones: ${JSON.stringify(botones)}`);
+    afirmar(vacio.aviso === 'Completa email y contraseña' && vacio.llamadas === 0, `campos vacíos: ${JSON.stringify(vacio)}`);
+    afirmar(mala.aviso === 'Invalid login credentials' && mala.sigueElFormulario && mala.llamadas.length === 1 && mala.llamadas[0].email === 'mala@ejemplo.com', `credenciales malas: ${JSON.stringify(mala)}`);
+    afirmar(/^Cuenta creada — confirma tu email/.test(crear.aviso) && crear.llamada?.email === 'nuevo@ejemplo.com' && crear.llamada.password === 'secreto123' && crear.llamada.redirect === crear.origen, `crear cuenta: ${JSON.stringify(crear)}`);
+    afirmar(entrar.aviso === 'Sesión iniciada' && /^Sesión iniciada: demo@ejemplo\.com Todavía sin sincronizar/.test(entrar.texto) && entrar.llamada?.email === 'demo@ejemplo.com', `iniciar sesión: ${JSON.stringify(entrar)}`);
+    afirmar(/^Sincronizado: \d+ subidos, \d+ bajados$/.test(sincronizar.aviso) && /^Sincronizado /.test(sincronizar.ultima) && sincronizar.botonVuelve.texto === 'Sincronizar ahora' && !sincronizar.botonVuelve.deshabilitado, `sincronizar: ${JSON.stringify(sincronizar)}`);
+    afirmar(salir.aviso === 'Sesión cerrada' && salir.llamada, `cerrar sesión: ${JSON.stringify(salir)}`);
+  });
+
   await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {
     // Lo ya migrado a Órbita. Cada commit de la Fase 10a suma sus secciones
     // aquí; las que siguen en MK III todavía no se miden.
-    const MIGRADAS = ['Respaldos', 'Apariencia', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Acerca de'];
+    const MIGRADAS = ['Cuenta', 'Respaldos', 'Apariencia', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Acerca de'];
     const GRUPOS = ['Cuenta y respaldos', 'Preferencias', 'Seguridad y privacidad', 'Datos'];
     const ORDEN = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Datos de prueba', 'Datos', 'Acerca de'];
     try {
@@ -1566,8 +1600,10 @@ async function main() {
               if (nombres.includes(c.querySelector('[data-foto="cfg-titulo"]').textContent.trim())) c.setAttribute('data-verif', '');
             });
           }, MIGRADAS);
+          // Un enlace dentro de una frase (en línea) queda exento de los 44 px (WCAG 2.5.8).
           const chicos = await page.$$eval('[data-verif] :is(button, a, input, select, summary), [data-verif]:is(button, a)', (bs) => bs.filter((b) => {
             const r = b.getBoundingClientRect();
+            if (b.tagName === 'A' && getComputedStyle(b).display === 'inline') return false;
             return r.width > 0 && (r.width < 44 || r.height < 44);
           }).map((b) => `${b.getAttribute('aria-label') || b.textContent.trim()} (${Math.round(b.getBoundingClientRect().width)}×${Math.round(b.getBoundingClientRect().height)})`));
           afirmar(chicos.length === 0, `${donde}: objetivos bajo 44 px: ${chicos.slice(0, 3).join(', ')}`);
