@@ -20,7 +20,8 @@ import { recolectarDiagnostico, filasDiagnostico, textoDiagnostico } from '../co
 import { guardiaVista } from '../core/vista-activa.js';
 import { isErrorTrackingConfigured, isErrorReportingEnabled, setErrorReportingEnabled } from '../core/error-tracking.js';
 import { formatNumero } from '../utils/numero.js';
-import { temaActual, aplicarTema, colorTexto } from '../utils/tema.js';
+import { temaActual, aplicarTema } from '../utils/tema.js';
+import { oIcono } from '../components/orbita.js';
 
 const NIVEL_LABELS = { 'menos-1': 'Menos de 1 año', '1-3': '1 a 3 años', 'mas-3': 'Más de 3 años' };
 
@@ -60,20 +61,27 @@ export async function render() {
     : 'Todavía no completaste tu perfil.';
   const nivelResumen = nivel ? `Nivel declarado: ${NIVEL_LABELS[nivel.tiempoEntrenando] || nivel.tiempoEntrenando}` : 'Nivel de entrenamiento sin declarar.';
 
+  // Estado del respaldo y del almacenamiento (Fase 10a). Lo que pide atención
+  // es un aviso con ícono y texto, no solo un color; lo que está bien lleva un
+  // ✓ y su texto. Los data-foto son los que lee la foto de la verificación.
+  const lineaEstado = (texto, { aviso, titulo = false }) => aviso
+    ? `<div class="o-alerta o-alerta--aviso" role="note"><span class="o-alerta-ico" aria-hidden="true">${oIcono('alerta')}</span><span class="o-alerta-cuerpo"><span class="${titulo ? 'o-alerta-titulo' : 'o-alerta-linea'}" data-foto="cfg-estado">${texto}</span></span></div>`
+    : `<p class="o-cfg-estado-ok"><span class="o-cfg-estado-ico" aria-hidden="true">${oIcono('check')}</span><span data-foto="cfg-estado">${texto}</span></p>`;
+
   const backupStatusHtml = (() => {
-    let backupMsg, backupColor;
+    let backupMsg, backupAviso;
     if (diasDesdeBackup === null) {
       backupMsg = 'Nunca has exportado un respaldo';
-      backupColor = 'var(--state-medium)';
+      backupAviso = true;
     } else if (diasDesdeBackup > 14) {
       backupMsg = `Último respaldo hace ${diasDesdeBackup} días`;
-      backupColor = 'var(--state-medium)';
+      backupAviso = true;
     } else if (diasDesdeBackup === 0) {
       backupMsg = 'Último respaldo: hoy';
-      backupColor = 'var(--text-secondary)';
+      backupAviso = false;
     } else {
       backupMsg = `Último respaldo hace ${diasDesdeBackup} día${diasDesdeBackup === 1 ? '' : 's'}`;
-      backupColor = 'var(--text-secondary)';
+      backupAviso = false;
     }
     const persistida = estadoAlmacenamiento.persistencia ? estadoAlmacenamiento.persistencia.concedido : undefined;
     let persistMsg;
@@ -84,10 +92,7 @@ export async function render() {
     } else {
       persistMsg = 'Este navegador no soporta almacenamiento persistente. Exporta respaldos seguido para no perder tu progreso.';
     }
-    return `
-      <p data-foto="cfg-estado" style="color: ${colorTexto(backupColor)}; font-size: 13px; margin: 0 0 8px 0; font-weight: 600;">${backupMsg}</p>
-      <p data-foto="cfg-estado" style="color: var(--text-secondary); font-size: 12px; margin: 0 0 16px 0;">${persistMsg}</p>
-    `;
+    return `<div class="o-cfg-estados">${lineaEstado(backupMsg, { aviso: backupAviso, titulo: true })}${lineaEstado(persistMsg, { aviso: persistida !== true })}</div>`;
   })();
 
   return `
@@ -107,23 +112,23 @@ export async function render() {
       ${seccion('Respaldos', null, `
         ${backupStatusHtml}
         <!-- Exportar es la acción principal (la de todos los días); restaurar
-             reemplaza los datos y va como secundaria. -->
-        <button id="btn-cfg-export" type="button" class="btn-primary tappable" style="background: var(--accent-primary); color: #000;">Exportar respaldo</button>
-        <div style="position: relative; margin-top: 12px;">
-          <input type="file" id="cfg-file-import" accept=".json" style="position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;">
-          <button type="button" class="btn-secundario tappable" style="pointer-events: none;">Restaurar respaldo</button>
+             reemplaza los datos y va como secundaria. Restaurar e importar son
+             una etiqueta con el input de archivo encima (transparente): el
+             toque abre el selector y el foco del teclado se ve en la etiqueta. -->
+        <div class="o-cfg-acciones">
+          <button id="btn-cfg-export" type="button" class="o-btn o-btn--primario o-btn--bloque">Exportar respaldo</button>
+          <label class="o-btn o-btn--secundario o-btn--bloque o-cfg-archivo">Restaurar respaldo<input type="file" id="cfg-file-import" class="o-cfg-archivo-input" accept=".json"></label>
         </div>
         <!-- Fotos de progreso (Fase 6): solo en este dispositivo y fuera del
              respaldo de arriba; van en un archivo aparte. -->
-        <div class="cfg-fotos" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--surface-border);">
-          <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Fotos de progreso</div>
-          <p id="cfg-fotos-resumen" style="margin: 4px 0 12px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.4;">${resumenFotos.cantidad
-            ? `El respaldo no incluye tus fotos. <span class="num">${resumenFotos.cantidad}</span> ${resumenFotos.cantidad === 1 ? 'foto' : 'fotos'} · ${textoTamano(estimarBytes(resumenFotos))}.`
+        <div class="o-cfg-bloque">
+          <h4 class="o-cfg-subtit">Fotos de progreso</h4>
+          <p id="cfg-fotos-resumen" class="o-card-texto">${resumenFotos.cantidad
+            ? `El respaldo no incluye tus fotos. <span class="o-num">${resumenFotos.cantidad}</span> ${resumenFotos.cantidad === 1 ? 'foto' : 'fotos'} · ${textoTamano(estimarBytes(resumenFotos))}.`
             : 'No hay fotos en este dispositivo.'}</p>
-          <button id="btn-cfg-fotos-export" type="button" class="btn-secundario tappable" ${resumenFotos.cantidad ? '' : 'disabled aria-disabled="true"'}>Exportar fotos</button>
-          <div style="position: relative; margin-top: 12px;">
-            <input type="file" id="cfg-fotos-import" accept=".json,application/json" aria-label="Importar fotos" style="position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;">
-            <button type="button" class="btn-secundario tappable" style="pointer-events: none;">Importar fotos</button>
+          <div class="o-cfg-acciones">
+            <button id="btn-cfg-fotos-export" type="button" class="o-btn o-btn--secundario o-btn--bloque" ${resumenFotos.cantidad ? '' : 'disabled aria-disabled="true"'}>Exportar fotos</button>
+            <label class="o-btn o-btn--secundario o-btn--bloque o-cfg-archivo">Importar fotos<input type="file" id="cfg-fotos-import" class="o-cfg-archivo-input" accept=".json,application/json"></label>
           </div>
         </div>
       `)}

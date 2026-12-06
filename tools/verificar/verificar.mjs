@@ -28,6 +28,7 @@ import { tomarFotoProgreso, UI_ORBITA as UI_ORBITA_PROGRESO, ARCHIVO_ANTES_PROGR
 import { tomarFotoSesion, UI_ORBITA as UI_ORBITA_SESION, ARCHIVO_ANTES_SESION } from './foto-sesion.mjs';
 import { tomarFotoHojas, UI_ORBITA as UI_ORBITA_HOJAS, ARCHIVO_ANTES_HOJAS } from './foto-hojas.mjs';
 import { tomarFotoConfiguracion, UI_ORBITA as UI_ORBITA_CONFIGURACION, ARCHIVO_ANTES_CONFIGURACION } from './foto-configuracion.mjs';
+import { probarRespaldos } from './prueba-respaldos.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -1503,10 +1504,38 @@ async function main() {
     afirmar(difs.length === 0, `${difs.length} diferencias: ${difs.slice(0, 3).join(' | ')}`);
   });
 
+  await prueba('Configuración › Respaldos · exportar, restaurar y fotos de progreso con un respaldo de los datos de demostración', async () => {
+    // Contexto propio con datos de demostración (nunca datos reales); el respaldo que se restaura es el que la prueba exporta.
+    const r = await probarRespaldos(browser, BASE, path.join(SALIDA, 'respaldos'));
+    fs.writeFileSync(path.join(SALIDA, 'respaldos-resultado.json'), JSON.stringify(r, null, 2) + '\n');
+    afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
+    const hoy = /^\d{4}-\d{2}-\d{2}\.json$/;
+    // Fotos de progreso: sin fotos no se exporta; con fotos se exporta un archivo propio; importar no duplica.
+    afirmar(r.fotosVacio.resumen[0] === 'No hay fotos en este dispositivo.' && r.fotosVacio.exportarDeshabilitado, `sin fotos: ${JSON.stringify(r.fotosVacio)}`);
+    afirmar(/ 2 fotos · /.test(r.fotosCon.resumen[0]) && !r.fotosCon.exportarDeshabilitado, `con fotos: ${JSON.stringify(r.fotosCon)}`);
+    afirmar(r.fotosExportar.tipo === 'vanguard-fotos' && r.fotosExportar.n === 2 && /2 fotos exportadas/.test(r.fotosExportar.aviso) && /^vanguard-fotos-/.test(r.fotosExportar.archivo) && hoy.test(r.fotosExportar.archivo.replace('vanguard-fotos-', '')), `exportar fotos: ${JSON.stringify(r.fotosExportar)}`);
+    afirmar(r.fotosQuitadas[0] === 'No hay fotos en este dispositivo.', `fotos quitadas: ${r.fotosQuitadas}`);
+    afirmar(r.fotosImportar.aviso === '2 fotos importadas' && / 2 fotos · /.test(r.fotosImportar.resumen[0]), `importar fotos: ${JSON.stringify(r.fotosImportar)}`);
+    afirmar(r.fotosRepetir.aviso === '0 fotos importadas · 2 ya estaban', `importar otra vez: ${r.fotosRepetir.aviso}`);
+    afirmar(/no es un respaldo de fotos de Vanguard/.test(r.fotosInvalido.aviso), `archivo de fotos inválido: ${r.fotosInvalido.aviso}`);
+    // Respaldo: el estado cambia al exportar, el foco del teclado se ve y restaurar pide confirmar.
+    afirmar(r.estadoAntes[0] === 'Nunca has exportado un respaldo' && /^Almacenamiento persistente: /.test(r.estadoAntes[1]), `estado antes: ${JSON.stringify(r.estadoAntes)}`);
+    afirmar(r.exportar.version === 2 && r.exportar.tablas > 0 && /^vanguard-backup-/.test(r.exportar.archivo) && hoy.test(r.exportar.archivo.replace('vanguard-backup-', '')) && /Respaldo exportado/.test(r.exportar.aviso), `exportar: ${JSON.stringify(r.exportar)}`);
+    afirmar(r.estadoDespues[0] === 'Último respaldo: hoy', `estado después: ${JSON.stringify(r.estadoDespues)}`);
+    afirmar(r.focoChips === true, 'el foco del teclado no se ve en los chips del tema');
+    afirmar(r.focoRestaurar === true, 'el foco del teclado no se ve en Restaurar respaldo');
+    afirmar(/no contiene datos de Vanguard OS válidos/.test(r.restaurarInvalido.aviso), `restaurar un archivo inválido: ${r.restaurarInvalido.aviso}`);
+    afirmar(r.conMarca.sobres === r.antes.sobres + 1 && r.conMarca.marca, `la marca no quedó: ${JSON.stringify(r.conMarca)}`);
+    afirmar(/reemplazará todos tus datos/.test(r.dialogo), `diálogo de restaurar: ${r.dialogo}`);
+    afirmar(r.trasCancelar.marca && r.trasCancelar.sobres === r.conMarca.sobres, `cancelar cambió datos: ${JSON.stringify(r.trasCancelar)}`);
+    afirmar(/Datos restaurados/.test(r.restaurarAviso), `restaurar: ${r.restaurarAviso}`);
+    afirmar(!r.restaurado.marca && r.restaurado.sobres === r.antes.sobres && r.restaurado.rutinas === r.antes.rutinas && r.restaurado.sesiones === r.antes.sesiones, `lo restaurado no coincide: antes ${JSON.stringify(r.antes)}, después ${JSON.stringify(r.restaurado)}`);
+  });
+
   await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {
     // Lo ya migrado a Órbita. Cada commit de la Fase 10a suma sus secciones
     // aquí; las que siguen en MK III todavía no se miden.
-    const MIGRADAS = ['Apariencia', 'Perfil', 'Acerca de'];
+    const MIGRADAS = ['Respaldos', 'Apariencia', 'Perfil', 'Acerca de'];
     const GRUPOS = ['Cuenta y respaldos', 'Preferencias', 'Seguridad y privacidad', 'Datos'];
     const ORDEN = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Datos de prueba', 'Datos', 'Acerca de'];
     try {

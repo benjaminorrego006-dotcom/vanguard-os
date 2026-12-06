@@ -376,8 +376,11 @@ input[type="date"] { color-scheme: dark; }
 }
 
 /* Las hojas Órbita (.o-ui) que una vista MK III todavía aloja (perfil y
-   nivel en Configuración) conservan su sombra y su anillo de foco. */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-dashboard) :not(.o-ui):not(.o-ui *) {
+   nivel en Configuración) conservan su sombra y su anillo de foco. Lo mismo
+   las vistas Órbita (.o-vista) que conviven con este ámbito mientras se migran
+   por partes (Configuración, Fase 10a): sin esta salida, el anillo de foco de
+   sus chips, botones y etiquetas no se veía. */
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-dashboard) :not(.o-ui):not(.o-ui *):not(.o-vista):not(.o-vista *) {
   box-shadow: none !important;
 }
 
