@@ -701,7 +701,7 @@
         "tiempo": "01:00",
         "ronda": "Rondas: 0",
         "siguiente": null,
-        "record": null,
+        "record": "Mejor histórico: 3 rondas",
         "amrapBtn": "+1 Ronda Completada",
         "actual": -1
       }
@@ -799,7 +799,7 @@
       "sesionesTrasDescartar": 26
     },
     "otraVista": {
-      "hiitAbierto": true,
+      "hiitAbierto": false,
       "sesiones": 26,
       "vozFuera": [],
       "tarjeta": "Tienes una sesión en curso Tabata express · 0 min HIIT Tabata · ronda 1 de 8 Retomar Descartar",

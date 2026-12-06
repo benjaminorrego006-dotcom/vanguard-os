@@ -44,23 +44,56 @@ const MESES = ['2026-08', '2026-09', '2026-10', '2026-11'];
 const PESTANA = (t) => `[data-tab="${t}"]`;
 
 // --- Preparación ---
-export async function prepararEscenario(page, base) {
-  await page.goto(base + 'index.html');
-  await page.locator('button:has-text("Saltar")').click({ timeout: 15000 });
-  await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
-  await page.evaluate(() => { location.hash = 'configuracion'; });
-  await page.waitForFunction(() => window.appRouter.currentView === 'configuracion');
-  await page.locator('#btn-cfg-demo').click();
-  // Configuración recarga la app sola 800 ms después del aviso
-  // (configuracion.js). Hay que esperar esa recarga: si no, con la máquina
-  // cargada caía en medio de la lectura ("Execution context was destroyed").
-  const recargaDeLaApp = page.waitForEvent('load', { timeout: 30000 });
-  await page.locator('#confirm-ok').click();
-  await page.waitForSelector('.o-toast:has-text("Datos de demostración cargados")', { timeout: 20000 });
-  await recargaDeLaApp;
-  await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
+// Cada espera es una condición real (un elemento visible o un dato cargado),
+// no un tiempo, y cada paso lleva nombre: si algo vence, el mensaje dice en
+// cuál (antes salía solo "Timeout 30000ms" sin decir dónde).
+async function paso(nombre, fn) {
+  try { return await fn(); } catch (e) { e.message = `[escenario › ${nombre}] ${e.message}`; throw e; }
+}
 
-  await page.evaluate(async () => {
+// La vista inicial ya pintó algo. `currentView` solo dice que empezó a
+// navegar (se asigna antes de montar), no que la pantalla esté lista.
+const vistaMontada = () => window.appRouter && window.appRouter.currentView
+  && (document.querySelector('#view-root')?.children.length || 0) > 0;
+
+// Hay datos de demostración leídos de la base (no solo el aviso en pantalla).
+const hayDatosDemo = async () => {
+  if (!window.appRouter || !window.appRouter.currentView) return false;
+  const { db } = await import('/js/core/db.js');
+  return (await db.getEnvelopes()).length > 0;
+};
+
+export async function prepararEscenario(page, base) {
+  await paso('abrir la app', () => page.goto(base + 'index.html'));
+  await paso('saltar la bienvenida', async () => {
+    await page.locator('button:has-text("Saltar")').click({ timeout: 15000 });
+    // El modal se quita 300 ms después de guardar que la bienvenida terminó:
+    // esperarlo evita que ese cierre llegue en medio de lo que sigue.
+    await page.waitForSelector('#onboarding-inicial-modal', { state: 'detached' });
+    await page.waitForFunction(vistaMontada);
+  });
+  await paso('abrir Configuración', async () => {
+    await page.evaluate(() => { location.hash = 'configuracion'; });
+    await page.locator('#btn-cfg-demo').waitFor({ state: 'visible' });
+  });
+  await paso('cargar datos de demostración', async () => {
+    // Configuración recarga la app sola 800 ms después del aviso
+    // (configuracion.js), y solo si los datos ya se escribieron. Esa recarga
+    // es la señal: el aviso dura menos de un segundo y se pierde si la
+    // máquina va cargada. La carrera con el aviso de error evita esperar
+    // el plazo entero cuando la carga falla de verdad.
+    const recargaDeLaApp = page.waitForEvent('load', { timeout: 30000 });
+    const avisoDeError = page.waitForSelector('.o-toast:has-text("No se pudieron cargar")', { timeout: 30000 })
+      .then(() => { throw new Error('la app avisó que no pudo cargar los datos de demostración'); });
+    // Ninguna de las dos queda sin atender si la otra gana.
+    recargaDeLaApp.catch(() => {}); avisoDeError.catch(() => {});
+    await page.locator('#btn-cfg-demo').click();
+    await page.locator('#confirm-ok').click();
+    await Promise.race([recargaDeLaApp, avisoDeError]);
+    await page.waitForFunction(hayDatosDemo);
+  });
+
+  await paso('agregar el escenario de la foto', () => page.evaluate(async () => {
     const { db } = await import('/js/core/db.js');
     const sobres = await db.getEnvelopes();
     const susc = sobres.find((e) => e.name === 'Suscripciones');
@@ -69,9 +102,12 @@ export async function prepararEscenario(page, base) {
     await db.addTransaction({ type: 'Gasto', category: 'Wants', amount: 12000, label: 'Regalo de cumpleaños', date: '2026-10-05', envelopeId: regalos.id, goalId: null });
     await db.archivarSobre(regalos.id);
     await db.crearGastoAnual({ nombre: 'Patente', monto: 240000, mes: 3, dia: 31 });
+  }));
+  await paso('recargar con el escenario', async () => {
+    await page.reload();
+    await page.waitForFunction(hayDatosDemo);
+    await page.waitForFunction(vistaMontada);
   });
-  await page.reload();
-  await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
 }
 
 // --- Lectura de la interfaz ---
@@ -322,9 +358,19 @@ export async function tomarFoto(browser, base, { leerUi = leerUiMk3, capturas = 
 const SIN_ORDEN = new Set(['ui.movimientos', 'ui.resumen.recientes']);
 const ordenar = (lista) => [...lista].sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
 
+// Metas de Entreno (foto de Progreso, Fase 9c): las tres se crean en el mismo
+// instante y la app las ordena por createdAt, así que su orden no está
+// garantizado entre corridas. Sus ids son aleatorios (generateId), por eso
+// no sirven para ordenar: se ordenan por el nombre, que sí es estable. Un
+// cambio de orden no cuenta como diferencia; que falte una, sobre una o cambie
+// una cifra, sí.
+const ORDEN_POR_CAMPO = { 'metas.metas': 'nombre', metasGuardadas: 'nombre' };
+const ordenarPor = (lista, campo) => [...lista].sort((x, y) => String(x?.[campo]).localeCompare(String(y?.[campo]), 'es'));
+
 // Compara dos fotos: lista de diferencias "ruta: antes → después".
 export function compararFotos(a, b, ruta = '') {
   if (SIN_ORDEN.has(ruta) && Array.isArray(a) && Array.isArray(b)) { a = ordenar(a); b = ordenar(b); }
+  if (ORDEN_POR_CAMPO[ruta] && Array.isArray(a) && Array.isArray(b)) { a = ordenarPor(a, ORDEN_POR_CAMPO[ruta]); b = ordenarPor(b, ORDEN_POR_CAMPO[ruta]); }
   const difs = [];
   if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {
     if (JSON.stringify(a) !== JSON.stringify(b)) difs.push(`${ruta}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`);

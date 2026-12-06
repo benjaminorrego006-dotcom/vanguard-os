@@ -263,6 +263,10 @@ export async function recorrerHojas(page, ui, capturar = async () => {}) {
     await page.locator('#hiit-s-amrap-mins').fill('1');
     await page.locator('#btn-hiit-start').click();
     await correr(0.1);
+    // El récord llega de una lectura a IndexedDB (db.getMejorAmrap) que no
+    // depende del reloj simulado: sin esta espera la foto a veces lo leía antes
+    // de que llegara (null) y a veces después. La vuelta 2 es la que lo trae.
+    if (vuelta === 2) await page.waitForSelector('#hiit-amrap-record', { state: 'visible' });
     amrap[`v${vuelta}t0`] = await hiit();
     if (vuelta === 1) {
       for (let i = 0; i < 3; i++) { await correr(10); await page.locator('#btn-amrap-add').click(); }
@@ -546,7 +550,10 @@ async function recorrerSalidaHiit(page, hiit, correr) {
   const salida = {};
   const salidas = {
     volver: async () => { await page.locator('#btn-entrenamiento-volver').click(); await correr(0.5); },
-    otraVista: async () => { await ir(page, 'dashboard'); await correr(0.5); await ir(page, 'entrenamiento'); },
+    // ir() da la vista por llegada cuando empieza a navegar, no cuando se pintó.
+    // Con el reloj detenido, volver a Entreno sin esperar a Hoy a veces cancelaba
+    // la ida y el HIIT nunca se cerraba. Se espera a que Hoy esté pintado.
+    otraVista: async () => { await ir(page, 'dashboard'); await page.waitForSelector('#hoy-orbita', { state: 'visible' }); await correr(0.5); await ir(page, 'entrenamiento'); },
     atras: async () => { await page.goBack(); await correr(0.5); }
   };
 
