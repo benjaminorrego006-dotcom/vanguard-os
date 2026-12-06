@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ir } from './foto-finanzas.mjs';
 import { instalarStub, CORREO_DE_PRUEBA } from './supabase-stub.mjs';
+import { medirTarjeta } from './medir-tarjeta.mjs';
 
 const VIEWPORTS = [
   { nombre: '390', width: 390, height: 844 },
@@ -56,35 +57,6 @@ async function abrir(browser, base, { modo, tema, vp, solicitudes, errores }) {
   return { context, page };
 }
 
-// Lo que se mide de la tarjeta de Cuenta en un estado.
-async function medir(page, fallasContraste, captura) {
-  await page.evaluate(() => document.getElementById('cfg-auth-container').closest('[data-foto="cfg-seccion"]').setAttribute('data-verif', ''));
-  // La captura va antes del recorrido con Tab: después, el foco ya movió la vista.
-  if (captura) await page.locator('[data-verif]').screenshot({ path: captura });
-  const contraste = await fallasContraste(page, '[data-verif], [data-verif] *');
-  // 44 px en botones y campos; un enlace dentro de una frase (en línea) queda exento.
-  const chicos = await page.$$eval('#cfg-auth-container :is(button, input, a)', (els) => els.filter((e) => {
-    const r = e.getBoundingClientRect();
-    if (!r.width || (e.tagName === 'A' && getComputedStyle(e).display === 'inline')) return false;
-    return r.width < 44 || r.height < 44;
-  }).map((e) => `${e.id || e.textContent.trim()} (${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)})`));
-  // Con el teclado se llega a cada control de la tarjeta y su foco se ve.
-  const esperados = await page.$$eval('#cfg-auth-container :is(button, input, a)', (els) => els.filter((e) => e.getBoundingClientRect().width > 0 && !e.disabled).length);
-  await page.evaluate(() => document.activeElement?.blur());
-  const vistos = []; let dentro = false;
-  for (let i = 0; i < 90; i++) {
-    await page.keyboard.press('Tab');
-    const r = await page.evaluate(() => {
-      const a = document.activeElement;
-      if (!a || !a.closest('#cfg-auth-container')) return { en: false };
-      const cs = getComputedStyle(a);
-      return { en: true, nom: a.id || a.textContent.trim(), ok: cs.boxShadow !== 'none' || (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) };
-    });
-    if (r.en) { dentro = true; vistos.push(r); } else if (dentro) break;
-  }
-  return { contraste, chicos, foco: { esperados, vistos: vistos.length, sinFoco: vistos.filter((v) => !v.ok).map((v) => v.nom) } };
-}
-
 export async function probarCuenta(browser, base, salida, { fallasContraste }) {
   fs.mkdirSync(salida, { recursive: true });
   const solicitudes = []; const errores = [];
@@ -95,7 +67,7 @@ export async function probarCuenta(browser, base, salida, { fallasContraste }) {
     const { context, page } = await abrir(browser, base, { modo, tema, vp, solicitudes, errores });
     try {
       const clave = `${modo} ${tema} ${vp.nombre}`;
-      r.estados[clave] = await medir(page, fallasContraste, path.join(salida, `cuenta-${modo}-${tema}-${vp.nombre}.png`));
+      r.estados[clave] = await medirTarjeta(page, '#cfg-auth-container', fallasContraste, path.join(salida, `cuenta-${modo}-${tema}-${vp.nombre}.png`));
       r.estados[clave].texto = await textoCuenta(page);
     } finally { await context.close(); }
   }

@@ -30,6 +30,7 @@ import { tomarFotoHojas, UI_ORBITA as UI_ORBITA_HOJAS, ARCHIVO_ANTES_HOJAS } fro
 import { tomarFotoConfiguracion, UI_ORBITA as UI_ORBITA_CONFIGURACION, ARCHIVO_ANTES_CONFIGURACION } from './foto-configuracion.mjs';
 import { probarRespaldos } from './prueba-respaldos.mjs';
 import { probarCuenta } from './prueba-cuenta.mjs';
+import { probarPin } from './prueba-pin.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -1568,10 +1569,47 @@ async function main() {
     afirmar(salir.aviso === 'Sesión cerrada' && salir.llamada, `cerrar sesión: ${JSON.stringify(salir)}`);
   });
 
+  await prueba('Configuración › Seguridad · activar, cambiar y desactivar el PIN (color y sobrio, 3 anchos): respaldo previo, cancelar sin dejar un PIN a medias, contraste AA, 44 px y foco', async () => {
+    // Solo en contextos limpios con datos de demostración; ninguno deja un PIN activo. La pantalla de PIN (lock.js) es de la Fase 11.
+    const r = await probarPin(browser, BASE, path.join(SALIDA, 'pin'), { fallasContraste });
+    fs.writeFileSync(path.join(SALIDA, 'pin-resultado.json'), JSON.stringify(r, null, 2) + '\n');
+    afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
+    // Los dos estados del bloque.
+    for (const [clave, e] of Object.entries(r.estados)) {
+      const conPin = clave.startsWith('con PIN');
+      afirmar(e.texto === (conPin ? 'PIN activado Cambiar PIN Desactivar' : 'Activar PIN'), `${clave}: texto «${e.texto}»`);
+      afirmar(e.contraste.length === 0, `${clave}: «${e.contraste[0]?.texto}» ${e.contraste[0]?.q}:1`);
+      afirmar(e.chicos.length === 0, `${clave}: objetivos bajo 44 px: ${e.chicos.slice(0, 3).join(', ')}`);
+      afirmar(e.foco.esperados === (conPin ? 2 : 1) && e.foco.vistos === e.foco.esperados && e.foco.sinFoco.length === 0, `${clave}: foco del teclado ${JSON.stringify(e.foco)}`);
+    }
+    const { cancelarPaso1, cancelarPaso2, noCoinciden, activar, cambiar, desactivar } = r.flujos;
+    // Activar exporta antes un respaldo; cancelar el flujo (en cualquiera de sus dos pasos) no deja un PIN a medias.
+    for (const [paso, c] of [[1, cancelarPaso1], [2, cancelarPaso2]]) {
+      afirmar(c.descarga.version === 2 && c.descarga.tablas > 0 && /^vanguard-backup-/.test(c.descarga.archivo), `cancelar paso ${paso}: no hubo respaldo: ${JSON.stringify(c.descarga)}`);
+      afirmar(c.pantalla1.titulo === 'Crea tu PIN' && c.pantalla1.cancelar, `cancelar paso ${paso}: pantalla ${JSON.stringify(c.pantalla1)}`);
+      afirmar(paso === 1 || (c.pantalla2.titulo === 'Confirma tu PIN' && c.pantalla2.cancelar), `cancelar paso 2: pantalla ${JSON.stringify(c.pantalla2)}`);
+      afirmar(c.guardado.marca === null && c.guardado.hash === false && c.activo === false, `cancelar paso ${paso} dejó un PIN a medias: ${JSON.stringify(c.guardado)} activo ${c.activo}`);
+      afirmar(c.vuelveActivar === 1 && c.sinCambiar === 0, `cancelar paso ${paso}: el bloque cambió (activar ${c.vuelveActivar}, cambiar ${c.sinCambiar})`);
+    }
+    afirmar(/Los PIN no coinciden/.test(noCoinciden.aviso) && noCoinciden.pantalla.titulo === 'Confirma tu PIN' && noCoinciden.guardado.marca === null && noCoinciden.guardado.hash === false && noCoinciden.activo === false, `PIN que no coinciden: ${JSON.stringify(noCoinciden)}`);
+    afirmar(noCoinciden.alAcertar === 'PIN activado', `al acertar: ${noCoinciden.alAcertar}`);
+    afirmar(activar.activo && activar.pantallaCerrada && activar.pinCorrecto && activar.estado === 'PIN activado Cambiar PIN Desactivar' && activar.botones.join() === 'btn-change-pin,btn-disable-pin', `activar: ${JSON.stringify(activar)}`);
+    // Cambiar: cancelar no cambia nada; el PIN actual incorrecto no deja pasar; el correcto abre los dos pasos y el PIN viejo deja de servir.
+    afirmar(cambiar.pantalla.titulo === 'Cambiar PIN' && cambiar.pantalla.subtitulo === 'Ingresa tu PIN actual', `cambiar: pantalla ${JSON.stringify(cambiar.pantalla)}`);
+    afirmar(cambiar.trasCancelar.activo && cambiar.trasCancelar.pinA, `cambiar, cancelar: ${JSON.stringify(cambiar.trasCancelar)}`);
+    afirmar(cambiar.incorrecto.aviso === 'PIN incorrecto' && cambiar.incorrecto.pantalla.titulo === 'Cambiar PIN' && cambiar.incorrecto.pinA, `cambiar con el PIN actual incorrecto: ${JSON.stringify(cambiar.incorrecto)}`);
+    afirmar(cambiar.correcto.pantalla.titulo === 'Crea tu PIN' && cambiar.correcto.aviso === 'PIN activado' && cambiar.correcto.pinB && !cambiar.correcto.pinA, `cambiar con el PIN actual correcto: ${JSON.stringify(cambiar.correcto)}`);
+    // Desactivar: ni cancelar ni el PIN incorrecto lo quitan; el correcto sí.
+    afirmar(desactivar.pantalla.titulo === 'Desactivar PIN' && desactivar.incorrecto.aviso === 'PIN incorrecto' && desactivar.incorrecto.activo && desactivar.trasCancelar.activo, `desactivar, casos que no lo quitan: ${JSON.stringify(desactivar)}`);
+    afirmar(desactivar.hecho.activo === false && desactivar.hecho.guardado.marca === null && desactivar.hecho.guardado.hash === false && desactivar.hecho.vuelveActivar === 1, `desactivar: ${JSON.stringify(desactivar.hecho)}`);
+    // Ninguna prueba dejó un PIN activo.
+    afirmar(r.pinAlTerminar.length === 7 && r.pinAlTerminar.every((p) => p.marca === null && p.hash === false), `quedó un PIN activo: ${JSON.stringify(r.pinAlTerminar.filter((p) => p.marca !== null || p.hash))}`);
+  });
+
   await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {
     // Lo ya migrado a Órbita. Cada commit de la Fase 10a suma sus secciones
     // aquí; las que siguen en MK III todavía no se miden.
-    const MIGRADAS = ['Cuenta', 'Respaldos', 'Apariencia', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Acerca de'];
+    const MIGRADAS = ['Cuenta', 'Respaldos', 'Apariencia', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Acerca de'];
     const GRUPOS = ['Cuenta y respaldos', 'Preferencias', 'Seguridad y privacidad', 'Datos'];
     const ORDEN = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Datos de prueba', 'Datos', 'Acerca de'];
     try {

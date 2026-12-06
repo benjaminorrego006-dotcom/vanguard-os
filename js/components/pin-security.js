@@ -6,21 +6,22 @@ import { db } from '../core/db.js';
 import { Toast } from '../utils/states.js';
 import { exportAllData } from '../utils/backup.js';
 import { mountSetPinFlow, requestPinVerification } from '../core/lock.js';
+import { oIcono } from './orbita.js';
 
+// Fase 10a (C5): el bloque se ve en Órbita; la pantalla del PIN (core/lock.js)
+// sigue como estaba hasta la Fase 11. Con el PIN activo: ✓ y su texto (no solo
+// un color) y dos acciones secundarias: desactivar el PIN no es una alerta.
 export function renderPinSecuritySection() {
   if (db.isPinEnabled()) {
     return `
-      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; color: var(--state-success-t); font-weight: 600;">
-        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--state-success); flex-shrink: 0;"></span>
-        PIN activado
-      </div>
-      <div style="display: flex; gap: 12px;">
-        <button id="btn-change-pin" type="button" class="btn-secundario tappable" style="flex: 1; min-width: 0;">Cambiar PIN</button>
-        <button id="btn-disable-pin" type="button" class="btn-secundario peligro tappable" style="flex: 1; min-width: 0;">Desactivar</button>
+      <p class="o-cfg-estado-ok o-cfg-pin-estado"><span class="o-cfg-estado-ico" aria-hidden="true">${oIcono('check')}</span><span>PIN activado</span></p>
+      <div class="o-cfg-acciones o-cfg-acciones--par">
+        <button id="btn-change-pin" type="button" class="o-btn o-btn--secundario o-btn--bloque">Cambiar PIN</button>
+        <button id="btn-disable-pin" type="button" class="o-btn o-btn--secundario o-btn--bloque">Desactivar</button>
       </div>
     `;
   }
-  return `<button id="btn-enable-pin" type="button" class="btn-primary tappable" style="background: var(--accent-primary); color: #000;">Activar PIN</button>`;
+  return `<button id="btn-enable-pin" type="button" class="o-btn o-btn--primario o-btn--bloque">Activar PIN</button>`;
 }
 
 // containerId: el elemento cuyo innerHTML se reemplaza al refrescar (activar/
