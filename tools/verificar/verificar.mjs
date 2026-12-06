@@ -27,6 +27,7 @@ import { tomarFotoRutinas, UI_ORBITA as UI_ORBITA_RUTINAS, ARCHIVO_ANTES_RUTINAS
 import { tomarFotoProgreso, UI_ORBITA as UI_ORBITA_PROGRESO, ARCHIVO_ANTES_PROGRESO } from './foto-progreso.mjs';
 import { tomarFotoSesion, UI_ORBITA as UI_ORBITA_SESION, ARCHIVO_ANTES_SESION } from './foto-sesion.mjs';
 import { tomarFotoHojas, UI_ORBITA as UI_ORBITA_HOJAS, ARCHIVO_ANTES_HOJAS } from './foto-hojas.mjs';
+import { tomarFotoConfiguracion, UI_ORBITA as UI_ORBITA_CONFIGURACION, ARCHIVO_ANTES_CONFIGURACION } from './foto-configuracion.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -296,8 +297,23 @@ async function main() {
   await prueba('Cargar datos de demostración (Configuración)', async () => {
     await irA(page, 'configuracion');
     await page.locator(SEL.demoBtn).click();
+    // Configuración recarga la app sola 800 ms después del aviso, y solo si los
+    // datos ya se escribieron: esa recarga es la señal. El aviso dura menos de
+    // un segundo y se pierde si la máquina va cargada (misma espera que
+    // prepararEscenario en foto-finanzas.mjs). La carrera con el aviso de error
+    // evita esperar el plazo entero cuando la carga falla de verdad.
+    const recarga = page.waitForEvent('load', { timeout: 30000 });
+    const avisoDeError = page.waitForFunction(() => /No se pudieron cargar/.test(document.querySelector('#toast-container')?.textContent || ''), null, { timeout: 30000 })
+      .then(() => { throw new Error('la app avisó que no pudo cargar los datos de demostración'); });
+    recarga.catch(() => {}); avisoDeError.catch(() => {});
     await page.locator(SEL.confirmOk).click();
-    await esperarToast(page, /Datos de demostración cargados/);
+    await Promise.race([recarga, avisoDeError]);
+    // Los datos existen en la base (no solo el aviso en pantalla).
+    await page.waitForFunction(async () => {
+      if (!window.appRouter || !window.appRouter.currentView) return false;
+      const { db } = await import('/js/core/db.js');
+      return (await db.getEnvelopes()).length > 0;
+    });
     await irA(page, 'dashboard');
   });
 
@@ -1475,6 +1491,16 @@ async function main() {
       const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44;
     }));
     afirmar(dentro, 'algún ítem del dock mide menos de 44 px');
+  });
+
+  // ---------- Configuración (Fase 10a) ----------
+  await prueba('Configuración · secciones, estados y acciones idénticos a la foto de antes de la Fase 10a', async () => {
+    // Contexto propio (datos demo y reloj de foto-configuracion.mjs), leído por la interfaz vigente.
+    const despues = await tomarFotoConfiguracion(browser, BASE, { ui: UI_ORBITA_CONFIGURACION, capturas: path.join(SALIDA, 'configuracion-foto') });
+    fs.writeFileSync(path.join(SALIDA, 'configuracion-despues.json'), JSON.stringify(despues, null, 2) + '\n');
+    afirmar(despues.errores.length === 0, `errores de consola: ${despues.errores[0]}`);
+    const difs = compararFotos(JSON.parse(fs.readFileSync(ARCHIVO_ANTES_CONFIGURACION, 'utf8')), despues);
+    afirmar(difs.length === 0, `${difs.length} diferencias: ${difs.slice(0, 3).join(' | ')}`);
   });
 
   // ---------- Entreno (Órbita, Fase 9a) ----------

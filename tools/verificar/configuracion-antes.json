@@ -1,0 +1,350 @@
+{
+  "ui": {
+    "secciones": {
+      "titulo": "Configuración",
+      "subtitulo": "Perfil, seguridad, respaldos y preferencias.",
+      "lista": [
+        {
+          "titulo": "Cuenta",
+          "subtitulo": "Sincroniza tus datos entre dispositivos con email y contraseña. Es opcional — la app sigue funcionando 100% offline sin esto.",
+          "parrafos": [
+            "Sincroniza tus datos entre dispositivos con email y contraseña. Es opcional — la app sigue funcionando 100% offline sin esto."
+          ]
+        },
+        {
+          "titulo": "Respaldos",
+          "subtitulo": "Nunca has exportado un respaldo",
+          "parrafos": [
+            "Nunca has exportado un respaldo",
+            "Almacenamiento persistente: no concedido. En iOS, si no abres la app por ~7 días, el sistema puede borrar tus datos — exporta respaldos seguido."
+          ]
+        },
+        {
+          "titulo": "Apariencia",
+          "subtitulo": "Órbita usa el color de cada módulo y luces de fondo. Sobrio deja el fondo neutro y el color solo en anillos y estados. Se guarda en este dispositivo.",
+          "parrafos": [
+            "Órbita usa el color de cada módulo y luces de fondo. Sobrio deja el fondo neutro y el color solo en anillos y estados. Se guarda en este dispositivo."
+          ]
+        },
+        {
+          "titulo": "Recordatorios",
+          "subtitulo": "Avisos en el teléfono para tus hábitos, tareas y cobros, aunque la app esté cerrada. Funcionan en Android con la app instalada y en iPhone con la app en la pantalla de inicio (iOS 16.4 o más nuevo).",
+          "parrafos": [
+            "Avisos en el teléfono para tus hábitos, tareas y cobros, aunque la app esté cerrada. Funcionan en Android con la app instalada y en iPhone con la app en la pantalla de inicio (iOS 16.4 o más nuevo)."
+          ]
+        },
+        {
+          "titulo": "Perfil",
+          "subtitulo": "80 kg · 178 cm · 29 años",
+          "parrafos": [
+            "80 kg · 178 cm · 29 años"
+          ]
+        },
+        {
+          "titulo": "Entrenamiento",
+          "subtitulo": "Nivel declarado: 1 a 3 años",
+          "parrafos": [
+            "Nivel declarado: 1 a 3 años"
+          ]
+        },
+        {
+          "titulo": "Presupuesto",
+          "subtitulo": "Regla de asignación mensual — los porcentajes deben sumar exactamente 100.",
+          "parrafos": [
+            "Regla de asignación mensual — los porcentajes deben sumar exactamente 100."
+          ]
+        },
+        {
+          "titulo": "Seguridad",
+          "subtitulo": "Bloquea la app con un PIN de 4 dígitos. Si lo olvidas, la única recuperación es borrar los datos del dispositivo y restaurarlos desde un respaldo — por eso exportamos uno automáticamente antes de activarlo.",
+          "parrafos": [
+            "Bloquea la app con un PIN de 4 dígitos. Si lo olvidas, la única recuperación es borrar los datos del dispositivo y restaurarlos desde un respaldo — por eso exportamos uno automáticamente antes de activarlo."
+          ]
+        },
+        {
+          "titulo": "Datos de prueba",
+          "subtitulo": "Carga unos 60 días de datos de ejemplo en los 4 módulos para ver la app funcionando. Borra todo lo que haya en este dispositivo.",
+          "parrafos": [
+            "Carga unos 60 días de datos de ejemplo en los 4 módulos para ver la app funcionando. Borra todo lo que haya en este dispositivo."
+          ]
+        },
+        {
+          "titulo": "Datos",
+          "subtitulo": "Elimina todo lo guardado en este dispositivo. Esta acción no se puede deshacer — exporta un respaldo antes si no estás seguro.",
+          "parrafos": [
+            "Elimina todo lo guardado en este dispositivo. Esta acción no se puede deshacer — exporta un respaldo antes si no estás seguro."
+          ]
+        },
+        {
+          "titulo": "Acerca de",
+          "subtitulo": null,
+          "parrafos": []
+        }
+      ]
+    },
+    "ids": {
+      "cfg-auth-container": {},
+      "auth-email": {
+        "valor": "",
+        "deshabilitado": false
+      },
+      "auth-password": {
+        "valor": "",
+        "deshabilitado": false
+      },
+      "btn-auth-signup": {
+        "texto": "Crear cuenta",
+        "deshabilitado": false
+      },
+      "btn-auth-login": {
+        "texto": "Iniciar sesión",
+        "deshabilitado": false
+      },
+      "btn-auth-sync": null,
+      "btn-auth-logout": null,
+      "btn-cfg-export": {
+        "texto": "Exportar respaldo",
+        "deshabilitado": false
+      },
+      "cfg-file-import": {
+        "deshabilitado": false
+      },
+      "cfg-fotos-resumen": {
+        "texto": "No hay fotos en este dispositivo."
+      },
+      "btn-cfg-fotos-export": {
+        "texto": "Exportar fotos",
+        "deshabilitado": true
+      },
+      "cfg-fotos-import": {
+        "deshabilitado": false
+      },
+      "cfg-recordatorios": {},
+      "cfg-push-estado": {
+        "texto": "Para recibir avisos necesitas una cuenta: inicia sesión arriba, en Cuenta. Sin cuenta la app funciona igual, solo que sin avisos."
+      },
+      "cfg-diagnostico": {},
+      "cfg-diag-lista": {},
+      "btn-diag-copiar": {
+        "texto": "Copiar diagnóstico",
+        "deshabilitado": true
+      },
+      "btn-diag-actualizar": {
+        "texto": "Volver a revisar",
+        "deshabilitado": false
+      },
+      "btn-cfg-perfil": {
+        "texto": "Editar perfil",
+        "deshabilitado": false
+      },
+      "btn-cfg-nivel": {
+        "texto": "Editar nivel declarado",
+        "deshabilitado": false
+      },
+      "cfg-rest-timer": {
+        "valor": "90",
+        "deshabilitado": false
+      },
+      "btn-cfg-rest-timer": {
+        "texto": "Guardar",
+        "deshabilitado": false
+      },
+      "cfg-rule-needs": {
+        "valor": "50",
+        "deshabilitado": false
+      },
+      "cfg-rule-wants": {
+        "valor": "30",
+        "deshabilitado": false
+      },
+      "cfg-rule-savings": {
+        "valor": "20",
+        "deshabilitado": false
+      },
+      "btn-cfg-rule-save": {
+        "texto": "Guardar regla",
+        "deshabilitado": false
+      },
+      "cfg-pin-container": {},
+      "btn-enable-pin": {
+        "texto": "Activar PIN",
+        "deshabilitado": false
+      },
+      "btn-change-pin": null,
+      "btn-disable-pin": null,
+      "cfg-error-reporting": null,
+      "btn-cfg-demo": {
+        "texto": "Cargar datos de demostración",
+        "deshabilitado": false
+      },
+      "btn-cfg-wipe": {
+        "texto": "Borrar todos los datos",
+        "deshabilitado": false
+      }
+    },
+    "temas": [
+      {
+        "tema": "color",
+        "texto": "Órbita",
+        "marcado": true
+      },
+      {
+        "tema": "gris",
+        "texto": "Sobrio",
+        "marcado": false
+      }
+    ],
+    "recordatorios": {
+      "estado": {
+        "texto": "Para recibir avisos necesitas una cuenta: inicia sesión arriba, en Cuenta. Sin cuenta la app funciona igual, solo que sin avisos.",
+        "data": "sin-sesion"
+      },
+      "botones": [],
+      "tipos": [],
+      "nota": null
+    }
+  },
+  "datos": {
+    "perfil": {
+      "pesoKg": 80,
+      "estaturaCm": 178,
+      "edad": 29
+    },
+    "nivel": "1-3",
+    "descansoEntreSeries": 90,
+    "regla": {
+      "necesidades": 0.5,
+      "deseos": 0.3,
+      "ahorro": 0.2
+    },
+    "fotos": 0,
+    "diasDesdeRespaldo": null,
+    "tema": "color",
+    "pin": false,
+    "sobres": 7
+  },
+  "acciones": {
+    "tema": {
+      "antes": [
+        {
+          "tema": "color",
+          "texto": "Órbita",
+          "marcado": true
+        },
+        {
+          "tema": "gris",
+          "texto": "Sobrio",
+          "marcado": false
+        }
+      ],
+      "sobrio": {
+        "temas": [
+          {
+            "tema": "color",
+            "texto": "Órbita",
+            "marcado": false
+          },
+          {
+            "tema": "gris",
+            "texto": "Sobrio",
+            "marcado": true
+          }
+        ],
+        "html": "gris",
+        "guardado": "gris"
+      },
+      "color": {
+        "temas": [
+          {
+            "tema": "color",
+            "texto": "Órbita",
+            "marcado": true
+          },
+          {
+            "tema": "gris",
+            "texto": "Sobrio",
+            "marcado": false
+          }
+        ],
+        "html": "color",
+        "guardado": "color"
+      }
+    },
+    "descanso": {
+      "valido": {
+        "aviso": "Descanso entre series actualizado",
+        "campo": "45",
+        "guardado": 45
+      },
+      "bajo": {
+        "aviso": "Descanso entre series actualizado",
+        "campo": "5",
+        "guardado": 15
+      },
+      "vacio": {
+        "aviso": "Descanso entre series actualizado",
+        "campo": "",
+        "guardado": 15
+      }
+    },
+    "regla": {
+      "invalida": {
+        "aviso": "Los porcentajes deben sumar 100",
+        "guardada": {
+          "necesidades": 0.5,
+          "deseos": 0.3,
+          "ahorro": 0.2
+        }
+      },
+      "valida": {
+        "aviso": "Regla actualizada",
+        "guardada": {
+          "necesidades": 0.4,
+          "deseos": 0.4,
+          "ahorro": 0.2
+        }
+      }
+    },
+    "diagnostico": {
+      "resumen": "Diagnóstico",
+      "ayuda": "Para encontrar en qué paso fallan los avisos en este dispositivo. No muestra claves, tokens ni tu correo completo.",
+      "rotulos": [
+        "Navegador",
+        "App instalada",
+        "Soporte",
+        "Permiso de notificaciones",
+        "Service worker",
+        "Suscripción push",
+        "Sesión de Supabase",
+        "Fila en push_suscripciones",
+        "Recordatorios pendientes",
+        "Último error"
+      ],
+      "copiarDeshabilitado": false
+    },
+    "borrarCancelado": {
+      "dialogo": "¿Borrar todos los datos? Se elimina todo lo guardado en este dispositivo: rutinas, sesiones, tareas, hábitos, finanzas, notas — todo. No se puede deshacer. Cancelar Borrar todo",
+      "sobres": 7
+    }
+  },
+  "datosFinal": {
+    "perfil": {
+      "pesoKg": 80,
+      "estaturaCm": 178,
+      "edad": 29
+    },
+    "nivel": "1-3",
+    "descansoEntreSeries": 15,
+    "regla": {
+      "necesidades": 0.4,
+      "deseos": 0.4,
+      "ahorro": 0.2
+    },
+    "fotos": 0,
+    "diasDesdeRespaldo": null,
+    "tema": "color",
+    "pin": false,
+    "sobres": 7
+  },
+  "errores": []
+}
