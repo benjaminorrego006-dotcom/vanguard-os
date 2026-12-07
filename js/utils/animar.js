@@ -1,0 +1,138 @@
+// js/utils/animar.js
+// Ayudas de movimiento de Órbita (proyecto de animaciones, paso A0).
+//
+// Reglas (docs/rediseno/animaciones.md y el pedido del usuario del 7-12-2026):
+//  - Solo transform y opacity (y stroke-dashoffset en los arcos, fuera de este archivo).
+//  - Duraciones, curvas, desplazamientos y escalas salen de los tokens --o-* de
+//    css/variables.css: aquí no hay valores propios.
+//  - Con prefers-reduced-motion todo queda en su estado final, sin animar.
+//  - Nada queda a medias: las animaciones no usan fill hacia adelante, así que al
+//    terminar (o al cancelarse) el elemento vuelve a su estilo de siempre.
+//  - Se llaman al entrar a una vista o cuando el usuario hace algo; nunca en un
+//    repintado por sincronización o por eventos (eso lo decide quien llama).
+
+const raiz = () => document.documentElement;
+
+export function movimientoReducido() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// Un token de duración en milisegundos ('240ms' o '0.24s').
+function leerMs(token) {
+  const v = getComputedStyle(raiz()).getPropertyValue(token).trim();
+  const n = parseFloat(v);
+  if (!Number.isFinite(n)) return 0;
+  return v.endsWith('ms') ? n : n * 1000;
+}
+
+// Un token cualquiera, tal cual (una curva, un desplazamiento, una escala).
+function leerToken(token) {
+  return getComputedStyle(raiz()).getPropertyValue(token).trim();
+}
+
+// Una curva cubic-bezier(...) de un token, como función de 0..1 → 0..1, para
+// animar en JS (los números que cuentan) con la misma curva que el CSS.
+function curvaDeToken(token) {
+  const m = /cubic-bezier\(([^)]+)\)/.exec(leerToken(token));
+  if (!m) return (t) => t;
+  const [x1, y1, x2, y2] = m[1].split(',').map(Number);
+  const bx = (t) => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t ** 2 * (1 - t) + t ** 3;
+  const by = (t) => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t ** 2 * (1 - t) + t ** 3;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0; let hi = 1; let t = x;
+    for (let i = 0; i < 24; i++) { // bisección: estable con cualquier curva
+      t = (lo + hi) / 2;
+      if (bx(t) < x) lo = t; else hi = t;
+    }
+    return by(t);
+  };
+}
+
+const terminada = (anim) => anim.finished.then(() => {}, () => {}); // cancelar no es un error
+
+// Entrada escalonada: cada elemento aparece (opacity) y sube desde --o-move, uno
+// tras otro con --o-stagger de desfase. Solo los primeros `max` visibles; el resto
+// aparece directo. El fotograma final es el estilo propio del elemento (keyframe
+// implícito), así que no queda ningún transform ni opacity residual.
+export function entradaEscalonada(elementos, { max = 8, duracion = '--o-dur-3', curva = '--o-ease-out', desplazamiento = '--o-move' } = {}) {
+  if (movimientoReducido()) return Promise.resolve();
+  const dur = leerMs(duracion);
+  if (dur === 0) return Promise.resolve();
+  const desfase = leerMs('--o-stagger');
+  const easing = leerToken(curva) || 'ease-out';
+  const mover = leerToken(desplazamiento) || '0px';
+  const visibles = [...elementos].filter((el) => el && el.getClientRects().length > 0).slice(0, max);
+  const anims = visibles.map((el, i) => el.animate(
+    [{ opacity: 0, transform: `translateY(${mover})` }],
+    { duration: dur, easing, delay: i * desfase, fill: 'backwards' }
+  ));
+  return Promise.all(anims.map(terminada));
+}
+
+// Número que cuenta desde `desde` hasta `hasta` con la curva del token. El texto
+// final es siempre formato(hasta), exacto. Para lectores de pantalla, el valor
+// final está desde el inicio en un texto aparte (.o-solo-lector) y la cifra que
+// cambia queda oculta para ellos (si `accesible`).
+const cuentas = new WeakMap();
+export function contarNumero(el, hasta, { desde = 0, formato = (v) => String(Math.round(v)), duracion = '--o-dur-cuenta', curva = '--o-ease-out', accesible = true } = {}) {
+  if (!el) return Promise.resolve();
+  const anterior = cuentas.get(el);
+  if (anterior) { cancelAnimationFrame(anterior.raf); anterior.resolver(); }
+
+  let visual = el;
+  if (accesible) {
+    visual = el.querySelector(':scope > [data-cuenta-visual]');
+    let lector = el.querySelector(':scope > .o-solo-lector');
+    if (!visual || !lector) {
+      el.textContent = '';
+      visual = document.createElement('span');
+      visual.setAttribute('aria-hidden', 'true');
+      visual.dataset.cuentaVisual = '';
+      lector = document.createElement('span');
+      lector.className = 'o-solo-lector';
+      el.append(visual, lector);
+    }
+    lector.textContent = formato(hasta);
+  }
+
+  const dur = leerMs(duracion);
+  if (movimientoReducido() || dur === 0 || desde === hasta) {
+    visual.textContent = formato(hasta);
+    return Promise.resolve();
+  }
+  const f = curvaDeToken(curva);
+  return new Promise((resolver) => {
+    const estado = { raf: 0, resolver };
+    cuentas.set(el, estado);
+    const t0 = performance.now();
+    const paso = (t) => {
+      const p = Math.min((t - t0) / dur, 1);
+      if (p < 1) {
+        visual.textContent = formato(desde + (hasta - desde) * f(p));
+        estado.raf = requestAnimationFrame(paso);
+      } else {
+        visual.textContent = formato(hasta); // valor final exacto
+        cuentas.delete(el);
+        resolver();
+      }
+    };
+    visual.textContent = formato(desde);
+    estado.raf = requestAnimationFrame(paso);
+  });
+}
+
+// Pop: el elemento crece hasta `escala` y vuelve (1 → escala → 1) con el resorte.
+// Se suma al transform propio del elemento (composite 'add'), sin reemplazarlo.
+export function pop(el, { escala = '--o-pop', duracion = '--o-dur-4', curva = '--o-ease-spring' } = {}) {
+  if (!el || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs(duracion);
+  const s = parseFloat(leerToken(escala));
+  if (dur === 0 || !Number.isFinite(s) || s === 1) return Promise.resolve();
+  const anim = el.animate(
+    [{ transform: 'scale(1)' }, { transform: `scale(${s})` }, { transform: 'scale(1)' }],
+    { duration: dur, easing: leerToken(curva) || 'ease-out', composite: 'add' }
+  );
+  return terminada(anim);
+}

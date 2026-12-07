@@ -33,6 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
+import { probarAnimaciones, probarAyudanteAnimar } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -304,6 +305,7 @@ async function main() {
   const srv = await servir();
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.supabase.co ~NOTFOUND'] });
   const context = await browser.newContext({
+    reducedMotion: 'reduce', // las fotos y capturas leen siempre el estado final (sin animaciones)
     viewport: { width: 390, height: 844 },
     timezoneId: 'America/Santiago',
     locale: 'es-CL',
@@ -1876,6 +1878,27 @@ async function main() {
       await page.reload();
       await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
     }
+  });
+
+  // ---------- Animaciones (proyecto de animaciones, A0) ----------
+  // El resto de la suite corre con reducedMotion: 'reduce'; estas dos, con movimiento normal.
+  await prueba('Animaciones · js/utils/animar.js: el número termina exacto y accesible desde el inicio, sin residuos; con movimiento reducido, inmediato', async () => {
+    const r = await probarAyudanteAnimar(browser, BASE);
+    for (const [modo, x] of Object.entries(r)) {
+      afirmar(x.errores.length === 0, `${modo}: error ${x.errores[0]}`);
+      afirmar(x.lectorAlInicio === '$1.284.500' && x.visualFinal === '$1.284.500', `${modo}: cifra ${JSON.stringify(x)}`);
+      afirmar(x.residuos.length === 0, `${modo}: residuos ${x.residuos.join(' | ')}`);
+      afirmar(x.reducido === (modo === 'reduce'), `${modo}: movimientoReducido() = ${x.reducido}`);
+    }
+    afirmar(r.reduce.visualAlInicio === '$1.284.500', `con movimiento reducido la cifra no apareció en su valor final: ${r.reduce.visualAlInicio}`);
+    afirmar(r['no-preference'].visualAlInicio === '$0', `con movimiento normal la cifra no partió de 0: ${r['no-preference'].visualAlInicio}`);
+  });
+
+  await prueba('Animaciones · con movimiento activo, 390/768/1440 en color y sobrio: consola limpia y ningún opacity o transform residual', async () => {
+    const r = await probarAnimaciones(browser, BASE);
+    afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
+    const x = r.conResiduos[0];
+    afirmar(!x, x && `${r.conResiduos.length} pantallas con residuos; ${x.viewport} ${x.tema} ${x.pantalla}: ${x.residuos.slice(0, 3).join(' | ')}`);
   });
 
   // ---------- Laboratorio (Fase 10b) ----------

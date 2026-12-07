@@ -58,7 +58,7 @@ async function simularReportes(context) {
 
 // Contexto limpio con el stub de Supabase (sin datos de demostración).
 async function abrirConStub(browser, base, { modo, tema, vp, reportes, externas, errores, tactil = false }) {
-  const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block', hasTouch: tactil });
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block', hasTouch: tactil });
   await instalarStub(context, modo);
   if (reportes) await simularReportes(context);
   await context.addInitScript((t) => { try { localStorage.setItem('vg-tema', t); } catch (e) { /* sin localStorage */ } }, tema);
@@ -161,7 +161,7 @@ export async function probarDatos(browser, base, salida, { fallasContraste }) {
 
   // --- Borrar todos los datos: cancelar de cualquier forma no borra; confirmar sí (datos de demostración, contexto limpio) ---
   {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow' });
+    const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow' });
     await context.route(/supabase\.co/, (x) => x.abort());
     const page = await context.newPage();
     page.on('pageerror', (e) => errores.push(`[borrar] ${e.message}`));

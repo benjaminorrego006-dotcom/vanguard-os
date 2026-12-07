@@ -103,9 +103,10 @@ todavía no se migran siguen con MK III (tokens sin prefijo y ámbitos
 - **Tipografía:** Sora (`--o-font`) para títulos y texto; Geist Mono
   (`--o-font-num`) solo para cifras, horas, montos y rótulos. Fuentes
   locales en `assets/fonts/`, nunca desde un CDN.
-- **Movimiento:** duraciones `--o-dur-*` y curvas `--o-ease-*`. Con
-  `prefers-reduced-motion` los tokens ya pasan a fundidos cortos sin
-  desplazamiento; no animar con valores propios.
+- **Movimiento:** duraciones `--o-dur-*` y curvas `--o-ease-*`; no animar
+  con valores propios. Con `prefers-reduced-motion` las duraciones van a ~0
+  y todo aparece en su estado final (sin desplazamiento ni giro); en JS,
+  `js/utils/animar.js` ya lo respeta.
 - **Modo sobrio:** `html[data-tema="gris"]` (Configuración › Apariencia):
   fondo neutro, sin luces ni sombras de color, acentos de módulo solo en
   anillos y estados. Todo componente nuevo se revisa en los dos modos.

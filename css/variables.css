@@ -396,6 +396,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-sheet-max: 480px;     /* ancho máximo de una hoja */
   --o-dialog-max: 360px;    /* ancho máximo de un diálogo */
   --o-text-max: 34ch;       /* largo de línea de un texto de apoyo centrado */
+  --o-hairline: 1px;        /* trazo mínimo (texto solo para lectores de pantalla) */
 
   /* --- Radios: «Esquina Vanguard» (decisión del 24-11-2026). Valores de
      4 esquinas (sup-izq, sup-der, inf-der, inf-izq): todo redondeado salvo
@@ -440,6 +441,8 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-move-out: 110%;   /* una misión sale de lado al pasarla */
   --o-press: 0.96;      /* escala al presionar */
   --o-pop: 1.06;        /* escala al cerrar un anillo */
+  --o-stagger: 40ms;    /* desfase entre elementos de una entrada escalonada (js/utils/animar.js) */
+  --o-dur-cuenta: 600ms; /* un número que cuenta hasta su valor (js/utils/animar.js) */
   --o-disabled: 0.45;   /* opacidad de un control deshabilitado */
 }
 
@@ -450,6 +453,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
     --o-ease-spring: var(--o-ease-out);
     --o-move: 0px; --o-move-sheet: 0px; --o-move-out: 0px;
     --o-press: 1; --o-pop: 1;
+    --o-stagger: 0ms; --o-dur-cuenta: 0ms;
   }
 }
 

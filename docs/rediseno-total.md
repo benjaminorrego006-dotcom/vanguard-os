@@ -540,6 +540,7 @@ En cada fase: `CACHE_NAME` se incrementa, los archivos nuevos van a `PRECACHE_UR
   - **L6** Tareas.
   - **L7** Hábitos.
   - **L8** cierre: `SEL`, carga diferida, colores y suite completa.
+- **Animaciones de Laboratorio (anotado el 7-12-2026):** los gráficos que se dibujan y los números que cuentan de Laboratorio **no** entran en el proyecto de animaciones (rama `animaciones`, pasos A0–A6). Se hacen al migrar cada módulo en L1–L8, con `js/utils/animar.js` y las mismas reglas: solo `transform`, `opacity` y `stroke-dashoffset`; tokens `--o-dur-*` y `--o-ease-*`; nada al repintar por sincronización; todo en su estado final con `prefers-reduced-motion`. La animación de Chart.js se desactiva con movimiento reducido (ya previsto en L2).
 - **L0 hecho** (`e517945`, fusionado en `rediseno-orbita` el 7-12-2026):
   - `tools/verificar/foto-laboratorio.mjs` → `laboratorio-antes.json` (161 KB, 18 gráficos, 0 errores de consola), con la prueba correspondiente en `verificar.mjs`. Recorre la entrada desde Hoy, Semana, cada módulo con cada pestaña, las acciones y la carga diferida de Chart.js.
   - Escenario: reloj simulado, Supabase bloqueado, y `Math.random` y `crypto.randomUUID` con semilla.
@@ -549,6 +550,12 @@ En cada fase: `CACHE_NAME` se incrementa, los archivos nuevos van a `PRECACHE_UR
     - ESLint `no-undef` limpio.
   - **Falla de los botones de rango de Entreno › Ejercicios** (vista una vez en el primer PC, con 300 a 660 MB libres): **no se reprodujo** con más de 1,6 GB libres, así que su causa no quedó demostrada.
   - **Hipótesis:** el `refresh` de Laboratorio (`js/views/laboratorio.js`) no descarta un repintado viejo que termina después de uno nuevo. Además, `renderLaboratorio()` fija el módulo antes de esperar a la base, pero marca el selector y las pestañas con el estado del momento en que termina. Se comprueba con su propia prueba antes de arreglarla (commit aparte).
+
+#### Proyecto de animaciones (rama `animaciones`, desde el 7-12-2026)
+- **Plan:** A0 base (`js/utils/animar.js`, tokens y `reducedMotion: 'reduce'` en el verificador) · A1 órbita de Hoy · A2 generales · A3 Hábitos · A4 Plan · A5 Finanzas · A6 Entreno. Un commit por paso, con su push; se para después de cada uno. Propuesta y muestra en `docs/rediseno/animaciones.md` y `animaciones-demo.html`.
+- **Al juntar ramas en `rediseno-orbita`:** `animaciones` y `wip-repintado-lab` suben las dos `CACHE_NAME` a v378 cada una por su lado. **La segunda que entre sube `CACHE_NAME` otra vez** (v379 o la que corresponda), para que el navegador no siga sirviendo el caché de la primera.
+- **Limpieza final:** borrar `js/utils/animate.js` (`animateNumber()`, sin ningún uso; lo reemplaza `contarNumero` de `animar.js`), y sacarlo de `PRECACHE_URLS` (hoy está en `sw.js`).
+- **Para A2 (decisiones del usuario):** la perilla del interruptor anima `transform` (hoy anima `left`); las hojas se animan también al cerrarse; las transiciones con valores sueltos pasan a tokens **solo en los archivos que se toquen**; las que animan color, borde o sombra se dejan si son elementos chicos (checks, botones) y se cambian solo las que animan sombras grandes o elementos que ocupan la pantalla.
 
 ## 9. Riesgos y cómo se controlan
 

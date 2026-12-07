@@ -104,7 +104,7 @@ function simularPush(cfg) {
 
 async function abrir(browser, base, { estado, tema, vp, externas, errores, tactil = false }) {
   const cfg = ESTADOS[estado];
-  const opciones = { viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block', hasTouch: tactil };
+  const opciones = { reducedMotion: 'reduce', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block', hasTouch: tactil };
   if (cfg.iphone) opciones.userAgent = UA_IPHONE;
   const context = await browser.newContext(opciones);
   await instalarStub(context, cfg.modo);

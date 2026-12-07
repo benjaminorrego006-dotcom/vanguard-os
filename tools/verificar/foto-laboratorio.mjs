@@ -307,7 +307,7 @@ async function recorrer(page, ui, estado) {
 
 // --- Toma de la foto --------------------------------------------------------
 export async function tomarFotoLaboratorio(browser, base, { ui = UI_ORBITA } = {}) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow' });
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow' });
   await context.route(/supabase\.co/, (r) => r.abort());
   await context.clock.install({ time: AHORA_FOTO });
   await context.addInitScript(() => {

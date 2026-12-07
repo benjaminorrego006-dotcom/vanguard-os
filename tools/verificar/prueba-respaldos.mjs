@@ -40,7 +40,7 @@ async function abrirConfiguracion(page) {
 
 export async function probarRespaldos(browser, base, salida) {
   fs.mkdirSync(salida, { recursive: true });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow', acceptDownloads: true });
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow', acceptDownloads: true });
   await context.route(/supabase\.co/, (r) => r.abort());
   const page = await context.newPage();
   const errores = [];

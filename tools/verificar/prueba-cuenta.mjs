@@ -38,7 +38,7 @@ const llamadas = (page) => page.evaluate(() => window.__stubSupabase.llamadas.ma
 const textoCuenta = (page) => page.$eval('#cfg-auth-container', (e) => e.textContent.replace(/\s+/g, ' ').trim());
 
 async function abrir(browser, base, { modo, tema, vp, solicitudes, errores }) {
-  const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
   await instalarStub(context, modo);
   await context.addInitScript((t) => { try { localStorage.setItem('vg-tema', t); } catch (e) { /* sin localStorage */ } }, tema);
   const page = await context.newPage();
@@ -101,10 +101,15 @@ export async function probarCuenta(browser, base, salida, { fallasContraste }) {
     await page.locator('#auth-email').fill('nuevo@ejemplo.com');
     await page.locator('#auth-password').fill('secreto123');
     await limpiarAvisos(page);
+    // «Crear cuenta» termina con refresh(), que reemplaza el formulario (campos vacíos) de forma
+    // asíncrona: se marca el campo para esperar a que el formulario nuevo esté puesto antes de
+    // llenarlo (si no, en un equipo lento el clic de «Iniciar sesión» caía en el formulario vacío).
+    await page.evaluate(() => { document.getElementById('auth-email').dataset.viejo = '1'; });
     await page.locator('#btn-auth-signup').click();
     r.flujos.crear = { aviso: await esperarAviso(page, /Cuenta creada/), llamada: (await llamadas(page)).find((l) => l.metodo === 'signUp'), origen: await page.evaluate(() => location.origin + location.pathname) };
 
     // Iniciar sesión: pasa al estado con sesión.
+    await page.waitForFunction(() => { const e = document.getElementById('auth-email'); return e && !e.dataset.viejo; });
     await page.locator('#auth-email').fill(CORREO_DE_PRUEBA);
     await page.locator('#auth-password').fill('secreto123');
     await limpiarAvisos(page);

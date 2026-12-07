@@ -52,7 +52,7 @@ const verifica = (page, pin) => page.evaluate(async (p) => { const { db } = awai
 const apagarPin = (page) => page.evaluate(() => { localStorage.removeItem('vglock_enabled'); localStorage.removeItem('vglock_hash'); document.getElementById('lock-overlay')?.remove(); }).catch(() => {});
 
 async function contexto(browser, base, { vp, tema, errores }) {
-  const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow', acceptDownloads: true });
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow', acceptDownloads: true });
   await context.route(/supabase\.co/, (r) => r.abort());
   await context.addInitScript((t) => { try { localStorage.setItem('vg-tema', t); } catch (e) { /* sin localStorage */ } }, tema);
   const page = await context.newPage();

@@ -208,7 +208,7 @@ async function recorrerAcciones(page, ui, capturar) {
 
 // --- Toma de la foto --------------------------------------------------------
 export async function tomarFotoConfiguracion(browser, base, { ui = UI_ORBITA, capturas = null } = {}) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow' });
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow' });
   await context.route(/supabase\.co/, (r) => r.abort());
   await context.clock.install({ time: AHORA_FOTO });
   const page = await context.newPage();
