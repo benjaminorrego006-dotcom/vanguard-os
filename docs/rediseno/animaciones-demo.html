@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es-CL" data-intensidad="sutil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Órbita · Animaciones (muestra)</title>
+<style>
+/* Página autónoma: no carga nada de la app. Tokens copiados de css/variables.css
+   (Órbita) más los de movimiento propuestos en docs/rediseno/animaciones.md.
+   Fuentes locales del repo (assets/fonts), nunca desde un CDN. */
+@font-face { font-family: 'Sora'; src: url('../../assets/fonts/sora-400-latin.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Sora'; src: url('../../assets/fonts/sora-600-latin.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Sora'; src: url('../../assets/fonts/sora-700-latin.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('../../assets/fonts/geist-mono-500-latin.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('../../assets/fonts/geist-mono-600-latin.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  /* --- Color (Órbita) --- */
+  --o-bg: #0C0A1C; --o-sheet: #16122E;
+  --o-surface: rgba(255, 255, 255, 0.06); --o-surface-2: rgba(255, 255, 255, 0.10);
+  --o-line: rgba(255, 255, 255, 0.10); --o-scrim: rgba(6, 5, 16, 0.64);
+  --o-text: #F4F2FF; --o-text-2: #A9A3C9; --o-text-3: #9A94BC; --o-faint: #6E6890; --o-ink: #0C0A1C;
+  --o-hab: #FF4D8D; --o-hab-2: #FF8A5C; --o-hab-t: #FF6B9E;
+  --o-plan: #7C5CFF; --o-plan-2: #B79BFF; --o-plan-t: #A58FFF;
+  --o-ent: #19E3D2; --o-ent-2: #2FA8FF;
+  --o-fin: #FFC23D; --o-fin-2: #FF8A1F;
+  --o-grad-hab: linear-gradient(135deg, var(--o-hab), var(--o-hab-2));
+  --o-grad-plan: linear-gradient(135deg, #8F72FF, var(--o-plan-2));
+  --o-grad-ent: linear-gradient(135deg, var(--o-ent), var(--o-ent-2));
+  --o-grad-fin: linear-gradient(135deg, var(--o-fin), var(--o-fin-2));
+  --o-ambient:
+    radial-gradient(60% 40% at 0% 25%, rgba(124, 92, 255, 0.30), transparent 70%),
+    radial-gradient(50% 35% at 100% 8%, rgba(255, 77, 141, 0.20), transparent 70%),
+    radial-gradient(55% 35% at 100% 85%, rgba(25, 227, 210, 0.10), transparent 70%);
+  --o-glow-plan: 0 8px 24px color-mix(in srgb, var(--o-plan) 40%, transparent);
+  --o-focus: 0 0 0 3px color-mix(in srgb, var(--o-text) 70%, transparent);
+  --o-font: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --o-font-num: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --o-sp-1: 4px; --o-sp-2: 8px; --o-sp-3: 12px; --o-sp-4: 16px; --o-sp-5: 20px; --o-sp-6: 24px; --o-sp-7: 32px;
+  --o-touch: 44px;
+  --o-radius-card: 18px 4px 18px 18px; --o-radius-control: 12px 3px 12px 12px;
+  --o-radius-chip: 10px 3px 10px 10px; --o-radius-check: 7px 2px 7px 7px;
+  --o-radius-sheet: 24px 6px 0 0; --o-radius-circle: 50%; --o-radius-pill: 999px;
+
+  /* --- Movimiento: los de hoy --- */
+  --o-dur-1: 120ms; --o-dur-2: 180ms; --o-dur-3: 240ms; --o-dur-4: 320ms;
+  --o-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --o-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* --- Movimiento: propuestos --- */
+  --o-ease-in: cubic-bezier(0.4, 0, 1, 1);          /* salidas */
+  --o-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* indicador de pestañas */
+
+  /* --- Intensidad SUTIL (por defecto) --- */
+  --o-move: 8px; --o-stagger: 30ms; --o-pop: 1.04;
+  --o-dur-anillo: 480ms; --o-anillo-gap: 60ms; --o-dur-cuenta: 400ms;
+  --o-dur-vista-sale: 120ms; --o-dur-vista-entra: 200ms;
+  --vt-sale-x: 0px; --vt-entra-x: 0px; --vt-entra-y: 8px;
+  --o-dur-tarjeta: 240ms; --o-scale-tarjeta: 1;
+  --o-dur-check: 180ms; --o-check-from: 0.6; --o-check-peak: 1; --o-check-burst: 0;
+  --o-dur-hoja: 240ms; --o-dur-hoja-sale: 180ms; --o-ease-hoja: var(--o-ease-out);
+  --o-dur-toast: 240ms; --o-move-toast: 12px; --o-scale-toast: 1;
+  --o-dur-tab: 180ms; --o-ease-tab: var(--o-ease-in-out);
+  --o-dur-switch: 180ms; --o-ease-switch: var(--o-ease-out); --o-switch-squish: 1;
+
+  color-scheme: dark;
+  view-transition-name: none; /* en la muestra solo se anima la pantalla del teléfono */
+}
+
+/* --- Intensidad MARCADA: mismos componentes, otros valores --- */
+html[data-intensidad="marcada"] {
+  --o-move: 20px; --o-stagger: 55ms; --o-pop: 1.12;
+  --o-dur-anillo: 800ms; --o-anillo-gap: 90ms; --o-dur-cuenta: 750ms;
+  --o-dur-vista-sale: 160ms; --o-dur-vista-entra: 280ms;
+  --vt-sale-x: -24px; --vt-entra-x: 24px; --vt-entra-y: 0px;
+  --o-dur-tarjeta: 320ms; --o-scale-tarjeta: 0.98;
+  --o-dur-check: 240ms; --o-check-from: 0.4; --o-check-peak: 1.15; --o-check-burst: 0.9;
+  --o-dur-hoja: 320ms; --o-ease-hoja: var(--o-ease-spring);
+  --o-dur-toast: 320ms; --o-move-toast: 24px; --o-scale-toast: 0.92;
+  --o-dur-tab: 280ms; --o-ease-tab: var(--o-ease-spring);
+  --o-dur-switch: 240ms; --o-ease-switch: var(--o-ease-spring); --o-switch-squish: 1.15;
+}
+html[data-intensidad="marcada"][data-dir="atras"] { --vt-sale-x: 24px; --vt-entra-x: -24px; }
+html[data-intensidad="sutil"][data-dir="atras"] { --vt-entra-y: -8px; }
+
+/* --- Movimiento reducido (regla 3 propuesta): nada se mueve --- */
+html[data-reducido] {
+  --o-dur-1: 0ms; --o-dur-2: 0ms; --o-dur-3: 0ms; --o-dur-4: 0ms;
+  --o-move: 0px; --o-stagger: 0ms; --o-pop: 1; --o-dur-anillo: 0ms; --o-anillo-gap: 0ms; --o-dur-cuenta: 0ms;
+  --o-dur-tarjeta: 0ms; --o-dur-check: 0ms; --o-check-burst: 0; --o-dur-hoja: 0ms; --o-dur-hoja-sale: 0ms;
+  --o-dur-toast: 0ms; --o-dur-tab: 0ms; --o-dur-switch: 0ms; --o-switch-squish: 1;
+}
+
+/* --- Modo sobrio: fondo neutro, sin luces ni brillos; acentos solo en anillos y estados --- */
+html[data-tema="gris"] {
+  --o-bg: #0B0B0D; --o-sheet: #161618; --o-scrim: rgba(0, 0, 0, 0.64);
+  --o-text: #F4F4F6; --o-text-2: #ADADB5; --o-text-3: #9E9EA6; --o-faint: #6A6A72; --o-ink: #0B0B0D;
+  --o-ambient: none; --o-glow-plan: none;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--o-font); color: var(--o-text);
+  background: var(--o-ambient), var(--o-bg); background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+.o-num { font-family: var(--o-font-num); font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--o-focus); }
+
+/* --- Cabecera y controles --- */
+.cab { max-width: 1180px; margin: 0 auto; padding: var(--o-sp-7) var(--o-sp-5) var(--o-sp-4); }
+.cab h1 { font-size: 1.75rem; font-weight: 800; margin: 0 0 var(--o-sp-1); letter-spacing: -0.02em; }
+.cab p { margin: 0; color: var(--o-text-2); max-width: 70ch; line-height: 1.5; }
+.controles { display: flex; flex-wrap: wrap; gap: var(--o-sp-4) var(--o-sp-6); align-items: center; margin-top: var(--o-sp-5); }
+.grupo { display: flex; align-items: center; gap: var(--o-sp-2); }
+.grupo > span { font-family: var(--o-font-num); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--o-text-3); }
+.chip {
+  min-height: var(--o-touch); padding: 0 var(--o-sp-4); border-radius: var(--o-radius-chip);
+  border: 1px solid var(--o-line); background: var(--o-surface); cursor: pointer; font-weight: 600; font-size: 0.875rem;
+}
+.chip[aria-checked="true"] { background: var(--o-surface-2); border-color: var(--o-text-3); }
+.chip[aria-checked="true"]::before { content: '✓ '; }
+.btn {
+  min-height: var(--o-touch); padding: 0 var(--o-sp-5); border-radius: var(--o-radius-control);
+  border: 1px solid var(--o-line); background: var(--o-surface); cursor: pointer; font-weight: 600; font-size: 0.875rem;
+  transition: transform var(--o-dur-1) var(--o-ease-spring);
+}
+.btn:active { transform: scale(0.96); }
+.btn--primario { border: 0; background: var(--o-grad-plan); color: var(--o-ink); box-shadow: var(--o-glow-plan); }
+html[data-tema="gris"] .btn--primario { background: var(--o-surface-2); color: var(--o-text); border: 1px solid var(--o-line); }
+.aviso-sistema {
+  display: none; margin-top: var(--o-sp-4); padding: var(--o-sp-3) var(--o-sp-4); border-radius: var(--o-radius-card);
+  background: var(--o-surface); border: 1px solid var(--o-line); color: var(--o-text-2); font-size: 0.875rem;
+}
+.aviso-sistema.visible { display: block; }
+
+/* --- Rejilla de muestras --- */
+main { max-width: 1180px; margin: 0 auto; padding: 0 var(--o-sp-5) var(--o-sp-7); display: grid; gap: var(--o-sp-5); grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.demo {
+  background: var(--o-surface); border: 1px solid var(--o-line); border-radius: var(--o-radius-card);
+  padding: var(--o-sp-5); display: flex; flex-direction: column; gap: var(--o-sp-3);
+}
+.demo-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--o-sp-3); }
+.demo h2 { font-size: 1.0625rem; margin: 0; font-weight: 700; }
+.demo h2 small { display: block; font-family: var(--o-font-num); font-size: 0.6875rem; letter-spacing: 0.08em; color: var(--o-text-3); text-transform: uppercase; margin-bottom: 2px; }
+.donde { margin: 0; font-size: 0.8125rem; color: var(--o-text-2); line-height: 1.45; }
+.ficha { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px var(--o-sp-3); font-size: 0.75rem; color: var(--o-text-3); }
+.ficha dt { font-family: var(--o-font-num); text-transform: uppercase; letter-spacing: 0.06em; }
+.ficha dd { margin: 0; }
+html[data-intensidad="sutil"] .ficha .f-sutil, html[data-intensidad="marcada"] .ficha .f-marcada { color: var(--o-text); }
+.escenario {
+  position: relative; overflow: hidden; min-height: 220px; border-radius: var(--o-radius-card);
+  background: var(--o-bg); border: 1px solid var(--o-line); padding: var(--o-sp-4);
+}
+.acciones { display: flex; gap: var(--o-sp-2); flex-wrap: wrap; }
+
+/* ===== 1. Cambio de vista (View Transitions) ===== */
+.telefono { view-transition-name: demo-pantalla; display: flex; flex-direction: column; gap: var(--o-sp-3); }
+.pant-titulo { font-size: 1.25rem; font-weight: 800; margin: 0; }
+.pant-sub { font-size: 0.8125rem; color: var(--o-text-2); margin: 0; }
+.pant-tarjeta { border-radius: var(--o-radius-card); padding: var(--o-sp-3) var(--o-sp-4); background: var(--o-surface-2); display: flex; justify-content: space-between; font-size: 0.875rem; }
+.pant-tarjeta .o-num { font-weight: 600; }
+::view-transition-old(demo-pantalla) { animation: vt-sale var(--o-dur-vista-sale) var(--o-ease-in) both; }
+::view-transition-new(demo-pantalla) { animation: vt-entra var(--o-dur-vista-entra) var(--o-ease-out) both; }
+@keyframes vt-sale { to { opacity: 0; transform: translate(var(--vt-sale-x), 0); } }
+@keyframes vt-entra { from { opacity: 0; transform: translate(var(--vt-entra-x), var(--vt-entra-y)); } }
+.estado-api { font-family: var(--o-font-num); font-size: 0.6875rem; color: var(--o-text-3); }
+
+/* ===== 2. Tarjetas escalonadas ===== */
+.lista-esc { display: grid; gap: var(--o-sp-2); }
+.lista-esc .t {
+  border-radius: var(--o-radius-card); background: var(--o-surface-2); padding: var(--o-sp-3) var(--o-sp-4);
+  display: flex; align-items: center; gap: var(--o-sp-3); font-size: 0.875rem;
+}
+.lista-esc .t i { width: 10px; height: 10px; border-radius: var(--o-radius-circle); background: var(--c); flex: none; }
+.lista-esc.entrando .t { animation: tarjeta-entra var(--o-dur-tarjeta) var(--o-ease-out) both; animation-delay: calc(var(--i) * var(--o-stagger)); }
+@keyframes tarjeta-entra { from { opacity: 0; transform: translateY(var(--o-move)) scale(var(--o-scale-tarjeta)); } }
+
+/* ===== 3. Anillos ===== */
+.anillos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--o-sp-2); text-align: center; }
+.anillo { position: relative; width: 64px; height: 64px; margin: 0 auto; }
+.anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.anillo .pista { fill: none; stroke: var(--o-surface-2); stroke-width: 7; }
+/* Excepción propuesta (1): el arco usa stroke-dashoffset; solo repinta este SVG pequeño. */
+.anillo .arco {
+  fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: var(--off);
+  transition: stroke-dashoffset var(--o-dur-anillo) var(--o-ease-out); transition-delay: calc(var(--i) * var(--o-anillo-gap));
+}
+.anillos.vacios .arco { stroke-dashoffset: 100; transition: none; }
+.anillo.lleno svg { animation: pop var(--o-dur-4) var(--o-ease-spring); }
+@keyframes pop { 50% { transform: rotate(-90deg) scale(var(--o-pop)); } }
+.anillo-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75rem; font-weight: 600; }
+.anillo-nombre { font-size: 0.6875rem; color: var(--o-text-2); margin-top: var(--o-sp-1); white-space: nowrap; }
+@media (max-width: 420px) { .anillos { gap: 0; } .anillo { width: 56px; height: 56px; } .anillo-nombre { font-size: 0.625rem; } }
+.puntaje { text-align: center; margin-top: var(--o-sp-3); }
+.puntaje b { font-size: 2.25rem; font-weight: 600; }
+.puntaje span { display: block; font-size: 0.75rem; color: var(--o-text-3); }
+
+/* ===== 4. Números que cuentan ===== */
+.cifras { display: grid; gap: var(--o-sp-3); }
+.cifra { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--o-line); padding-bottom: var(--o-sp-2); }
+.cifra span { font-size: 0.8125rem; color: var(--o-text-2); }
+.cifra b { font-size: 1.375rem; font-weight: 600; }
+.cifra b.grande { font-size: 1.875rem; }
+
+/* ===== 5. Check ===== */
+.filas-check { display: grid; gap: var(--o-sp-2); }
+.fila-check {
+  display: flex; align-items: center; gap: var(--o-sp-3); min-height: var(--o-touch);
+  border-radius: var(--o-radius-card); background: var(--o-surface-2); padding: var(--o-sp-2) var(--o-sp-3);
+  cursor: pointer; border: 0; text-align: left; width: 100%;
+}
+.fila-check .etq { flex: 1; font-size: 0.9375rem; transition: opacity var(--o-dur-2) var(--o-ease-out); }
+.fila-check[aria-checked="true"] .etq { opacity: 0.6; }
+.chk { position: relative; width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
+.chk .caja { position: absolute; inset: 0; border-radius: var(--o-radius-check); border: 2px solid var(--o-text-3); }
+.chk .relleno {
+  position: absolute; inset: 0; border-radius: var(--o-radius-check); background: var(--g);
+  opacity: 0; transform: scale(0.9); transition: opacity var(--o-dur-check) var(--o-ease-out), transform var(--o-dur-check) var(--o-ease-out);
+}
+.chk svg { position: relative; width: 18px; height: 18px; opacity: 0; color: var(--o-ink); }
+.chk .estallido { position: absolute; inset: -6px; border-radius: var(--o-radius-circle); border: 2px solid var(--c); opacity: 0; pointer-events: none; }
+html[data-tema="gris"] .chk .estallido { border-color: var(--o-text-3); }
+[aria-checked="true"] .chk .relleno { opacity: 1; transform: scale(1); }
+[aria-checked="true"] .chk svg { opacity: 1; animation: check-pop var(--o-dur-check) var(--o-ease-spring); }
+[aria-checked="true"] .chk .estallido { animation: estallido calc(var(--o-dur-check) * 2) var(--o-ease-out); }
+@keyframes check-pop { from { opacity: 0; transform: scale(var(--o-check-from)); } 60% { opacity: 1; transform: scale(var(--o-check-peak)); } to { opacity: 1; transform: scale(1); } }
+@keyframes estallido { from { opacity: var(--o-check-burst); transform: scale(0.6); } to { opacity: 0; transform: scale(1.5); } }
+
+/* ===== 6. Hoja y aviso ===== */
+.esc-hoja { min-height: 280px; }
+.velo { position: absolute; inset: 0; background: var(--o-scrim); opacity: 0; pointer-events: none; transition: opacity var(--o-dur-hoja-sale) var(--o-ease-in); }
+.hoja {
+  position: absolute; left: 0; right: 0; bottom: -24px; padding: var(--o-sp-3) var(--o-sp-5) calc(var(--o-sp-5) + 24px);
+  background: var(--o-sheet); border-radius: var(--o-radius-sheet); border-top: 1px solid var(--o-line);
+  transform: translateY(100%); transition: transform var(--o-dur-hoja-sale) var(--o-ease-in);
+}
+.esc-hoja.abierta .velo { opacity: 1; pointer-events: auto; transition: opacity var(--o-dur-2) var(--o-ease-out); }
+.esc-hoja.abierta .hoja { transform: translateY(0); transition: transform var(--o-dur-hoja) var(--o-ease-hoja); }
+.agarre { width: 40px; height: 4px; border-radius: var(--o-radius-pill); background: var(--o-faint); margin: 0 auto var(--o-sp-3); }
+.hoja h3 { margin: 0 0 var(--o-sp-2); font-size: 1rem; }
+.hoja p { margin: 0 0 var(--o-sp-3); color: var(--o-text-2); font-size: 0.8125rem; }
+.toast {
+  position: absolute; left: 50%; bottom: var(--o-sp-4); translate: -50% 0;
+  padding: var(--o-sp-2) var(--o-sp-4); border-radius: var(--o-radius-pill); background: var(--o-sheet); border: 1px solid var(--o-line);
+  font-size: 0.8125rem; white-space: nowrap; display: flex; gap: var(--o-sp-2); align-items: center;
+  opacity: 0; transform: translateY(var(--o-move-toast)) scale(var(--o-scale-toast));
+  transition: opacity var(--o-dur-2) var(--o-ease-in), transform var(--o-dur-2) var(--o-ease-in);
+}
+.toast.visible { opacity: 1; transform: none; transition: opacity var(--o-dur-toast) var(--o-ease-out), transform var(--o-dur-toast) var(--o-ease-spring); }
+.toast i { font-style: normal; color: var(--o-ent); }
+
+/* ===== 7. Pestañas ===== */
+.tabs { position: relative; display: flex; background: var(--o-surface); border-radius: var(--o-radius-control); padding: var(--o-sp-1); }
+.tab { flex: 1; min-height: var(--o-touch); border: 0; background: none; cursor: pointer; font-weight: 600; font-size: 0.875rem; color: var(--o-text-2); border-radius: var(--o-radius-control); }
+.tab[aria-selected="true"] { color: var(--o-plan-t); }
+html[data-tema="gris"] .tab[aria-selected="true"] { color: var(--o-text); }
+.indicador {
+  position: absolute; left: 0; bottom: 2px; width: 100px; height: 3px; border-radius: 2px; background: var(--o-grad-plan);
+  transform-origin: 0 0; transform: translateX(var(--x, 0px)) scaleX(var(--sx, 0.5));
+  transition: transform var(--o-dur-tab) var(--o-ease-tab);
+}
+html[data-tema="gris"] .indicador { background: var(--o-text); }
+.tabs.sin-transicion .indicador { transition: none; }
+.tab-cuerpo { margin-top: var(--o-sp-4); color: var(--o-text-2); font-size: 0.875rem; }
+
+/* ===== 8. Interruptor ===== */
+.fila-sw { display: flex; align-items: center; justify-content: space-between; gap: var(--o-sp-3); min-height: var(--o-touch); padding: var(--o-sp-2) 0; border: 0; background: none; width: 100%; cursor: pointer; text-align: left; font-size: 0.9375rem; }
+.fila-sw small { display: block; color: var(--o-text-3); font-size: 0.75rem; }
+.sw { position: relative; width: 52px; height: 32px; border-radius: var(--o-radius-pill); background: var(--o-surface-2); border: 1px solid var(--o-line); flex: none; overflow: hidden; }
+/* La pista se «rellena» con una capa en opacity (no se anima background-color). */
+.sw .relleno { position: absolute; inset: 0; background: var(--o-grad-ent); opacity: 0; transition: opacity var(--o-dur-switch) var(--o-ease-out); }
+html[data-tema="gris"] .sw .relleno { background: var(--o-text-3); }
+.sw .perilla {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: var(--o-radius-circle); background: var(--o-text);
+  display: grid; place-items: center; transform-origin: center;
+  transform: translateX(var(--x, 0px)) scaleX(var(--sx, 1));
+  transition: transform var(--o-dur-switch) var(--o-ease-switch);
+}
+.sw .perilla svg { width: 14px; height: 14px; color: var(--o-ink); opacity: 0; transition: opacity var(--o-dur-switch) var(--o-ease-out); }
+[aria-checked="true"] .sw .relleno { opacity: 1; }
+[aria-checked="true"] .sw .perilla { --x: 20px; }
+[aria-checked="true"] .sw .perilla svg { opacity: 1; }
+.fila-sw:active .sw .perilla { --sx: var(--o-switch-squish); }
+
+footer { max-width: 1180px; margin: 0 auto; padding: 0 var(--o-sp-5) var(--o-sp-7); color: var(--o-text-3); font-size: 0.8125rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="cab">
+  <h1>Animaciones de Órbita</h1>
+  <p>Muestra para elegir antes de tocar la app. Cada tarjeta tiene su botón «Repetir». Cambia la intensidad y compara. Todo se mueve con <code>transform</code> y <code>opacity</code>, salvo las dos excepciones marcadas (arcos de los anillos y números que cuentan). La propuesta completa está en <code>docs/rediseno/animaciones.md</code>.</p>
+  <div class="controles">
+    <div class="grupo" role="radiogroup" aria-label="Intensidad">
+      <span>Intensidad</span>
+      <button type="button" class="chip" role="radio" data-intensidad="sutil" aria-checked="true">Sutil</button>
+      <button type="button" class="chip" role="radio" data-intensidad="marcada" aria-checked="false">Marcada</button>
+    </div>
+    <div class="grupo" role="radiogroup" aria-label="Modo">
+      <span>Modo</span>
+      <button type="button" class="chip" role="radio" data-tema="color" aria-checked="true">Órbita</button>
+      <button type="button" class="chip" role="radio" data-tema="gris" aria-checked="false">Sobrio</button>
+    </div>
+    <div class="grupo" role="radiogroup" aria-label="Movimiento reducido">
+      <span>Movimiento reducido</span>
+      <button type="button" class="chip" role="radio" data-reducido="no" aria-checked="true">No</button>
+      <button type="button" class="chip" role="radio" data-reducido="si" aria-checked="false">Simular</button>
+    </div>
+    <button type="button" class="btn btn--primario" id="repetir-todo">Repetir todo</button>
+  </div>
+  <div class="aviso-sistema" id="aviso-reducido">Tu sistema pide movimiento reducido. Con la regla propuesta, nada se anima: la muestra queda quieta. Para verla, desactiva esa opción del sistema.</div>
+</header>
+
+<main>
+  <!-- 1 -->
+  <section class="demo" id="d-vista">
+    <div class="demo-cab"><h2><small>01</small>Cambio de vista</h2><span class="estado-api" id="vt-estado"></span></div>
+    <p class="donde"><code>navigate()</code>: dock, riel, entrar a Laboratorio o Configuración. Con View Transitions (solo <code>#view-root</code>); sin la API, cambia sin animación. Hacia atrás, en sentido contrario.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">sale fundido 120 ms (ease-in) · entra subiendo 8 px, 200 ms (ease-out)</dd>
+      <dt>Marcada</dt><dd class="f-marcada">sale −24 px, 160 ms · entra de lado 24 px, 280 ms</dd>
+    </dl>
+    <div class="escenario"><div class="telefono" id="telefono"></div></div>
+    <div class="acciones">
+      <button type="button" class="btn" data-repetir="vista">Repetir</button>
+      <button type="button" class="btn" id="vista-adelante">Ir a Finanzas</button>
+      <button type="button" class="btn" id="vista-atras">Atrás</button>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="demo" id="d-tarjetas">
+    <div class="demo-cab"><h2><small>02</small>Tarjetas escalonadas</h2></div>
+    <p class="donde">Primera pintura de cada vista: Hoy, sobres, filas de Hábitos y Tareas. Solo al entrar; nunca en repintados por sincronización.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">hasta 6 · sube 8 px · 240 ms · 30 ms entre una y otra</dd>
+      <dt>Marcada</dt><dd class="f-marcada">hasta 8 · sube 20 px + escala 0,98 · 320 ms · 55 ms</dd>
+    </dl>
+    <div class="escenario">
+      <div class="lista-esc" id="lista-esc">
+        <div class="t" style="--i:0; --c: var(--o-hab)"><i></i>Meditar 10 min</div>
+        <div class="t" style="--i:1; --c: var(--o-plan)"><i></i>Enviar informe</div>
+        <div class="t" style="--i:2; --c: var(--o-ent)"><i></i>Torso A · 45 min</div>
+        <div class="t" style="--i:3; --c: var(--o-fin)"><i></i>Supermercado · <span class="o-num">$32.400</span></div>
+        <div class="t" style="--i:4; --c: var(--o-hab)"><i></i>Leer 20 páginas</div>
+        <div class="t" style="--i:5; --c: var(--o-plan)"><i></i>Llamar al dentista</div>
+      </div>
+    </div>
+    <div class="acciones"><button type="button" class="btn" data-repetir="tarjetas">Repetir</button></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="demo" id="d-anillos">
+    <div class="demo-cab"><h2><small>03</small>Anillos de Hoy</h2></div>
+    <p class="donde">Órbita de Hoy y anillos de Hábitos, Entreno y Sobres: se llenan al entrar y al cambiar el valor. Al llegar a 100 %, un pulso.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">480 ms (ease-out) · 60 ms entre anillos · pulso 1,04</dd>
+      <dt>Marcada</dt><dd class="f-marcada">800 ms · 90 ms entre anillos · pulso 1,12 con resorte</dd>
+      <dt>Excepción</dt><dd>el arco usa <code>stroke-dashoffset</code> (para decidir)</dd>
+    </dl>
+    <div class="escenario">
+      <div class="anillos vacios" id="anillos"></div>
+      <div class="puntaje"><b class="o-num" id="puntaje">0</b><span>puntaje del día</span></div>
+    </div>
+    <div class="acciones"><button type="button" class="btn" data-repetir="anillos">Repetir</button></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="demo" id="d-numeros">
+    <div class="demo-cab"><h2><small>04</small>Números que cuentan</h2></div>
+    <p class="donde">Solo cifras protagonistas: puntaje del día, balance del mes, disponible por día y racha. Nunca en listas ni en movimientos. En la app, con <code>formatCurrency</code>.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">400 ms (ease-out cúbico)</dd>
+      <dt>Marcada</dt><dd class="f-marcada">750 ms (ease-out cúbico)</dd>
+      <dt>Excepción</dt><dd>cambia texto en cada cuadro; ancho fijo con Geist Mono (para decidir)</dd>
+    </dl>
+    <div class="escenario">
+      <div class="cifras">
+        <div class="cifra"><span>Balance del mes</span><b class="o-num grande" data-contar="1284500" data-monto>$0</b></div>
+        <div class="cifra"><span>Disponible por día</span><b class="o-num" data-contar="18350" data-monto>$0</b></div>
+        <div class="cifra"><span>Racha 🔥</span><b class="o-num" data-contar="23" data-sufijo=" días">0 días</b></div>
+      </div>
+    </div>
+    <div class="acciones"><button type="button" class="btn" data-repetir="numeros">Repetir</button></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="demo" id="d-check">
+    <div class="demo-cab"><h2><small>05</small>Check al marcar</h2></div>
+    <p class="donde"><code>.o-check</code> de Hábitos, la agenda de Hoy y las subtareas; el check de Tareas (En curso → Hecho). Tócalos.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">relleno + ✓ de 0,6 a 1 · 180 ms (resorte)</dd>
+      <dt>Marcada</dt><dd class="f-marcada">✓ 0,4 → 1,15 → 1 · 240 ms · anillo que se expande y se apaga</dd>
+    </dl>
+    <div class="escenario">
+      <div class="filas-check">
+        <button type="button" class="fila-check" role="checkbox" aria-checked="false" style="--g: var(--o-grad-hab); --c: var(--o-hab)">
+          <span class="chk"><span class="caja"></span><span class="relleno"></span><span class="estallido"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="etq">Hábito · Meditar 10 min</span>
+        </button>
+        <button type="button" class="fila-check" role="checkbox" aria-checked="false" style="--g: var(--o-grad-plan); --c: var(--o-plan)">
+          <span class="chk"><span class="caja"></span><span class="relleno"></span><span class="estallido"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="etq">Tarea · Enviar informe</span>
+        </button>
+      </div>
+    </div>
+    <div class="acciones"><button type="button" class="btn" data-repetir="check">Repetir</button></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="demo" id="d-hoja">
+    <div class="demo-cab"><h2><small>06</small>Hojas y avisos</h2></div>
+    <p class="donde">Toda <code>.o-hoja</code> (gasto, tarea, hábito, metas…) y <code>#toast-container</code>. Ahora también con salida.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">hoja entra 240 ms (ease-out), sale 180 ms (ease-in) · aviso sube 12 px</dd>
+      <dt>Marcada</dt><dd class="f-marcada">hoja entra 320 ms con resorte · aviso sube 24 px desde 0,92, con resorte</dd>
+    </dl>
+    <div class="escenario esc-hoja" id="esc-hoja">
+      <div class="pant-sub">Pantalla de fondo</div>
+      <div class="velo" id="velo"></div>
+      <div class="hoja" role="dialog" aria-label="Nuevo gasto">
+        <div class="agarre"></div>
+        <h3>Nuevo gasto</h3>
+        <p>Monto, sobre y nota. Atrás o tocar fuera la cierra.</p>
+        <button type="button" class="btn btn--primario" id="hoja-cerrar">Guardar</button>
+      </div>
+      <div class="toast" id="toast" role="status"><i aria-hidden="true">✓</i>Gasto registrado</div>
+    </div>
+    <div class="acciones">
+      <button type="button" class="btn" data-repetir="hoja">Repetir</button>
+      <button type="button" class="btn" id="hoja-abrir">Abrir hoja</button>
+      <button type="button" class="btn" id="toast-mostrar">Mostrar aviso</button>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="demo" id="d-tabs">
+    <div class="demo-cab"><h2><small>07</small>Indicador de pestañas</h2></div>
+    <p class="donde"><code>.o-tabs</code> de Hábitos, Plan, Finanzas, Entreno y Laboratorio. Una barra que se desliza bajo la pestaña activa.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">translateX + scaleX · 180 ms (ease-in-out)</dd>
+      <dt>Marcada</dt><dd class="f-marcada">280 ms con leve rebote</dd>
+    </dl>
+    <div class="escenario">
+      <div class="tabs sin-transicion" role="tablist" aria-label="Plan" id="tabs">
+        <button type="button" class="tab" role="tab" aria-selected="true">Tareas</button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Semana</button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Notas</button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Archivo</button>
+        <span class="indicador" aria-hidden="true"></span>
+      </div>
+      <div class="tab-cuerpo" id="tab-cuerpo">Tareas</div>
+    </div>
+    <div class="acciones"><button type="button" class="btn" data-repetir="tabs">Repetir</button></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="demo" id="d-switch">
+    <div class="demo-cab"><h2><small>08</small>Interruptor</h2></div>
+    <p class="donde"><code>.o-switch</code> de Recordatorios y Reportes de errores. La perilla pasa de <code>left</code> a <code>translateX</code>; la pista se rellena con una capa en <code>opacity</code>.</p>
+    <dl class="ficha">
+      <dt>Sutil</dt><dd class="f-sutil">180 ms (ease-out)</dd>
+      <dt>Marcada</dt><dd class="f-marcada">240 ms con rebote · la perilla se estira al presionar</dd>
+    </dl>
+    <div class="escenario">
+      <button type="button" class="fila-sw" role="switch" aria-checked="false">
+        <span>Recordatorio de hábitos<small>Todos los días a las 21:00</small></span>
+        <span class="sw" aria-hidden="true"><span class="relleno"></span><span class="perilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+      </button>
+      <button type="button" class="fila-sw" role="switch" aria-checked="true">
+        <span>Reportes de errores<small>Anónimos, sin datos tuyos</small></span>
+        <span class="sw" aria-hidden="true"><span class="relleno"></span><span class="perilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+      </button>
+    </div>
+    <div class="acciones"><button type="button" class="btn" data-repetir="switch">Repetir</button></div>
+  </section>
+</main>
+
+<footer>
+  Reglas propuestas: solo <code>transform</code> y <code>opacity</code> (con las dos excepciones para decidir), duraciones y curvas desde tokens <code>--o-dur-*</code> y <code>--o-ease-*</code>, nada con <code>prefers-reduced-motion</code> y el verificador con <code>reducedMotion: 'reduce'</code>. Aquí los tokens de intensidad están separados por componente para comparar; en la app serían los de <code>animaciones.md</code>.
+</footer>
+
+<script>
+(() => {
+  const html = document.documentElement;
+  const css = (n) => getComputedStyle(html).getPropertyValue(n).trim();
+  const ms = (n) => parseFloat(css(n)) || 0;
+  const reducido = () => html.hasAttribute('data-reducido');
+  const reflujo = (el) => void el.offsetWidth;
+  const esperar = (t) => new Promise((r) => setTimeout(r, t));
+
+  // --- Controles globales ---
+  const sistemaReducido = matchMedia('(prefers-reduced-motion: reduce)');
+  const aplicarSistema = () => {
+    document.getElementById('aviso-reducido').classList.toggle('visible', sistemaReducido.matches);
+    if (sistemaReducido.matches) html.setAttribute('data-reducido', '');
+  };
+  sistemaReducido.addEventListener('change', aplicarSistema);
+  aplicarSistema();
+
+  document.querySelectorAll('[role="radiogroup"]').forEach((g) => {
+    g.addEventListener('click', (e) => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      g.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-checked', String(c === b)));
+      if (b.dataset.intensidad) html.dataset.intensidad = b.dataset.intensidad;
+      if (b.dataset.tema) { if (b.dataset.tema === 'gris') html.dataset.tema = 'gris'; else delete html.dataset.tema; }
+      if (b.dataset.reducido) { if (b.dataset.reducido === 'si' || sistemaReducido.matches) html.setAttribute('data-reducido', ''); else html.removeAttribute('data-reducido'); }
+      colocarIndicador(false);
+    });
+  });
+
+  // --- 1. Cambio de vista ---
+  const VISTAS = {
+    hoy: `<p class="pant-titulo">Hoy</p><p class="pant-sub">Lunes 7 de diciembre</p>
+      <div class="pant-tarjeta"><span>Hábitos</span><span class="o-num">2 de 3</span></div>
+      <div class="pant-tarjeta"><span>Tareas de hoy</span><span class="o-num">1 de 4</span></div>
+      <div class="pant-tarjeta"><span>Entreno</span><span class="o-num">Torso A</span></div>`,
+    finanzas: `<p class="pant-titulo">Finanzas</p><p class="pant-sub">Diciembre</p>
+      <div class="pant-tarjeta"><span>Balance</span><span class="o-num">$1.284.500</span></div>
+      <div class="pant-tarjeta"><span>Disponible por día</span><span class="o-num">$18.350</span></div>
+      <div class="pant-tarjeta"><span>Supermercado</span><span class="o-num">$32.400</span></div>`
+  };
+  const telefono = document.getElementById('telefono');
+  telefono.innerHTML = VISTAS.hoy;
+  const hayVT = typeof document.startViewTransition === 'function';
+  document.getElementById('vt-estado').textContent = hayVT ? 'View Transitions: sí' : 'Sin View Transitions: cambia sin animación';
+  async function irA(vista, dir) {
+    const cambiar = () => { telefono.innerHTML = VISTAS[vista]; };   // el HTML ya está listo: solo se cambia
+    if (!hayVT || reducido()) { cambiar(); return; }
+    html.dataset.dir = dir;
+    const t = document.startViewTransition(cambiar);
+    try { await t.finished; } finally { delete html.dataset.dir; }
+  }
+  document.getElementById('vista-adelante').addEventListener('click', () => irA('finanzas', 'adelante'));
+  document.getElementById('vista-atras').addEventListener('click', () => irA('hoy', 'atras'));
+
+  // --- 2. Tarjetas ---
+  const listaEsc = document.getElementById('lista-esc');
+  function tarjetas() { listaEsc.classList.remove('entrando'); reflujo(listaEsc); listaEsc.classList.add('entrando'); }
+
+  // --- 3. Anillos (y puntaje) ---
+  const ANILLOS = [
+    { n: 'Hábitos', v: 67, a: '#FF4D8D', b: '#FF8A5C' }, { n: 'Tareas', v: 25, a: '#7C5CFF', b: '#B79BFF' },
+    { n: 'Entreno', v: 100, a: '#19E3D2', b: '#2FA8FF' }, { n: 'Presupuesto', v: 72, a: '#FFC23D', b: '#FF8A1F' }
+  ];
+  const contAnillos = document.getElementById('anillos');
+  contAnillos.innerHTML = ANILLOS.map((r, i) => `
+    <div><div class="anillo" style="--i:${i}; --off:${100 - r.v}">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r.a}"/><stop offset="1" stop-color="${r.b}"/></linearGradient></defs>
+        <circle class="pista" cx="32" cy="32" r="26"/><circle class="arco" cx="32" cy="32" r="26" pathLength="100" stroke="url(#g${i})"/></svg>
+      <span class="anillo-pct o-num">${r.v}%</span></div><div class="anillo-nombre">${r.n}</div></div>`).join('');
+  const puntaje = document.getElementById('puntaje');
+  async function anillos() {
+    contAnillos.classList.add('vacios');
+    contAnillos.querySelectorAll('.anillo').forEach((a) => a.classList.remove('lleno'));
+    reflujo(contAnillos);
+    requestAnimationFrame(() => contAnillos.classList.remove('vacios'));
+    const prom = Math.round(ANILLOS.reduce((s, r) => s + r.v, 0) / ANILLOS.length);
+    contar(puntaje, prom, (v) => String(Math.round(v)));
+    ANILLOS.forEach(async (r, i) => {
+      if (r.v < 100) return;
+      await esperar(ms('--o-dur-anillo') + i * ms('--o-anillo-gap'));
+      const a = contAnillos.querySelectorAll('.anillo')[i];
+      a.classList.remove('lleno'); reflujo(a); a.classList.add('lleno');
+    });
+  }
+
+  // --- 4. Números que cuentan ---
+  const monto = (v) => (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('es-CL');
+  function contar(el, hasta, fmt) {
+    const dur = ms('--o-dur-cuenta');
+    if (el._raf) cancelAnimationFrame(el._raf);
+    if (reducido() || dur === 0) { el.textContent = fmt(hasta); return; }
+    const t0 = performance.now();
+    const paso = (t) => {
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = fmt(hasta * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) el._raf = requestAnimationFrame(paso); else el.textContent = fmt(hasta); // valor final exacto
+    };
+    el._raf = requestAnimationFrame(paso);
+  }
+  function numeros() {
+    document.querySelectorAll('[data-contar]').forEach((el) => {
+      const suf = el.dataset.sufijo || '';
+      contar(el, Number(el.dataset.contar), el.hasAttribute('data-monto') ? monto : (v) => Math.round(v) + suf);
+    });
+  }
+
+  // --- 5. Check ---
+  document.querySelectorAll('.fila-check').forEach((f) => f.addEventListener('click', () => {
+    f.setAttribute('aria-checked', String(f.getAttribute('aria-checked') !== 'true'));
+  }));
+  async function check() {
+    const filas = [...document.querySelectorAll('.fila-check')];
+    filas.forEach((f) => f.setAttribute('aria-checked', 'false'));
+    await esperar(250);
+    for (const f of filas) { f.setAttribute('aria-checked', 'true'); await esperar(220); }
+  }
+
+  // --- 6. Hoja y aviso ---
+  const escHoja = document.getElementById('esc-hoja');
+  const toast = document.getElementById('toast');
+  let tToast;
+  const abrirHoja = () => escHoja.classList.add('abierta');
+  const cerrarHoja = () => escHoja.classList.remove('abierta');
+  const mostrarAviso = () => { toast.classList.add('visible'); clearTimeout(tToast); tToast = setTimeout(() => toast.classList.remove('visible'), 2200); };
+  document.getElementById('hoja-abrir').addEventListener('click', abrirHoja);
+  document.getElementById('hoja-cerrar').addEventListener('click', () => { cerrarHoja(); mostrarAviso(); });
+  document.getElementById('velo').addEventListener('click', cerrarHoja);
+  document.getElementById('toast-mostrar').addEventListener('click', mostrarAviso);
+  async function hoja() { cerrarHoja(); toast.classList.remove('visible'); await esperar(300); abrirHoja(); await esperar(1300); cerrarHoja(); await esperar(120); mostrarAviso(); }
+
+  // --- 7. Pestañas ---
+  const tabs = document.getElementById('tabs');
+  const tabList = [...tabs.querySelectorAll('.tab')];
+  const indicador = tabs.querySelector('.indicador');
+  function colocarIndicador(animar = true) {
+    const activa = tabs.querySelector('[aria-selected="true"]');
+    const ancho = activa.offsetWidth * 0.6;
+    const x = activa.offsetLeft + (activa.offsetWidth - ancho) / 2;
+    tabs.classList.toggle('sin-transicion', !animar);
+    indicador.style.setProperty('--x', x + 'px');
+    indicador.style.setProperty('--sx', String(ancho / 100));   // base de 100 px: el ancho sale de scaleX
+    if (!animar) { reflujo(indicador); tabs.classList.remove('sin-transicion'); }
+  }
+  const elegirTab = (t) => { tabList.forEach((b) => b.setAttribute('aria-selected', String(b === t))); document.getElementById('tab-cuerpo').textContent = t.textContent; colocarIndicador(true); };
+  tabList.forEach((t) => t.addEventListener('click', () => elegirTab(t)));
+  tabs.addEventListener('keydown', (e) => {
+    const i = tabList.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    const n = e.key === 'ArrowRight' ? (i + 1) % tabList.length : e.key === 'ArrowLeft' ? (i - 1 + tabList.length) % tabList.length : -1;
+    if (n >= 0) { elegirTab(tabList[n]); tabList[n].focus(); }
+  });
+  addEventListener('resize', () => colocarIndicador(false));
+  document.fonts.ready.then(() => colocarIndicador(false));
+  colocarIndicador(false);
+  async function pestanas() { for (const i of [3, 1, 2, 0]) { elegirTab(tabList[i]); await esperar(Math.max(ms('--o-dur-tab') + 250, 250)); } }
+
+  // --- 8. Interruptor ---
+  const switches = [...document.querySelectorAll('.fila-sw')];
+  switches.forEach((s) => s.addEventListener('click', () => s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'))));
+  async function interruptor() { for (const s of switches) { s.click(); await esperar(350); s.click(); await esperar(350); } }
+
+  // --- Repetir ---
+  const DEMOS = {
+    vista: async () => { await irA('finanzas', 'adelante'); await esperar(700); await irA('hoy', 'atras'); },
+    tarjetas, anillos, numeros, check, hoja, tabs: pestanas, switch: interruptor
+  };
+  document.querySelectorAll('[data-repetir]').forEach((b) => b.addEventListener('click', () => DEMOS[b.dataset.repetir]()));
+  document.getElementById('repetir-todo').addEventListener('click', () => Object.values(DEMOS).forEach((f) => f()));
+
+  // Al abrir: cada muestra corre una vez.
+  requestAnimationFrame(() => { tarjetas(); anillos(); numeros(); });
+})();
+</script>
+</body>
+</html>
