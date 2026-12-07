@@ -7,13 +7,11 @@
         {
           "titulo": "Cuenta",
           "subtitulo": "Sincroniza tus datos entre dispositivos con email y contraseña. Es opcional — la app sigue funcionando 100% offline sin esto.",
-          "parrafos": [
-            "Sincroniza tus datos entre dispositivos con email y contraseña. Es opcional — la app sigue funcionando 100% offline sin esto."
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Respaldos",
-          "subtitulo": "Nunca has exportado un respaldo",
+          "subtitulo": null,
           "parrafos": [
             "Nunca has exportado un respaldo",
             "Almacenamiento persistente: no concedido. En iOS, si no abres la app por ~7 días, el sistema puede borrar tus datos — exporta respaldos seguido."
@@ -22,58 +20,42 @@
         {
           "titulo": "Apariencia",
           "subtitulo": "Órbita usa el color de cada módulo y luces de fondo. Sobrio deja el fondo neutro y el color solo en anillos y estados. Se guarda en este dispositivo.",
-          "parrafos": [
-            "Órbita usa el color de cada módulo y luces de fondo. Sobrio deja el fondo neutro y el color solo en anillos y estados. Se guarda en este dispositivo."
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Recordatorios",
           "subtitulo": "Avisos en el teléfono para tus hábitos, tareas y cobros, aunque la app esté cerrada. Funcionan en Android con la app instalada y en iPhone con la app en la pantalla de inicio (iOS 16.4 o más nuevo).",
-          "parrafos": [
-            "Avisos en el teléfono para tus hábitos, tareas y cobros, aunque la app esté cerrada. Funcionan en Android con la app instalada y en iPhone con la app en la pantalla de inicio (iOS 16.4 o más nuevo)."
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Perfil",
           "subtitulo": "80 kg · 178 cm · 29 años",
-          "parrafos": [
-            "80 kg · 178 cm · 29 años"
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Entrenamiento",
           "subtitulo": "Nivel declarado: 1 a 3 años",
-          "parrafos": [
-            "Nivel declarado: 1 a 3 años"
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Presupuesto",
           "subtitulo": "Regla de asignación mensual — los porcentajes deben sumar exactamente 100.",
-          "parrafos": [
-            "Regla de asignación mensual — los porcentajes deben sumar exactamente 100."
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Seguridad",
           "subtitulo": "Bloquea la app con un PIN de 4 dígitos. Si lo olvidas, la única recuperación es borrar los datos del dispositivo y restaurarlos desde un respaldo — por eso exportamos uno automáticamente antes de activarlo.",
-          "parrafos": [
-            "Bloquea la app con un PIN de 4 dígitos. Si lo olvidas, la única recuperación es borrar los datos del dispositivo y restaurarlos desde un respaldo — por eso exportamos uno automáticamente antes de activarlo."
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Datos de prueba",
           "subtitulo": "Carga unos 60 días de datos de ejemplo en los 4 módulos para ver la app funcionando. Borra todo lo que haya en este dispositivo.",
-          "parrafos": [
-            "Carga unos 60 días de datos de ejemplo en los 4 módulos para ver la app funcionando. Borra todo lo que haya en este dispositivo."
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Datos",
           "subtitulo": "Elimina todo lo guardado en este dispositivo. Esta acción no se puede deshacer — exporta un respaldo antes si no estás seguro.",
-          "parrafos": [
-            "Elimina todo lo guardado en este dispositivo. Esta acción no se puede deshacer — exporta un respaldo antes si no estás seguro."
-          ]
+          "parrafos": []
         },
         {
           "titulo": "Acerca de",

@@ -18,8 +18,11 @@
 //
 // Los ids de la lista IDS no cambian al migrar: la foto los busca por id, así
 // que sigue valiendo antes y después. Lo que sí cambia con la interfaz (los
-// títulos de sección y los textos de estado) lo lee la parte `secciones` de
-// cada UI: UI_MK3 hoy, UI_ORBITA cuando la vista se migre.
+// títulos de sección y los textos de estado) lo lee el lector UI_ORBITA.
+//
+// «antes» es la línea base: se tomó con la interfaz MK III (e84bf6a, C0) y se
+// regeneró al cerrar la Fase 10a, con la interfaz Órbita y el lector de abajo
+// (la foto de MK III queda en el historial de git).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,64 +48,31 @@ const IDS = [
 
 // --- Lectura de la interfaz -------------------------------------------------
 
-// Interfaz MK III (antes de la Fase 10a): las secciones son `.card` con un
-// `h3` y, a veces, un `p` de subtítulo justo debajo.
-export const UI_MK3 = {
-  nombre: 'mk3',
+// Interfaz Órbita: las secciones y sus textos llevan data-foto en la vista.
+// Cierre de la Fase 10a: un solo lector, con la forma limpia. `subtitulo` es solo el
+// subtítulo de la tarjeta y `parrafos` solo sus textos de estado (en Respaldos, cuándo
+// fue el último respaldo y el almacenamiento). La foto de antes, hecha con el lector
+// de MK III (e84bf6a), tomaba como subtítulo el primer `p` que colgaba de la tarjeta y
+// como párrafos todos los `p`, subtítulo incluido; esa particularidad se quitó al
+// regenerar configuracion-antes.json.
+export const UI_ORBITA = {
+  nombre: 'orbita',
   secciones: () => {
     const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
-    const tarjetas = [...document.querySelectorAll('#view-root .card')].filter((c) => !c.closest('.modal-overlay'));
-    const cab = document.querySelector('#view-root h1');
+    const f = (k, raiz = document) => raiz.querySelector(`[data-foto="${k}"]`);
     return {
-      titulo: t(cab),
-      subtitulo: t(cab?.nextElementSibling),
-      lista: tarjetas.map((c) => ({
-        titulo: t(c.querySelector('h3')),
-        subtitulo: t(c.querySelector('h3 + p')),
-        // Los textos de estado que cuelgan directo de la tarjeta (en
-        // Respaldos: cuándo fue el último respaldo y el almacenamiento).
-        parrafos: [...c.querySelectorAll(':scope > p')].map(t)
+      titulo: t(f('cfg-cab-titulo')),
+      subtitulo: t(f('cfg-cab-sub')),
+      lista: [...document.querySelectorAll('[data-foto="cfg-seccion"]')].map((c) => ({
+        titulo: t(f('cfg-titulo', c)),
+        subtitulo: t(f('cfg-sub', c)),
+        parrafos: [...c.querySelectorAll('[data-foto="cfg-estado"]')].map(t)
       }))
     };
   },
   temas: () => [...document.querySelectorAll('.cfg-tema-btn')].map((b) => ({ tema: b.dataset.tema, texto: b.textContent.trim(), marcado: b.getAttribute('aria-checked') === 'true' })),
-  recordatorios: () => {
-    const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
-    return {
-      estado: { texto: t(document.getElementById('cfg-push-estado')), data: document.getElementById('cfg-push-estado')?.dataset.estado ?? null },
-      botones: [...document.querySelectorAll('#cfg-recordatorios button')].map((b) => ({ id: b.id || null, texto: t(b), deshabilitado: b.disabled })),
-      tipos: [...document.querySelectorAll('.cfg-rec-tipo')].map((r) => ({
-        tipo: r.dataset.tipo,
-        nombre: t(r.querySelector('.cfg-rec-nombre')),
-        cuando: t(r.querySelector('.cfg-rec-cuando')),
-        activo: !!r.querySelector('.cfg-rec-activo')?.checked,
-        hora: r.querySelector('.cfg-rec-hora')?.value ?? null,
-        horaDeshabilitada: r.querySelector('.cfg-rec-hora')?.disabled ?? null
-      })),
-      nota: t(document.querySelector('.cfg-rec-nota'))
-    };
-  },
-  // Diagnóstico abierto: solo los rótulos de cada fila (los valores dependen
-  // del navegador y del permiso de avisos).
-  diagnostico: () => {
-    const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
-    return {
-      resumen: t(document.querySelector('#cfg-diagnostico summary')),
-      ayuda: t(document.querySelector('.cfg-diag-ayuda')),
-      rotulos: [...document.querySelectorAll('#cfg-diag-lista .cfg-diag-rot')].map(t),
-      copiarDeshabilitado: document.getElementById('btn-diag-copiar')?.disabled ?? null
-    };
-  }
-};
-
-// Interfaz Órbita (Fase 10a): las secciones y sus textos llevan data-foto en
-// la vista. Lo demás (temas, recordatorios, diagnóstico) se lee igual que en
-// MK III hasta que su commit lo migre y cambie su lector.
-export const UI_ORBITA = {
-  ...UI_MK3,
-  nombre: 'orbita',
-  // Recordatorios (C6): el interruptor es un botón role="switch" (estado en
-  // aria-checked); los demás botones de la sección son los de siempre.
+  // Recordatorios: el interruptor es un botón role="switch" (estado en aria-checked);
+  // los demás botones de la sección son los de siempre.
   recordatorios: () => {
     const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
     return {
@@ -119,7 +89,8 @@ export const UI_ORBITA = {
       nota: t(document.querySelector('.o-cfg-rec-nota'))
     };
   },
-  // Diagnóstico abierto (C6): solo los rótulos de cada fila.
+  // Diagnóstico abierto: solo los rótulos de cada fila (los valores dependen del
+  // navegador y del permiso de avisos).
   diagnostico: () => {
     const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
     return {
@@ -127,23 +98,6 @@ export const UI_ORBITA = {
       ayuda: t(document.querySelector('[data-foto="cfg-diag-ayuda"]')),
       rotulos: [...document.querySelectorAll('#cfg-diag-lista [data-foto="cfg-diag-rot"]')].map(t),
       copiarDeshabilitado: document.getElementById('btn-diag-copiar')?.disabled ?? null
-    };
-  },
-  secciones: () => {
-    const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
-    const f = (k, raiz = document) => raiz.querySelector(`[data-foto="${k}"]`);
-    return {
-      titulo: t(f('cfg-cab-titulo')),
-      subtitulo: t(f('cfg-cab-sub')),
-      // La foto de antes leyó los `p` que cuelgan de la tarjeta: `subtitulo`
-      // era el primero (en Respaldos, sin subtítulo, el estado) y `parrafos`
-      // los incluía todos, subtítulo incluido. Se arma la misma forma.
-      lista: [...document.querySelectorAll('[data-foto="cfg-seccion"]')].map((c) => {
-        const sub = t(f('cfg-sub', c));
-        const estados = [...c.querySelectorAll('[data-foto="cfg-estado"]')].map(t);
-        const parrafos = [...(sub === null ? [] : [sub]), ...estados];
-        return { titulo: t(f('cfg-titulo', c)), subtitulo: parrafos[0] ?? null, parrafos };
-      })
     };
   }
 };
@@ -253,7 +207,7 @@ async function recorrerAcciones(page, ui, capturar) {
 }
 
 // --- Toma de la foto --------------------------------------------------------
-export async function tomarFotoConfiguracion(browser, base, { ui = UI_MK3, capturas = null } = {}) {
+export async function tomarFotoConfiguracion(browser, base, { ui = UI_ORBITA, capturas = null } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'allow' });
   await context.route(/supabase\.co/, (r) => r.abort());
   await context.clock.install({ time: AHORA_FOTO });
@@ -300,7 +254,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.supabase.co ~NOTFOUND'] });
   try {
     const salida = path.join(AQUI, 'salida', `configuracion-${etiqueta}`);
-    const ui = etiqueta === 'antes' ? UI_MK3 : UI_ORBITA;
+    const ui = UI_ORBITA;
     const foto = await tomarFotoConfiguracion(browser, `http://127.0.0.1:${puerto}/`, { ui, capturas: salida });
     const destino = etiqueta === 'antes' ? ARCHIVO_ANTES_CONFIGURACION : path.join(salida, 'foto.json');
     fs.mkdirSync(path.dirname(destino), { recursive: true });
