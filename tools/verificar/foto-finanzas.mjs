@@ -70,7 +70,8 @@ export async function prepararEscenario(page, base) {
     // El modal se quita 300 ms después de guardar que la bienvenida terminó:
     // esperarlo evita que ese cierre llegue en medio de lo que sigue.
     await page.waitForSelector('#onboarding-inicial-modal', { state: 'detached' });
-    await page.waitForFunction(vistaMontada);
+    // Hoy pintado de verdad (vistaMontada ya se cumple mientras la navegación inicial sigue en curso).
+    await page.waitForSelector('#hoy-orbita', { state: 'visible' });
   });
   await paso('abrir Configuración', async () => {
     await page.evaluate(() => { location.hash = 'configuracion'; });

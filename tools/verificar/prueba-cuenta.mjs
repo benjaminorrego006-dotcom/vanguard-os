@@ -50,7 +50,10 @@ async function abrir(browser, base, { modo, tema, vp, solicitudes, errores }) {
   page.on('console', (m) => { if (m.type() === 'error' && !/supabase|Error al registrar SW/i.test(m.text() + (m.location()?.url || ''))) errores.push(`[${modo}] ${m.text()}`); });
   await page.goto(base + 'index.html');
   await page.locator('button:has-text("Saltar")').click({ timeout: 15000 });
-  await page.waitForFunction(() => window.appRouter && window.appRouter.currentView && (document.querySelector('#view-root')?.children.length || 0) > 0);
+  // La bienvenida tiene que haberse ido antes de cambiar de vista (history.js hace history.back() al
+  // cerrar su modal y podía deshacer el cambio de hash); después, Hoy pintado de verdad.
+  await page.waitForSelector('#onboarding-inicial-modal', { state: 'detached' });
+  await page.waitForSelector('#hoy-orbita', { state: 'visible' });
   await ir(page, 'configuracion');
   await page.waitForSelector(MARCA[modo]);
   await page.waitForTimeout(300);
