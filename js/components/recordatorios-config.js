@@ -10,6 +10,7 @@ import { estadoPush, activarPush, desactivarPush, enviarAvisoPrueba, pedirPermis
 import { registrarErrorRecordatorios } from '../core/diagnostico-push.js';
 import { Toast } from '../utils/states.js';
 import { escapeHtml } from '../utils/escape.js';
+import { oIcono, oInterruptor, montarInterruptor, interruptorActivo } from './orbita.js';
 
 const TEXTO_ESTADO = {
   'sin-sesion': 'Para recibir avisos necesitas una cuenta: inicia sesión arriba, en Cuenta. Sin cuenta la app funciona igual, solo que sin avisos.',
@@ -21,37 +22,49 @@ const TEXTO_ESTADO = {
   'activado': 'Avisos activados en este dispositivo.'
 };
 
-const boton = (id, texto, primario = false) => `<button id="${id}" type="button" class="${primario ? 'btn-primary' : 'btn-secundario'} tappable" style="${primario ? 'background: var(--accent-primary); color: #000; ' : ''}margin-top: 12px;">${texto}</button>`;
+const boton = (id, texto, primario = false) => `<button id="${id}" type="button" class="o-btn ${primario ? 'o-btn--primario' : 'o-btn--secundario'} o-btn--bloque">${texto}</button>`;
+
+// Fase 10a: lo que pide atención (permiso bloqueado, sin respuesta, sin soporte,
+// iPhone sin instalar) es un aviso con ícono y texto; lo activado lleva ✓; el
+// resto, texto simple. #cfg-push-estado y su data-estado se conservan.
+const ESTADOS_CON_AVISO = new Set(['bloqueado', 'sin-respuesta', 'sin-soporte', 'requiere-instalar']);
+function lineaEstadoPush(estado) {
+  const texto = TEXTO_ESTADO[estado] || '';
+  if (ESTADOS_CON_AVISO.has(estado)) {
+    return `<div class="o-alerta o-alerta--aviso" role="note"><span class="o-alerta-ico" aria-hidden="true">${oIcono('alerta')}</span><span class="o-alerta-cuerpo"><span id="cfg-push-estado" data-estado="${estado}" class="o-alerta-linea">${texto}</span></span></div>`;
+  }
+  if (estado === 'activado') {
+    return `<p class="o-cfg-estado-ok"><span class="o-cfg-estado-ico" aria-hidden="true">${oIcono('check')}</span><span id="cfg-push-estado" data-estado="${estado}">${texto}</span></p>`;
+  }
+  return `<p id="cfg-push-estado" data-estado="${estado}" class="o-card-texto">${texto}</p>`;
+}
 
 // Una fila por tipo: interruptor, nombre, cuándo llega y (si corresponde) la hora.
 function filaTipo(tipo, nombre, cuando, prefs, conHora = true) {
   const p = prefs[tipo];
   return `
-    <div class="cfg-rec-tipo" data-tipo="${tipo}">
-      <label class="cfg-rec-interruptor">
-        <input type="checkbox" class="cfg-rec-activo" data-tipo="${tipo}" ${p.activo ? 'checked' : ''}>
-        <span class="cfg-rec-textos"><span class="cfg-rec-nombre">${nombre}</span><span class="cfg-rec-cuando">${cuando}</span></span>
-      </label>
-      ${conHora ? `<input type="time" class="cfg-rec-hora num" data-tipo="${tipo}" value="${escapeHtml(p.hora)}" aria-label="Hora de ${nombre.toLowerCase()}" ${p.activo ? '' : 'disabled'}>` : ''}
+    <div class="o-cfg-tipo" data-tipo="${tipo}">
+      ${oInterruptor({ id: `cfg-rec-${tipo}`, activo: !!p.activo, nombre, detalle: cuando, clase: 'o-cfg-rec-activo', datos: `data-tipo="${tipo}"` })}
+      ${conHora ? `<input type="time" class="o-input o-num o-cfg-rec-hora" data-tipo="${tipo}" value="${escapeHtml(p.hora)}" aria-label="Hora de ${nombre.toLowerCase()}" ${p.activo ? '' : 'disabled'}>` : ''}
     </div>`;
 }
 
 export function renderRecordatoriosSeccion(estado, prefs = null, habitosConHora = 0) {
   const tipos = estado !== 'sin-sesion' && prefs ? `
-    <div class="cfg-rec-tipos" id="cfg-rec-tipos">
-      <div class="cfg-rec-titulo">Qué avisar</div>
+    <div class="o-cfg-bloque o-cfg-tipos" id="cfg-rec-tipos">
+      <h4 class="o-cfg-subtit">Qué avisar</h4>
       ${filaTipo('habitos', 'Hábitos', habitosConHora
         ? `A la hora de cada hábito (<span class="num">${habitosConHora}</span> con hora), si todavía no lo marcas.`
         : 'Elige la hora en cada hábito: Hábitos › editar › "Recordarme a las…".', prefs, false)}
       ${filaTipo('tareas', 'Tareas de Lista', 'El día que vencen.', prefs)}
       ${filaTipo('cobros', 'Cobros recurrentes', 'El día anterior al cobro.', prefs)}
       ${filaTipo('resumen', 'Resumen del día', '"Hoy: N tareas, M hábitos".', prefs)}
-      <p class="cfg-rec-nota">Valen para todos los dispositivos donde actives los avisos.</p>
+      <p class="o-card-texto o-cfg-rec-nota">Valen para todos los dispositivos donde actives los avisos.</p>
     </div>` : '';
   return `
-    <p id="cfg-push-estado" data-estado="${estado}" style="margin: 0; font-size: 13px; color: ${estado === 'activado' ? 'var(--text-primary)' : 'var(--text-secondary)'}; line-height: 1.45;">${TEXTO_ESTADO[estado] || ''}</p>
-    ${estado === 'desactivado' || estado === 'sin-respuesta' ? boton('btn-push-activar', 'Activar en este dispositivo', true) : ''}
-    ${estado === 'activado' ? boton('btn-push-prueba', 'Enviar aviso de prueba') + boton('btn-push-desactivar', 'Desactivar en este dispositivo') : ''}
+    ${lineaEstadoPush(estado)}
+    ${estado === 'desactivado' || estado === 'sin-respuesta' ? `<div class="o-cfg-acciones o-cfg-rec-acciones">${boton('btn-push-activar', 'Activar en este dispositivo', true)}</div>` : ''}
+    ${estado === 'activado' ? `<div class="o-cfg-acciones o-cfg-rec-acciones">${boton('btn-push-prueba', 'Enviar aviso de prueba') + boton('btn-push-desactivar', 'Desactivar en este dispositivo')}</div>` : ''}
     ${tipos}`;
 }
 
@@ -127,13 +140,14 @@ export function mountRecordatoriosSeccion(contenedor, vigente = () => true) {
   // Preferencias por tipo: cada cambio guarda el mapa completo.
   const guardar = async () => {
     const prefs = await db.getPrefsRecordatorios();
-    contenedor.querySelectorAll('.cfg-rec-activo').forEach(c => { prefs[c.dataset.tipo].activo = c.checked; });
-    contenedor.querySelectorAll('.cfg-rec-hora').forEach(i => { if (i.value) prefs[i.dataset.tipo].hora = i.value; });
+    contenedor.querySelectorAll('.o-cfg-rec-activo').forEach(c => { prefs[c.dataset.tipo].activo = interruptorActivo(c); });
+    contenedor.querySelectorAll('.o-cfg-rec-hora').forEach(i => { if (i.value) prefs[i.dataset.tipo].hora = i.value; });
     await db.savePrefsRecordatorios(prefs);
-    contenedor.querySelectorAll('.cfg-rec-hora').forEach(i => { const c = contenedor.querySelector(`.cfg-rec-activo[data-tipo="${i.dataset.tipo}"]`); i.disabled = !(c && c.checked); });
+    contenedor.querySelectorAll('.o-cfg-rec-hora').forEach(i => { const c = contenedor.querySelector(`.o-cfg-rec-activo[data-tipo="${i.dataset.tipo}"]`); i.disabled = !(c && interruptorActivo(c)); });
     Toast('Recordatorios actualizados', 'success', 1800);
   };
-  contenedor.querySelectorAll('.cfg-rec-activo, .cfg-rec-hora').forEach(el => el.addEventListener('change', () => {
+  contenedor.querySelectorAll('.o-cfg-rec-activo').forEach(montarInterruptor);
+  contenedor.querySelectorAll('.o-cfg-rec-activo, .o-cfg-rec-hora').forEach(el => el.addEventListener('change', () => {
     guardar().catch(err => { console.error('[recordatorios]', err); Toast('No se pudo guardar', 'error'); });
   }));
 }

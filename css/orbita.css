@@ -461,3 +461,39 @@ html[data-tema="gris"] .o-mision { background-image: none; }
   position: fixed; width: 1px; height: 1px; padding: 0; border: 0;
   opacity: 0; pointer-events: none;
 }
+
+/* ---------------------------------------------------------------------
+   Interruptor (role="switch"): js/components/orbita.js → oInterruptor().
+   Toda la fila es el botón (objetivo táctil de --o-touch). El estado se lee
+   por la posición de la perilla y su ✓, no solo por el color; aria-checked
+   se lo dice a los lectores de pantalla. Se activa con toque, Espacio o
+   Enter. Radios de «Esquina Vanguard»: pista de control, perilla de check.
+   --------------------------------------------------------------------- */
+.o-switch {
+  display: flex; align-items: center; gap: var(--o-sp-3); width: 100%;
+  min-height: var(--o-touch); margin: 0; padding: var(--o-sp-2) 0;
+  background: none; border: 0; border-radius: var(--o-radius-control);
+  color: var(--o-text); font: inherit; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.o-switch:focus-visible { outline: none; box-shadow: var(--o-focus); }
+.o-switch-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--o-sp-1); }
+.o-switch-nombre { font-size: var(--o-fs-base); font-weight: var(--o-fw-semibold); line-height: var(--o-lh-snug); }
+.o-switch-detalle { font-size: var(--o-fs-sm); color: var(--o-text-2); line-height: var(--o-lh-snug); }
+.o-switch-pista {
+  position: relative; flex-shrink: 0; width: var(--o-switch-w); height: var(--o-switch-h);
+  background: var(--o-surface-2); border: 2px solid var(--o-text-3); border-radius: var(--o-radius-control);
+  transition: background-color var(--o-dur-2) var(--o-ease-out), border-color var(--o-dur-2) var(--o-ease-out);
+}
+.o-switch-perilla {
+  position: absolute; top: 50%; left: var(--o-sp-1);
+  width: var(--o-switch-perilla); height: var(--o-switch-perilla);
+  display: grid; place-items: center; transform: translateY(-50%);
+  background: var(--o-text-3); color: var(--o-text); border-radius: var(--o-radius-check);
+  transition: left var(--o-dur-2) var(--o-ease-out), background-color var(--o-dur-2) var(--o-ease-out);
+}
+.o-switch-perilla svg { width: var(--o-icon-sm); height: var(--o-icon-sm); opacity: 0; transition: opacity var(--o-dur-2) var(--o-ease-out); }
+.o-switch[aria-checked="true"] .o-switch-pista { background: var(--o-mod-grad, var(--o-text)); border-color: var(--o-mod, var(--o-text)); }
+.o-switch[aria-checked="true"] .o-switch-perilla { left: calc(100% - var(--o-switch-perilla) - var(--o-sp-1)); background: var(--o-ink); }
+.o-switch[aria-checked="true"] .o-switch-perilla svg { opacity: 1; }
+html[data-tema="gris"] .o-switch[aria-checked="true"] .o-switch-pista { background: var(--o-text); border-color: var(--o-text); }

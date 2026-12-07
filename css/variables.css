@@ -388,6 +388,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-icon: 22px;
   --o-icon-sm: 16px;        /* ícono dentro de un aviso, un chip o un error */
   --o-check: 26px;          /* caja visible del check (el objetivo táctil sigue en --o-touch) */
+  --o-switch-w: 56px; --o-switch-h: 32px; --o-switch-perilla: 22px; /* pista y perilla del interruptor (la fila entera mide al menos --o-touch) */
   --o-anillo: 64px;         /* anillo suelto (chip de módulo, tarjeta) */
   --o-anillo-lg: 120px;
   --o-orbita: 260px;        /* órbita de Hoy (4 anillos) */

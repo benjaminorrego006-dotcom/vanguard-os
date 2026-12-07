@@ -68,3 +68,31 @@
 
 /* --- Seguridad --- */
 .o-cfg-pin-estado { margin-bottom: var(--o-sp-4); }
+
+/* --- Recordatorios: estado, acciones y una fila por tipo (interruptor + hora) --- */
+.o-cfg-rec-acciones { margin-top: var(--o-sp-3); }
+.o-cfg-tipos .o-cfg-subtit { margin-bottom: var(--o-sp-2); }
+.o-cfg-tipo { display: flex; align-items: center; gap: var(--o-sp-3); border-top: 1px solid var(--o-line); }
+.o-cfg-tipo:first-of-type { border-top: 0; }
+.o-cfg-tipo .o-switch { flex: 1; min-width: 0; }
+.o-cfg-rec-hora { flex-shrink: 0; width: calc(var(--o-touch) * 2.6); padding: 0 var(--o-sp-3); }
+.o-cfg-rec-hora:disabled { opacity: var(--o-disabled); }
+.o-cfg-rec-nota { margin-top: var(--o-sp-2); }
+
+/* --- Diagnóstico de Recordatorios: plegable, de solo lectura --- */
+.o-cfg-diag { margin-top: var(--o-sp-4); }
+.o-cfg-diag-sum {
+  display: flex; align-items: center; min-height: var(--o-touch); padding: 0 var(--o-sp-4);
+  background: var(--o-surface-2); border: 1px solid var(--o-line-strong); border-radius: var(--o-radius-control);
+  color: var(--o-text); font-size: var(--o-fs-base); font-weight: var(--o-fw-bold); cursor: pointer; list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.o-cfg-diag-sum::-webkit-details-marker { display: none; }
+.o-cfg-diag-sum::after { content: '▾'; margin-left: auto; font-size: var(--o-fs-base); }
+.o-cfg-diag[open] > .o-cfg-diag-sum::after { content: '▴'; }
+.o-cfg-diag-sum:focus-visible { outline: none; box-shadow: var(--o-focus); }
+.o-cfg-diag-ayuda { margin: var(--o-sp-3) 0 var(--o-sp-2); }
+.o-cfg-diag-lista { list-style: none; margin: 0 0 var(--o-sp-3); padding: 0; border-top: 1px solid var(--o-line); }
+.o-cfg-diag-lista li { display: flex; flex-direction: column; gap: var(--o-sp-1); padding: var(--o-sp-2) 0; border-bottom: 1px solid var(--o-line); }
+.o-cfg-diag-val { font-size: var(--o-fs-sm); color: var(--o-text); line-height: var(--o-lh-snug); overflow-wrap: anywhere; }
+.o-cfg-diag-cargando { font-size: var(--o-fs-sm); color: var(--o-text-2); }

@@ -31,6 +31,7 @@ import { tomarFotoConfiguracion, UI_ORBITA as UI_ORBITA_CONFIGURACION, ARCHIVO_A
 import { probarRespaldos } from './prueba-respaldos.mjs';
 import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
+import { probarRecordatorios } from './prueba-recordatorios.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -1606,10 +1607,74 @@ async function main() {
     afirmar(r.pinAlTerminar.length === 7 && r.pinAlTerminar.every((p) => p.marca === null && p.hash === false), `quedó un PIN activo: ${JSON.stringify(r.pinAlTerminar.filter((p) => p.marca !== null || p.hash))}`);
   });
 
+  await prueba('Configuración › Recordatorios y Diagnóstico · interruptor .o-switch, los 7 estados, hora por tipo y Diagnóstico, sin push real (permisos simulados de Playwright)', async () => {
+    // Nada real: sesión y consultas del stub de Supabase, permiso de Playwright, service worker y suscripción simulados (endpoint «.invalid»).
+    const r = await probarRecordatorios(browser, BASE, path.join(SALIDA, 'recordatorios'), { fallasContraste });
+    fs.writeFileSync(path.join(SALIDA, 'recordatorios-resultado.json'), JSON.stringify(r, null, 2) + '\n');
+    afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
+    afirmar(r.externas.length === 0, `hubo ${r.externas.length} peticiones fuera del servidor local: ${r.externas[0]}`);
+    // Los siete estados de la sección: lo que dicen, contraste AA, 44 px y foco visible en cada control.
+    const TEXTO = {
+      'sin-sesion': /^Para recibir avisos necesitas una cuenta/, desactivado: /^Los avisos no están activados en este dispositivo\.$/, activado: /^Avisos activados en este dispositivo\.$/,
+      bloqueado: /^Las notificaciones de Vanguard están bloqueadas/, 'sin-respuesta': /^No llegó la respuesta al permiso de notificaciones/, 'sin-soporte': /^Este navegador no permite notificaciones push\.$/, 'requiere-instalar': /^En iPhone los avisos funcionan solo con la app en la pantalla de inicio/
+    };
+    const BOTONES = { 'sin-sesion': '', desactivado: 'btn-push-activar', activado: 'btn-push-prueba,btn-push-desactivar', bloqueado: '', 'sin-respuesta': 'btn-push-activar', 'sin-soporte': '', 'requiere-instalar': '' };
+    const CON_AVISO = new Set(['bloqueado', 'sin-respuesta', 'sin-soporte', 'requiere-instalar']);
+    for (const [clave, e] of Object.entries(r.estados)) {
+      const estado = clave.split(' ')[0];
+      afirmar(e.seccion.estado === estado && TEXTO[estado].test(e.seccion.texto), `${clave}: ${JSON.stringify(e.seccion)}`);
+      afirmar(e.seccion.botones.join() === BOTONES[estado], `${clave}: botones ${e.seccion.botones}`);
+      afirmar(e.aviso === CON_AVISO.has(estado), `${clave}: el aviso con ícono ${e.aviso ? 'sobra' : 'falta'}`);
+      afirmar(e.contraste.length === 0, `${clave}: «${e.contraste[0]?.texto}» ${e.contraste[0]?.q}:1`);
+      afirmar(e.chicos.length === 0, `${clave}: objetivos bajo 44 px: ${e.chicos.slice(0, 3).join(', ')}`);
+      afirmar(e.foco.vistos === e.foco.esperados && e.foco.esperados > 0 && e.foco.sinFoco.length === 0, `${clave}: foco del teclado ${JSON.stringify(e.foco)}`);
+    }
+    // El interruptor: role="switch" con aria-checked y nombre; el estado se nota por la posición de la perilla y su ✓ (no por el color); 44 px; contraste de lo que no es texto (3:1).
+    for (const [clave, v] of Object.entries(r.interruptores)) {
+      for (const [i, s] of v.apagados.entries()) afirmar(s.role === 'switch' && s.aria === 'false' && !s.perillaALaDerecha && s.check === 0 && s.alto >= 44 && s.nombre, `${clave}: interruptor ${i} apagado: ${JSON.stringify(s)}`);
+      for (const [i, s] of v.encendidos.entries()) {
+        const debeEstarEncendido = i === 1 || i === 2; // Tareas y Cobros
+        afirmar(s.role === 'switch' && s.aria === String(debeEstarEncendido) && s.perillaALaDerecha === debeEstarEncendido && (s.check === 1) === debeEstarEncendido && s.alto >= 44, `${clave}: interruptor ${i} en la mezcla: ${JSON.stringify(s)}`);
+      }
+      for (const [i, m] of v.medicion.entries()) {
+        afirmar(m.contraste.length === 0, `${clave} (${i ? 'mezcla' : 'apagados'}): «${m.contraste[0]?.texto}» ${m.contraste[0]?.q}:1`);
+        afirmar(m.chicos.length === 0, `${clave}: objetivos bajo 44 px: ${m.chicos.slice(0, 3).join(', ')}`);
+        afirmar(m.foco.vistos === m.foco.esperados && m.foco.sinFoco.length === 0, `${clave} (${i ? 'mezcla' : 'apagados'}): foco del teclado ${JSON.stringify(m.foco)}`);
+      }
+      for (const n of v.noTexto) afirmar(Math.max(n.borde, n.relleno) >= 3 && n.perilla >= 3, `${clave}: contraste de ${n.tipo} (${n.activo ? 'encendido' : 'apagado'}): ${JSON.stringify(n)}`);
+    }
+    // Recorridos.
+    const f = r.flujos;
+    afirmar(f.inicio.estado === 'desactivado' && f.inicio.botones.join() === 'btn-push-activar', `inicio: ${JSON.stringify(f.inicio)}`);
+    afirmar(f.interruptoresIniciales.every((s) => s.aria === 'false'), 'sin nada guardado, los interruptores arrancan apagados');
+    afirmar(f.interruptoresIniciales.filter((s) => s.hora).every((s) => s.hora.deshabilitada), 'la hora de un tipo apagado debe estar deshabilitada');
+    afirmar(/Avisos activados en este dispositivo/.test(f.activar.aviso) && f.activar.seccion.estado === 'activado' && f.activar.seccion.botones.join() === 'btn-push-prueba,btn-push-desactivar', `activar: ${JSON.stringify(f.activar.seccion)}`);
+    afirmar(f.activar.simulado.push.join() === 'subscribe' && f.activar.simulado.activa && f.activar.simulado.tablas.includes('push_suscripciones'), `activar, suscripción simulada: ${JSON.stringify(f.activar.simulado)}`);
+    afirmar(/el aviso de prueba llega/.test(f.prueba.aviso) && f.prueba.tablas.includes('recordatorios'), `aviso de prueba: ${JSON.stringify(f.prueba)}`);
+    // Cada interruptor responde al toque, al clic y a Espacio, guarda y deja su hora a tono.
+    const ok = (c, aria, guardado, horaDeshab) => c.ui.aria === String(aria) && c.ui.perillaALaDerecha === aria && (c.ui.check === 1) === aria && c.guardado === guardado && /^Recordatorios actualizados$/.test(c.aviso) && (horaDeshab === undefined || c.ui.hora.deshabilitada === horaDeshab);
+    afirmar(ok(f.habitos.toque, true, true) && ok(f.habitos.espacio, false, false), `Hábitos (toque y Espacio): ${JSON.stringify(f.habitos)}`);
+    afirmar(ok(f.tareas.clic, true, true, false) && ok(f.tareas.espacio, false, false, true) && ok(f.tareas.otraVezClic, true, true, false), `Tareas (clic y Espacio): ${JSON.stringify(f.tareas)}`);
+    afirmar(ok(f.cobros.toque, true, true, false) && ok(f.cobros.espacio, false, false, true) && ok(f.cobros.otraVezToque, true, true, false), `Cobros (toque y Espacio): ${JSON.stringify(f.cobros)}`);
+    afirmar(ok(f.resumen.toque, true, true, false), `Resumen (toque): ${JSON.stringify(f.resumen)}`);
+    for (const [tipo, hora] of [['tareas', '08:30'], ['cobros', '19:45'], ['resumen', '21:15']]) {
+      const h = f[`hora_${tipo}`];
+      afirmar(h.aviso === 'Recordatorios actualizados' && h.ui.valor === hora && h.guardado === hora, `hora de ${tipo}: ${JSON.stringify(h)}`);
+    }
+    const p = f.preferenciasFinales;
+    afirmar(p.habitos.activo === false && p.tareas.activo && p.cobros.activo && p.resumen.activo && p.tareas.hora === '08:30' && p.cobros.hora === '19:45' && p.resumen.hora === '21:15', `preferencias finales: ${JSON.stringify(p)}`);
+    // Diagnóstico: abrir, copiar y volver a revisar.
+    const d = f.diagnostico;
+    afirmar(d.abierto && d.rotulos.length >= 8 && d.filas === d.rotulos.length, `diagnóstico abierto: ${JSON.stringify({ abierto: d.abierto, rotulos: d.rotulos.length, filas: d.filas })}`);
+    afirmar(d.copiar.aviso === 'Diagnóstico copiado' && /^Diagnóstico de Recordatorios/.test(d.copiar.portapapeles) && d.rotulos.every((x) => d.copiar.portapapeles.includes(x.replace(/:$/, ''))), `copiar: ${d.copiar.aviso} / ${d.copiar.portapapeles.slice(0, 80)}`);
+    afirmar(d.revisar.rotulos.join() === d.rotulos.join() && d.revisar.copiarHabilitado && d.cerrado, `volver a revisar: ${JSON.stringify(d.revisar)}`);
+    afirmar(/Avisos desactivados en este dispositivo/.test(f.desactivar.aviso) && f.desactivar.seccion.estado === 'desactivado' && f.desactivar.simulado.push.join() === 'subscribe,unsubscribe' && !f.desactivar.simulado.activa, `desactivar: ${JSON.stringify(f.desactivar)}`);
+  });
+
   await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {
     // Lo ya migrado a Órbita. Cada commit de la Fase 10a suma sus secciones
     // aquí; las que siguen en MK III todavía no se miden.
-    const MIGRADAS = ['Cuenta', 'Respaldos', 'Apariencia', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Acerca de'];
+    const MIGRADAS = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Acerca de'];
     const GRUPOS = ['Cuenta y respaldos', 'Preferencias', 'Seguridad y privacidad', 'Datos'];
     const ORDEN = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Datos de prueba', 'Datos', 'Acerca de'];
     try {

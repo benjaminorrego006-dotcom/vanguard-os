@@ -144,13 +144,13 @@ export async function render() {
 
       ${seccion('Recordatorios','Avisos en el teléfono para tus hábitos, tareas y cobros, aunque la app esté cerrada. Funcionan en Android con la app instalada y en iPhone con la app en la pantalla de inicio (iOS 16.4 o más nuevo).', `
         <div id="cfg-recordatorios">${renderRecordatoriosSeccion(estadoAvisos.estado, estadoAvisos.prefs, estadoAvisos.habitosConHora)}</div>
-        <details id="cfg-diagnostico" class="cfg-diag">
-          <summary class="cfg-diag-sum tappable">Diagnóstico</summary>
-          <p class="cfg-diag-ayuda">Para encontrar en qué paso fallan los avisos en este dispositivo. No muestra claves, tokens ni tu correo completo.</p>
-          <ul id="cfg-diag-lista" class="cfg-diag-lista"><li class="cfg-diag-cargando">Revisando…</li></ul>
-          <div class="cfg-diag-acciones">
-            <button id="btn-diag-copiar" type="button" class="btn-primary tappable" style="background: var(--accent-primary); color: #000;" disabled>Copiar diagnóstico</button>
-            <button id="btn-diag-actualizar" type="button" class="btn-secundario tappable">Volver a revisar</button>
+        <details id="cfg-diagnostico" class="o-cfg-diag">
+          <summary class="o-cfg-diag-sum">Diagnóstico</summary>
+          <p class="o-card-texto o-cfg-diag-ayuda" data-foto="cfg-diag-ayuda">Para encontrar en qué paso fallan los avisos en este dispositivo. No muestra claves, tokens ni tu correo completo.</p>
+          <ul id="cfg-diag-lista" class="o-cfg-diag-lista"><li class="o-cfg-diag-cargando" data-foto="cfg-diag-cargando">Revisando…</li></ul>
+          <div class="o-cfg-acciones">
+            <button id="btn-diag-copiar" type="button" class="o-btn o-btn--primario o-btn--bloque" disabled>Copiar diagnóstico</button>
+            <button id="btn-diag-actualizar" type="button" class="o-btn o-btn--secundario o-btn--bloque">Volver a revisar</button>
           </div>
         </details>
       `)}
@@ -249,11 +249,11 @@ function mountDiagnostico() {
   const revisar = async () => {
     const n = ++corrida;
     btnCopiar.disabled = true;
-    lista.innerHTML = '<li class="cfg-diag-cargando">Revisando…</li>';
+    lista.innerHTML = '<li class="o-cfg-diag-cargando" data-foto="cfg-diag-cargando">Revisando…</li>';
     const d = await recolectarDiagnostico();
     if (!vigente() || !det.isConnected || n !== corrida) return;
     texto = textoDiagnostico(d);
-    lista.innerHTML = filasDiagnostico(d).map(([r, v]) => `<li><span class="cfg-diag-rot">${escapeHtml(r)}</span><span class="cfg-diag-val">${escapeHtml(v)}</span></li>`).join('');
+    lista.innerHTML = filasDiagnostico(d).map(([r, v]) => `<li><span class="o-rotulo" data-foto="cfg-diag-rot">${escapeHtml(r)}</span><span class="o-cfg-diag-val">${escapeHtml(v)}</span></li>`).join('');
     btnCopiar.disabled = false;
   };
   det.addEventListener('toggle', () => { if (det.open) revisar(); });

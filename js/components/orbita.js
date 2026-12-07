@@ -242,3 +242,32 @@ export function montarHoja(id) {
   overlay.querySelectorAll('[data-hoja-cerrar]').forEach(b => b.addEventListener('click', () => cerrarHoja(id)));
   overlay.addEventListener('click', (e) => { if (e.target === overlay) cerrarHoja(id); });
 }
+
+// Interruptor (role="switch", Fase 10a): un botón con aria-checked. La fila
+// entera es el botón: nombre, detalle opcional y la pista con su perilla (que
+// lleva un ✓ cuando está encendido, así el estado no depende del color). `id`
+// es obligatorio: de él salen los ids del nombre y del detalle para
+// aria-labelledby y aria-describedby. `nombre` y `detalle` entran como HTML
+// ya escapado; `datos` son atributos extra (por ejemplo data-tipo="tareas").
+export function oInterruptor({ id, activo = false, nombre = '', detalle = '', clase = '', datos = '' } = {}) {
+  return `
+    <button type="button" role="switch" id="${id}" class="o-switch${clase ? ' ' + clase : ''}" aria-checked="${activo ? 'true' : 'false'}" aria-labelledby="${id}-n"${detalle ? ` aria-describedby="${id}-d"` : ''} ${datos}>
+      <span class="o-switch-textos">
+        <span class="o-switch-nombre" id="${id}-n">${nombre}</span>
+        ${detalle ? `<span class="o-switch-detalle" id="${id}-d">${detalle}</span>` : ''}
+      </span>
+      <span class="o-switch-pista" aria-hidden="true"><span class="o-switch-perilla">${oIcono('check')}</span></span>
+    </button>`;
+}
+
+// Estado de un interruptor.
+export const interruptorActivo = (el) => el.getAttribute('aria-checked') === 'true';
+
+// Cada toque, Espacio o Enter lo alterna y avisa con un evento «change» que
+// sube por el DOM, como el de una casilla. Llamar después de pintar.
+export function montarInterruptor(el) {
+  el.addEventListener('click', () => {
+    el.setAttribute('aria-checked', String(!interruptorActivo(el)));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}

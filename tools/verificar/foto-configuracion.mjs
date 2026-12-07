@@ -101,6 +101,34 @@ export const UI_MK3 = {
 export const UI_ORBITA = {
   ...UI_MK3,
   nombre: 'orbita',
+  // Recordatorios (C6): el interruptor es un botón role="switch" (estado en
+  // aria-checked); los demás botones de la sección son los de siempre.
+  recordatorios: () => {
+    const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
+    return {
+      estado: { texto: t(document.getElementById('cfg-push-estado')), data: document.getElementById('cfg-push-estado')?.dataset.estado ?? null },
+      botones: [...document.querySelectorAll('#cfg-recordatorios button:not([role="switch"])')].map((b) => ({ id: b.id || null, texto: t(b), deshabilitado: b.disabled })),
+      tipos: [...document.querySelectorAll('.o-cfg-tipo')].map((r) => ({
+        tipo: r.dataset.tipo,
+        nombre: t(r.querySelector('.o-switch-nombre')),
+        cuando: t(r.querySelector('.o-switch-detalle')),
+        activo: r.querySelector('.o-switch')?.getAttribute('aria-checked') === 'true',
+        hora: r.querySelector('.o-cfg-rec-hora')?.value ?? null,
+        horaDeshabilitada: r.querySelector('.o-cfg-rec-hora')?.disabled ?? null
+      })),
+      nota: t(document.querySelector('.o-cfg-rec-nota'))
+    };
+  },
+  // Diagnóstico abierto (C6): solo los rótulos de cada fila.
+  diagnostico: () => {
+    const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
+    return {
+      resumen: t(document.querySelector('#cfg-diagnostico summary')),
+      ayuda: t(document.querySelector('[data-foto="cfg-diag-ayuda"]')),
+      rotulos: [...document.querySelectorAll('#cfg-diag-lista [data-foto="cfg-diag-rot"]')].map(t),
+      copiarDeshabilitado: document.getElementById('btn-diag-copiar')?.disabled ?? null
+    };
+  },
   secciones: () => {
     const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
     const f = (k, raiz = document) => raiz.querySelector(`[data-foto="${k}"]`);
@@ -208,7 +236,7 @@ async function recorrerAcciones(page, ui, capturar) {
 
   // Diagnóstico: se revisa al abrirlo.
   await page.locator('#cfg-diagnostico summary').click();
-  await page.waitForFunction(() => !document.querySelector('#cfg-diag-lista .cfg-diag-cargando') && !document.getElementById('btn-diag-copiar').disabled);
+  await page.waitForFunction(() => !document.querySelector('#cfg-diag-lista .cfg-diag-cargando, #cfg-diag-lista [data-foto="cfg-diag-cargando"]') && !document.getElementById('btn-diag-copiar').disabled);
   acciones.diagnostico = await page.evaluate(ui.diagnostico);
   if (capturar) await capturar('diagnostico');
   await page.locator('#cfg-diagnostico summary').click();

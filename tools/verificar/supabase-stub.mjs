@@ -14,7 +14,7 @@
 // service worker no sirva el bundle de su caché.
 //
 // El stub deja en window.__stubSupabase lo que la página le pidió:
-// { sesion, llamadas: [{ metodo, ... }], consultas }.
+// { sesion, llamadas: [{ metodo, ... }], consultas, tablas: [las que se consultaron] }.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +28,7 @@ const RAIZ = path.resolve(AQUI, '..', '..');
 // cualquier método y responde { data: [], error: null }.
 const STUB = `
 export function createClient() {
-  const est = window.__stubSupabase || (window.__stubSupabase = { sesion: null, llamadas: [], consultas: 0 });
+  const est = window.__stubSupabase || (window.__stubSupabase = { sesion: null, llamadas: [], consultas: 0, tablas: [] });
   const respuesta = { data: [], error: null, count: 0 };
   const cadena = new Proxy(function () {}, {
     get: (_, k) => (k === 'then' ? (ok, ko) => Promise.resolve(respuesta).then(ok, ko) : () => cadena),
@@ -51,7 +51,7 @@ export function createClient() {
       },
       signOut: async () => { est.llamadas.push({ metodo: 'signOut' }); est.sesion = null; return { error: null }; }
     },
-    from: () => { est.consultas++; return cadena; },
+    from: (tabla) => { est.consultas++; est.tablas.push(tabla); return cadena; },
     channel: () => cadena,
     removeChannel: () => cadena,
     rpc: () => { est.consultas++; return cadena; },
@@ -76,5 +76,5 @@ export async function instalarStub(context, modo, { email = CORREO_DE_PRUEBA } =
     await context.route('**/js/core/supabase-client.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: fuente }));
   }
   const sesion = modo === 'con-sesion' ? { access_token: 'stub', refresh_token: 'stub', user: { id: 'usuario-de-prueba', email } } : null;
-  await context.addInitScript((s) => { window.__stubSupabase = { sesion: s, llamadas: [], consultas: 0 }; }, sesion);
+  await context.addInitScript((s) => { window.__stubSupabase = { sesion: s, llamadas: [], consultas: 0, tablas: [] }; }, sesion);
 }
