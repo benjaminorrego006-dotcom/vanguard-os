@@ -171,7 +171,38 @@ const SEL = {
   finRecEliminar: '#btn-eliminar-recurrente',
   finSobre: (nombre) => `.env-row:has(.o-fin-sobre-nombre:text-is("${nombre}"))`,
   // Entreno
-  sesionActiva: '#sesion-barra, #hiit-container' // GYM/Calistenia o temporizador HIIT
+  sesionActiva: '#sesion-barra, #hiit-container', // GYM/Calistenia o temporizador HIIT
+  // Configuración (Órbita, Fase 10a). Los ids no cambian al migrar; las secciones y sus textos
+  // llevan data-foto en la vista.
+  cfgRaiz: '.o-cfg',
+  cfgGrupo: '.o-cfg h2.o-rotulo',
+  cfgSeccion: '.o-cfg [data-foto="cfg-seccion"]',
+  cfgSeccionTitulo: '.o-cfg [data-foto="cfg-titulo"]',
+  cfgTema: (t) => `.cfg-tema-btn[data-tema="${t}"]`,
+  cfgPerfil: '#btn-cfg-perfil',
+  cfgNivel: '#btn-cfg-nivel',
+  cfgPerfilModal: '#profile-modal',
+  cfgNivelModal: '#nivel-onboarding-modal',
+  cfgDescanso: '#cfg-rest-timer',
+  cfgDescansoGuardar: '#btn-cfg-rest-timer',
+  cfgReglaNecesidades: '#cfg-rule-needs',
+  cfgReglaDeseos: '#cfg-rule-wants',
+  cfgReglaAhorro: '#cfg-rule-savings',
+  cfgReglaGuardar: '#btn-cfg-rule-save',
+  cfgExportar: '#btn-cfg-export',
+  cfgRestaurar: '#cfg-file-import',
+  cfgFotosExportar: '#btn-cfg-fotos-export',
+  cfgFotosImportar: '#cfg-fotos-import',
+  cfgAuth: '#cfg-auth-container',
+  cfgPinActivar: '#btn-enable-pin',
+  cfgPinCambiar: '#btn-change-pin',
+  cfgPinDesactivar: '#btn-disable-pin',
+  cfgRecordatorios: '#cfg-recordatorios',
+  cfgPushEstado: '#cfg-push-estado',
+  cfgDiagnostico: '#cfg-diagnostico',
+  cfgReportes: '#cfg-error-reporting',
+  cfgDemo: '#btn-cfg-demo',
+  cfgBorrar: '#btn-cfg-wipe'
 };
 const HABITO_PENDIENTE = 'Meditar 10 min'; // datos-demo.js lo deja sin marcar hoy
 
@@ -1740,7 +1771,7 @@ async function main() {
           const donde = `${tema} ${vp.nombre}`;
           const grupos = await page.$$eval('.o-cfg h2.o-rotulo', (hs) => hs.map((h) => h.textContent.trim()));
           afirmar(JSON.stringify(grupos) === JSON.stringify(GRUPOS), `${donde}: grupos ${JSON.stringify(grupos)}`);
-          const secciones = await page.$$eval('.o-cfg [data-foto="cfg-titulo"]', (hs) => hs.map((h) => h.textContent.trim()));
+          const secciones = await page.$$eval(SEL.cfgSeccionTitulo, (hs) => hs.map((h) => h.textContent.trim()));
           afirmar(JSON.stringify(secciones) === JSON.stringify(ORDEN), `${donde}: orden de las secciones ${JSON.stringify(secciones)}`);
           // Una columna centrada: ni más ancha que --o-content-narrow ni pegada a un borde.
           // Contra #view-root, no contra la ventana: desde 768 px el riel ocupa el lado izquierdo.
@@ -1773,29 +1804,29 @@ async function main() {
       await page.reload();
       await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
       await irA(page, 'configuracion');
-      await page.locator('.cfg-tema-btn[data-tema="gris"]').click();
+      await page.locator(SEL.cfgTema('gris')).click();
       afirmar(await page.evaluate(() => document.documentElement.dataset.tema === 'gris'), 'Sobrio no aplicó el tema');
-      afirmar(await page.$eval('.cfg-tema-btn[data-tema="gris"]', (b) => b.getAttribute('aria-checked') === 'true'), 'Sobrio no quedó marcado');
+      afirmar(await page.$eval(SEL.cfgTema('gris'), (b) => b.getAttribute('aria-checked') === 'true'), 'Sobrio no quedó marcado');
       await page.reload();
       await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
       afirmar(await page.evaluate(() => document.documentElement.dataset.tema === 'gris'), 'el tema no se conservó al recargar');
       // «Editar perfil» (ahora .o-btn) sigue abriendo su hoja y atrás la cierra.
       await irA(page, 'configuracion');
-      await page.locator('#btn-cfg-perfil').click();
-      await abierta('#profile-modal');
+      await page.locator(SEL.cfgPerfil).click();
+      await abierta(SEL.cfgPerfilModal);
       await page.goBack();
-      await cerrada('#profile-modal');
+      await cerrada(SEL.cfgPerfilModal);
       afirmar(await page.evaluate(() => window.appRouter.currentView === 'configuracion'), 'atrás en la hoja de perfil sacó de Configuración');
       // «Editar nivel declarado» también abre su hoja y atrás la cierra.
-      await page.locator('#btn-cfg-nivel').click();
-      await abierta('#nivel-onboarding-modal');
+      await page.locator(SEL.cfgNivel).click();
+      await abierta(SEL.cfgNivelModal);
       await page.goBack();
-      await cerrada('#nivel-onboarding-modal');
+      await cerrada(SEL.cfgNivelModal);
       afirmar(await page.evaluate(() => window.appRouter.currentView === 'configuracion'), 'atrás en la hoja de nivel sacó de Configuración');
       // Con el teclado se llega al descanso, a los tres porcentajes y a sus botones, y su foco se ve (color y sobrio).
       const faltaFoco = [];
       for (const tema of ['color', 'gris']) {
-        await page.locator(`.cfg-tema-btn[data-tema="${tema}"]`).click();
+        await page.locator(SEL.cfgTema(tema)).click();
         await page.evaluate(() => document.activeElement?.blur());
         for (const id of ['cfg-rest-timer', 'btn-cfg-rest-timer', 'cfg-rule-needs', 'cfg-rule-wants', 'cfg-rule-savings', 'btn-cfg-rule-save']) {
           let visto = null;
@@ -2450,11 +2481,11 @@ async function main() {
 
           // --- Perfil y nivel (desde Configuración, que pinta las mismas hojas).
           await irA(page, 'configuracion');
-          await page.locator('#btn-cfg-perfil').click();
+          await page.locator(SEL.cfgPerfil).click();
           await hojaOrbita('profile-modal', donde);
           await foto('hoja-perfil');
           await cerrarConAtras('profile-modal');
-          await page.locator('#btn-cfg-nivel').click();
+          await page.locator(SEL.cfgNivel).click();
           await hojaOrbita('nivel-onboarding-modal', `${donde} nivel 1`);
           await page.locator('.nivel-onboarding-tiempo-btn').first().click();
           await revisar('#nivel-onboarding-modal', `${donde} nivel 2`);
