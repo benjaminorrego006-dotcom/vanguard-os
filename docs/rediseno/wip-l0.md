@@ -1,7 +1,21 @@
-# WIP — Fase 10b · L0 (foto «antes» de Laboratorio)
+# Fase 10b · L0 (foto «antes» de Laboratorio) — TERMINADO
 
-Rama `wip-l0` (desde `rediseno-orbita`, **sin fusionar**). Trabajo sin terminar, guardado para seguir desde otro PC.
-Una sesión nueva sin historial puede partir de aquí.
+**Estado (7-12-2026): L0 terminado.** `wip-l0` se fusionó en `rediseno-orbita` (avance directo, `2287cb5`) y se hizo push. El plan de Laboratorio y sus decisiones están ahora en `docs/rediseno-total.md` (sección «Fase 10b · Laboratorio»). Este archivo queda como registro del traspaso; abajo, el resultado final y lo escrito al guardar el trabajo sin terminar.
+
+## Resultado final (segundo PC, 7-12-2026)
+
+- **Bucle del recorrido completo** (la foto entera, no solo el tramo de Entreno › Ejercicios, en el mismo navegador): **10 de 10 sin diferencias** contra `laboratorio-antes.json` y 0 errores de consola, con 1.610 a 1.938 MB libres.
+- **La prueba sola a través de `verificar.mjs`** (copia temporal con `SOLO_REGEX`, ya borrada): **3 de 3 en verde**, con 2.215, 2.071 y 2.064 MB libres antes de cada corrida.
+- ESLint `no-undef` limpio.
+- **Falla de los botones de rango: no se reprodujo** con más de 1,6 GB libres, así que su causa **no quedó demostrada**. Las dos veces que se vio había entre 300 y 660 MB libres.
+- **Hipótesis:** un repintado lento de Laboratorio se cuela. El `refresh` de `js/views/laboratorio.js` no descarta un repintado viejo que termina después de uno nuevo. Se comprueba con su propia prueba (doble toque rápido) antes de arreglarla, en un commit aparte.
+- **Este PC no tenía Node.** Se instaló Node v26.13.1 portable (SHA-256 verificado) y, en `tools/verificar`, Playwright 1.65.0 y Chromium (`npm ci` + `npx playwright install chromium`).
+
+---
+
+*Lo que sigue es el texto del traspaso, tal como se escribió con L0 sin terminar (1 de 3 corridas).*
+
+Rama `wip-l0` (desde `rediseno-orbita`, **sin fusionar** en ese momento). Trabajo sin terminar, guardado para seguir desde otro PC.
 
 ## Contexto
 

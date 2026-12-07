@@ -1,6 +1,6 @@
 # Rediseño total de Vanguard OS — Concepto «Órbita»
 
-> **Estado actual (7-12-2026):** la **Fase 10a (Configuración) está terminada**, en Órbita y verificada: `node tools/verificar/verificar.mjs fase-10a` dio **78/78 pruebas OK y 0 errores de consola**. Quedan la **10b (Laboratorio y Ritual)**, la **Fase 11** (onboarding, pantalla de PIN y bloqueo, diálogos y toasts) y la **limpieza final** de MK III, que incluye la de Configuración (C8). Los pendientes están en la sección de la 10a (más abajo) y en § 10. **`rediseno-orbita` se fusiona con `worktree-dashboard-mk3` como avance directo (7-12-2026)**; la prueba con datos reales de arriba no aplica (el usuario no tiene datos reales) y la cubre la suite completa con datos de demostración.
+> **Estado actual (7-12-2026):** la **Fase 10a (Configuración) está terminada**, en Órbita y verificada: `node tools/verificar/verificar.mjs fase-10a` dio **78/78 pruebas OK y 0 errores de consola**. Quedan la **10b (Laboratorio y Ritual)**, con el plan de Laboratorio aprobado y su L0 (foto «antes») hecho, la **Fase 11** (onboarding, pantalla de PIN y bloqueo, diálogos y toasts) y la **limpieza final** de MK III, que incluye la de Configuración (C8). Los pendientes están en la sección de la 10a (más abajo) y en § 10. **`rediseno-orbita` se fusiona con `worktree-dashboard-mk3` como avance directo (7-12-2026)**; la prueba con datos reales de arriba no aplica (el usuario no tiene datos reales) y la cubre la suite completa con datos de demostración.
 >
 > **Estado al 27-11-2026:** la **Fase 8 (Finanzas) está terminada**, hojas incluidas. La **Fase 9 (Entreno)** va por partes: **9a lista** (pestañas Inicio · Rutinas · Progreso) y **9b lista** (lista de rutinas, vistas previas y formularios de rutina en Órbita; `verificar.mjs fase-9b-4` OK, fotos de cifras idénticas a las de antes). El buscador de Inicio también quedó (commit aparte, `verificar.mjs buscador-2`). **9c lista** (Historial, Progreso completo y Cuerpo en Órbita; foto de cifras idéntica a la de antes). **9d lista** (sesión activa de GYM y Calistenia en Órbita; foto de cifras idéntica y la sesión sobrevive a salir, al atrás y a recargar). **9e lista** en `rediseno-orbita` (`bb2be74`): hojas de Entreno, temporizador de HIIT y descanso activo en Órbita, con la foto de cifras idéntica. **9f lista** en `rediseno-orbita` (`368d866`): el HIIT y el descanso activo se retoman, y atrás en el resumen del HIIT guarda la sesión; `fase-9f-2` dio 69/70 (la única falla, un orden intermitente de las metas en la foto de la 9c, pasó sola dos veces). **Pendiente:** las esperas vencidas de 30 s al preparar los datos de las fotos y ese orden intermitente (commit aparte de herramientas). Después viene la Fase 10 (Perfil: Laboratorio, Ritual y Configuración).
 >
@@ -244,7 +244,7 @@ Ninguna funcionalidad se elimina. El panel ☰ desaparece como contenedor: su co
 | 7 | **Plan** (Tareas · Semana · Notas) | `js/views/tareas.js`, `planificador.js`, `anotaciones.js`, `components/task-form.js`, `foco.js` |
 | 8 | **Finanzas** (Resumen · Movimientos · Sobres · Recurrentes) | `js/views/finanzas.js` (sin tocar `parseQuickGasto`) + formularios de `components/` |
 | 9 | **Entreno** (Inicio · Rutinas · Progreso · Sesión activa) | `js/views/entrenamiento.js`, `rutina-session.js`, `rutinas-lista.js`, `mk3-muscle-map.*`, `sesiones-historial.js`, `cuerpo.js`… |
-| 10 | **Perfil**: Laboratorio, Ritual y Configuración. **10a Configuración: terminada (7-12-2026)**; 10b Laboratorio y Ritual: pendiente | `views/laboratorio.js` + `components/lab-*.js`, `views/ritual.js`, `views/configuracion.js` |
+| 10 | **Perfil**: Laboratorio, Ritual y Configuración. **10a Configuración: terminada (7-12-2026)**; 10b Laboratorio: plan aprobado y L0 hecho (7-12-2026); Ritual: pendiente de decisión | `views/laboratorio.js` + `components/lab-*.js`, `views/ritual.js`, `views/configuracion.js` |
 | 11 | **Onboarding** + lock screen + revisión de diálogos y toasts en toda la app | `components/onboarding-inicial.js`, `nivel-onboarding-form.js`, `core/lock.js` |
 | Final | Limpieza: vistas, CSS y componentes viejos (MK III, ámbitos `.mk3-*`, `#menu-overlay`); revisión de consistencia; `docs/CHANGELOG.md`. **Incluye la limpieza de Configuración (C8 de la 10a):** el ámbito `.mk3-dashboard` de `app.js` y sus reglas en `components.css`/`variables.css`, y los `.cfg-*` de `layout.css` | — |
 
@@ -517,6 +517,38 @@ En cada fase: `CACHE_NAME` se incrementa, los archivos nuevos van a `PRECACHE_UR
 - **Pendiente de revisar, de la app (anotado el 7-12-2026):** `history.js` llama a `history.back()` (asíncrono) cuando se cierra un modal con `id` cuya entrada de historial sigue siendo la actual. Si en ese instante se cambia de vista, el `back()` deshace el cambio de hash sin ningún `navigate()`. Se vio con la prueba (el modal de bienvenida), y a un usuario solo le pasaría si toca una navegación a los pocos milisegundos de cerrar un modal; pendiente de decidir si hace falta protegerlo (por ejemplo, que el `back()` solo se haga si el estado actual sigue siendo el del modal). **Probablemente es también la causa de la falla de Hábitos** (`page.waitForFunction: Timeout 8000ms exceeded. (en #habitos {"modalId":"habito-modal"})`, `verificar.mjs`, «Hábitos · objetivos táctiles…»): el diagnóstico de la prueba mostraba que `history.state.modalId` seguía siendo `habito-modal` cuando venció la espera, justo lo que pasa si un `history.back()` no llegó a ejecutarse o se cruzó con otro cambio de historial. **Es una hipótesis sin comprobar: comprobarla en el cierre de la fase** (con la suite completa, mirando si esa prueba vuelve a fallar y qué registra `history.js` en ese momento), antes de dar por explicada esa falla. *Resultado del cierre (7-12-2026): la prueba de Hábitos pasó en la suite completa (78/78); sigue sin comprobarse ni descartarse.*
 - **Para la Fase 11 (`lock.js`, anotado el 6-12-2026):** al cambiar el PIN, el aviso dice «PIN activado» (el mismo de cuando se activa por primera vez) en vez de «PIN cambiado». Sale de `mountSetPinFlow` (`core/lock.js`), que no distingue activar de cambiar. La prueba de Seguridad (`prueba-pin.mjs`) hoy afirma el texto actual y habrá que actualizarla. Además, «Activar PIN» exporta el respaldo antes de abrir el flujo, así que cancelarlo deja el respaldo descargado sin PIN (comportamiento anterior, fijado en la prueba).
 - **Hallazgo, sin corregir (solo interfaz):** `db.setRestTimerSecs` sí valida (`Math.max(15, toSafeNumber(secs))`), pero la vista muestra «Descanso entre series actualizado» siempre y no reescribe el campo: un valor bajo o vacío se guarda como 15 y el campo sigue mostrando lo escrito (medido en la foto: 5 → guardado 15, vacío → guardado 15).
+
+#### Fase 10b · Laboratorio (plan aprobado el 7-12-2026)
+- **Alcance:** solo **Laboratorio**. **Ritual** queda pendiente de una decisión del usuario (mantener, simplificar o eliminar, y su color): no se toca.
+- **Decisiones del usuario** (con la numeración con que se aprobaron):
+  3. Hábitos en **coral**, como en su vista.
+  4. **Chips** para el selector de módulo y **`.o-tabs`** para las pestañas (igual que Plan y Finanzas).
+  5. Modo sobrio: escala de grises por luminosidad, con leyenda de valor y porcentaje.
+  6. Sin tabla plegable: leyendas con valores y un resumen en texto de la línea.
+  7. Una columna centrada, como Configuración (`--o-content-narrow`).
+  8. `goal-card.js` se migra en L4c, con las fotos de Finanzas y de Entreno › Progreso como red de seguridad (sin romper `LabEntreno.initTabListeners('metas')`).
+  9. La limpieza de `.lab-*`, `.semana-*` y `.mk3-ritual` va en la limpieza final.
+  10. Solo interfaz: **sin cambiar** los hashes `#laboratorio` ni `#dashboard/ritual`.
+  - Colores por módulo: Entreno turquesa, Finanzas ámbar, Tareas = Plan violeta, Hábitos coral propio y Semana neutro.
+- **Plan en commits** (uno por tarea, con su push; se para a esperar confirmación entre uno y otro):
+  - **L0** foto «antes»: hecho.
+  - **L1** esqueleto: `.o-vista .o-lab`, cabecera `.o-mod-cab`, chips, `.o-tabs` y `css/laboratorio.css` en `index.html` y `PRECACHE_URLS`.
+  - **L2** base de gráficos: paleta `--o-*`, animación desactivada con `prefers-reduced-motion`, leyenda Órbita y `role="img"` + `aria-label` en cada lienzo.
+  - **L3** Semana.
+  - **L4a, L4b y L4c** Entreno.
+  - **L5** Finanzas.
+  - **L6** Tareas.
+  - **L7** Hábitos.
+  - **L8** cierre: `SEL`, carga diferida, colores y suite completa.
+- **L0 hecho** (`e517945`, fusionado en `rediseno-orbita` el 7-12-2026):
+  - `tools/verificar/foto-laboratorio.mjs` → `laboratorio-antes.json` (161 KB, 18 gráficos, 0 errores de consola), con la prueba correspondiente en `verificar.mjs`. Recorre la entrada desde Hoy, Semana, cada módulo con cada pestaña, las acciones y la carga diferida de Chart.js.
+  - Escenario: reloj simulado, Supabase bloqueado, y `Math.random` y `crypto.randomUUID` con semilla.
+  - Verificación en un segundo PC:
+    - bucle del recorrido completo: **10 de 10** sin diferencias, con 1.610 a 1.938 MB libres;
+    - prueba sola: **3 de 3** en verde, con 2.064 a 2.215 MB libres;
+    - ESLint `no-undef` limpio.
+  - **Falla de los botones de rango de Entreno › Ejercicios** (vista una vez en el primer PC, con 300 a 660 MB libres): **no se reprodujo** con más de 1,6 GB libres, así que su causa no quedó demostrada.
+  - **Hipótesis:** el `refresh` de Laboratorio (`js/views/laboratorio.js`) no descarta un repintado viejo que termina después de uno nuevo. Además, `renderLaboratorio()` fija el módulo antes de esperar a la base, pero marca el selector y las pestañas con el estado del momento en que termina. Se comprueba con su propia prueba antes de arreglarla (commit aparte).
 
 ## 9. Riesgos y cómo se controlan
 
