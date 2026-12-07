@@ -1,5 +1,64 @@
 # Vanguard OS — Changelog
 
+## 6–7 dic 2026 — Fase 10a del rediseño Órbita: Configuración
+
+Base: `0bc0406` (v369). Plan y decisiones en `docs/rediseno-total.md` (sección
+«Fase 10a»). Un commit por tarea, con su push a `rediseno-orbita`. Solo
+interfaz: sin cambios de datos, eventos ni stores; ninguna función de
+Configuración cambia de comportamiento. Cada paso se probó con Playwright por la
+UI real (contexto limpio, `America/Santiago`, Supabase bloqueado o stub; nunca
+la cuenta real, notificaciones push reales ni datos reales).
+
+| Paso | Commit | Caché | Qué cambia |
+|---|---|---|---|
+| C0 Línea base | `e84bf6a` | — | `foto-configuracion.mjs` + `configuracion-antes.json` (33 ids, secciones, tema, recordatorios, diagnóstico y lo que guardan las acciones). «Cargar datos de demostración» de `verificar.mjs` espera la recarga en vez del aviso. |
+| C1 Esqueleto | `ce527c2` | v370 | `.o-vista .o-cfg .o-mod-notas` (neutro), una columna de `--o-content-narrow` (720 px), secciones como `.o-card` en cuatro grupos (Cuenta y respaldos · Preferencias · Seguridad y privacidad · Datos) y «Acerca de»; Perfil, Apariencia (chips con `role="radio"`) y Acerca de en Órbita. `css/configuracion.css` nuevo. |
+| C2 Respaldos | `2f9fdd0` | v371 | Estado del respaldo y del almacenamiento con aviso de ícono y texto, etiquetas de archivo con el input transparente encima, fotos de progreso. **Corrige un fallo de C1:** `.mk3-dashboard … box-shadow: none !important` anulaba el foco de los chips y botones Órbita. |
+| C3 Entrenamiento y Presupuesto | `57f18a4` | v372 | Descanso entre series y regla de presupuesto en `.o-campo` / `.o-input`. |
+| Foco de los primarios en sobrio | `51d4fd9` | v373 | `.o-btn--primario` no mostraba el anillo de foco en modo sobrio en ninguna vista (medido en Hábitos, Finanzas y Plan); se restituye en `:focus-visible`. |
+| C4 Cuenta | `8ec2333` | v374 | Los cuatro estados (sin configurar, sincronización no disponible, con sesión y sin sesión) en Órbita; los campos de acceso conservan `id`, `type`, `autocomplete` y `placeholder`. |
+| C5 Seguridad | `dd1dbed` | v375 | Activar, cambiar y desactivar el PIN con ✓ (antes un punto verde) y botones secundarios; la pantalla de PIN (`lock.js`) sigue en MK III hasta la Fase 11. |
+| C6 Recordatorios y Diagnóstico | `63b9dd6` | v376 | Componente nuevo `.o-switch` (`oInterruptor()` / `montarInterruptor()` en `orbita.js`: `<button role="switch" aria-checked>`, fila entera de 44 px o más, estado por la posición de la perilla y su ✓, foco en toda la fila, tokens `--o-switch-*`); estado de los avisos con ícono y texto; Diagnóstico plegable. |
+| C7 Reportes, Datos de prueba y Datos | `96932a5` | v377 | Reportes de errores con `.o-switch`; «Cargar datos de demostración» y «Borrar todos los datos» en `.o-btn--alerta` con ícono y texto; con sesión, «Cargar demostración» queda deshabilitado y secundario. `#btn-cfg-demo` conserva id, texto y comportamiento. |
+| Cierre | `20e7217`, `63cc705` | — | Un solo lector para la foto y `configuracion-antes.json` regenerado (10 diferencias, todas de forma); bloque `SEL` de Configuración en `verificar.mjs`. |
+
+### Herramientas nuevas (`tools/verificar`)
+
+`foto-configuracion.mjs`, `prueba-respaldos.mjs` (un respaldo de los datos de
+demostración; exportar, restaurar, cancelar, fotos), `supabase-stub.mjs` y
+`prueba-cuenta.mjs` (los 4 estados y cada botón; 0 peticiones a `supabase.co`),
+`prueba-pin.mjs` (sin dejar nunca un PIN activo), `prueba-recordatorios.mjs`
+(sin push real: permiso simulado, service worker y suscripción falsos con un
+endpoint `.invalid`), `prueba-datos.mjs` (cancelar con Escape, atrás, tocar fuera
+o el botón no carga ni borra; confirmar el borrado sí borra; Sentry simulado con un
+DSN `.invalid`) y `medir-tarjeta.mjs` (contraste AA, 44 px y foco del teclado de
+una tarjeta, y contraste de la pista y la perilla de los interruptores).
+
+### QA final
+
+`node tools/verificar/verificar.mjs fase-10a`: **78/78 pruebas OK, 0 errores de
+consola** (la suite pasó de 70 a 78 pruebas). ESLint `no-undef` limpio.
+
+### Hallazgos de la fase
+
+- **Esperas de 30 s de las pruebas, con causa** (`e1c5160`): al cerrar el modal de
+  bienvenida, `history.js` llama a `history.back()` (asíncrono); si el hash se
+  cambia justo antes, lo deshace en el mismo milisegundo y la app queda en
+  `#dashboard`. Las pruebas ahora esperan la bienvenida fuera y Hoy pintado.
+- **La foto de las hojas de Entreno era intermitente desde antes** (carreras de la
+  herramienta: el récord del AMRAP, `hiitAbierto` y la tarjeta del descanso, que
+  calcula sus minutos al pintarse); corregida en la herramienta.
+- **Sin diagnosticar:** la falla de Hábitos con `habito-modal` (hipótesis: la misma
+  carrera de `history.js`); pasó en la corrida de cierre, así que sigue sin
+  comprobarse ni descartarse.
+- **Pendientes** (en `docs/rediseno-total.md`): el estado del respaldo no se
+  actualiza tras exportar hasta repintar; campos de Cuenta sin `<form>` y con
+  `autocomplete="current-password"` también al crear cuenta; foto de progreso con
+  `medidaId` huérfano al restaurar; `history.js` puede deshacer un cambio de vista
+  hecho justo al cerrar un modal; para la Fase 11, «PIN cambiado» en vez de «PIN
+  activado»; la limpieza de Configuración (C8: `.mk3-dashboard` y `.cfg-*`) queda
+  para la limpieza final.
+
 ## 16–18 oct 2026 — Revisión de octubre (interfaz)
 
 Base: `82066a7` (v321). Plan en `docs/PLAN-REVISION-OCT.md`, por etapas,
