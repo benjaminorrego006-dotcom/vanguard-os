@@ -1,0 +1,6720 @@
+{
+  "cargaDiferida": {
+    "enHoy": {
+      "chartJs": false,
+      "peticiones": 0
+    },
+    "enSemana": {
+      "chartJs": false,
+      "peticiones": 0
+    },
+    "trasUnGrafico": {
+      "chartJs": true,
+      "peticiones": 1
+    },
+    "alFinal": {
+      "chartJs": true,
+      "peticiones": 1
+    }
+  },
+  "entradaDesdeHoy": {
+    "cabecera": {
+      "titulo": "Laboratorio",
+      "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+    },
+    "selector": [
+      {
+        "modulo": "semana",
+        "texto": "Semana",
+        "activo": true
+      },
+      {
+        "modulo": "entreno",
+        "texto": "Entreno",
+        "activo": false
+      },
+      {
+        "modulo": "finanzas",
+        "texto": "Finanzas",
+        "activo": false
+      },
+      {
+        "modulo": "tareas",
+        "texto": "Tareas",
+        "activo": false
+      },
+      {
+        "modulo": "habitos",
+        "texto": "Hábitos",
+        "activo": false
+      }
+    ],
+    "pestanas": [],
+    "contenido": {
+      "ids": [
+        "lab-semana",
+        "semana-anterior",
+        "semana-siguiente"
+      ],
+      "textos": [
+        "‹",
+        "23",
+        "–",
+        "29",
+        "nov",
+        "En curso",
+        "›",
+        "L",
+        "M",
+        "M",
+        "J",
+        "V",
+        "S",
+        "D",
+        "Entreno",
+        "0",
+        "de",
+        "3",
+        "sesiones",
+        "·",
+        "0",
+        "min",
+        "·",
+        "volumen",
+        "0",
+        "1 día de descanso activo",
+        "Finanzas",
+        "Gasto",
+        "$68.000",
+        "(variable",
+        "$68.000",
+        ")",
+        "Más gasto: Servicios",
+        "$60.000",
+        "Tareas",
+        "5",
+        "completadas",
+        "·",
+        "22",
+        "creadas",
+        "·",
+        "1",
+        "atrasada",
+        "Hábitos",
+        "Sin hábitos para esta semana",
+        "General",
+        "Racha",
+        "46",
+        "días",
+        "·",
+        "1",
+        "vida al cierre",
+        "1",
+        "de",
+        "1",
+        "día activo",
+        "Ritual",
+        "1",
+        "de",
+        "1",
+        "día",
+        "Energía",
+        "3",
+        "·",
+        "1",
+        "de",
+        "1",
+        "día",
+        "Observaciones",
+        "Entraron 22 tareas y completaste 5: la lista creció en 17.",
+        "Los lunes son tus días más activos (7 entrenos y tareas en 5 semanas); los martes, los más tranquilos (1)."
+      ],
+      "controles": [
+        {
+          "tag": "button",
+          "id": "semana-anterior",
+          "texto": "‹",
+          "datos": {},
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": "semana-siguiente",
+          "texto": "›",
+          "datos": {},
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": true
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Entreno 0 de 3 sesiones · 0 min · volumen 01 día de descanso activo",
+          "datos": {
+            "modulo": "entreno"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Finanzas Gasto $68.000 (variable $68.000)Más gasto: Servicios $60.000",
+          "datos": {
+            "modulo": "finanzas"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Tareas 5 completadas · 22 creadas · 1 atrasada",
+          "datos": {
+            "modulo": "tareas"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Hábitos Sin hábitos para esta semana",
+          "datos": {
+            "modulo": "habitos"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        }
+      ],
+      "lienzos": []
+    }
+  },
+  "semana": {
+    "actual": {
+      "ids": [
+        "lab-semana",
+        "semana-anterior",
+        "semana-siguiente"
+      ],
+      "textos": [
+        "‹",
+        "23",
+        "–",
+        "29",
+        "nov",
+        "En curso",
+        "›",
+        "L",
+        "M",
+        "M",
+        "J",
+        "V",
+        "S",
+        "D",
+        "Entreno",
+        "0",
+        "de",
+        "3",
+        "sesiones",
+        "·",
+        "0",
+        "min",
+        "·",
+        "volumen",
+        "0",
+        "1 día de descanso activo",
+        "Finanzas",
+        "Gasto",
+        "$68.000",
+        "(variable",
+        "$68.000",
+        ")",
+        "Más gasto: Servicios",
+        "$60.000",
+        "Tareas",
+        "5",
+        "completadas",
+        "·",
+        "22",
+        "creadas",
+        "·",
+        "1",
+        "atrasada",
+        "Hábitos",
+        "Sin hábitos para esta semana",
+        "General",
+        "Racha",
+        "46",
+        "días",
+        "·",
+        "1",
+        "vida al cierre",
+        "1",
+        "de",
+        "1",
+        "día activo",
+        "Ritual",
+        "1",
+        "de",
+        "1",
+        "día",
+        "Energía",
+        "3",
+        "·",
+        "1",
+        "de",
+        "1",
+        "día",
+        "Observaciones",
+        "Entraron 22 tareas y completaste 5: la lista creció en 17.",
+        "Los lunes son tus días más activos (7 entrenos y tareas en 5 semanas); los martes, los más tranquilos (1)."
+      ],
+      "controles": [
+        {
+          "tag": "button",
+          "id": "semana-anterior",
+          "texto": "‹",
+          "datos": {},
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": "semana-siguiente",
+          "texto": "›",
+          "datos": {},
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": true
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Entreno 0 de 3 sesiones · 0 min · volumen 01 día de descanso activo",
+          "datos": {
+            "modulo": "entreno"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Finanzas Gasto $68.000 (variable $68.000)Más gasto: Servicios $60.000",
+          "datos": {
+            "modulo": "finanzas"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Tareas 5 completadas · 22 creadas · 1 atrasada",
+          "datos": {
+            "modulo": "tareas"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Hábitos Sin hábitos para esta semana",
+          "datos": {
+            "modulo": "habitos"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        }
+      ],
+      "lienzos": []
+    },
+    "anterior": {
+      "cabecera": {
+        "titulo": "Laboratorio",
+        "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+      },
+      "selector": [
+        {
+          "modulo": "semana",
+          "texto": "Semana",
+          "activo": true
+        },
+        {
+          "modulo": "entreno",
+          "texto": "Entreno",
+          "activo": false
+        },
+        {
+          "modulo": "finanzas",
+          "texto": "Finanzas",
+          "activo": false
+        },
+        {
+          "modulo": "tareas",
+          "texto": "Tareas",
+          "activo": false
+        },
+        {
+          "modulo": "habitos",
+          "texto": "Hábitos",
+          "activo": false
+        }
+      ],
+      "pestanas": [],
+      "contenido": {
+        "ids": [
+          "lab-semana",
+          "semana-anterior",
+          "semana-siguiente"
+        ],
+        "textos": [
+          "‹",
+          "16",
+          "–",
+          "22",
+          "nov",
+          "›",
+          "L",
+          "M",
+          "M",
+          "J",
+          "V",
+          "S",
+          "D",
+          "Entreno",
+          "3",
+          "de",
+          "3",
+          "sesiones",
+          "·",
+          "140",
+          "min",
+          "·",
+          "volumen",
+          "11.503",
+          "Finanzas",
+          "Gasto",
+          "$104.000",
+          "(variable",
+          "$104.000",
+          ")",
+          "Más gasto: Supermercado",
+          "$36.100",
+          "Tareas",
+          "0",
+          "completadas",
+          "·",
+          "0",
+          "creadas",
+          "·",
+          "1",
+          "atrasada",
+          "Hábitos",
+          "71",
+          "% cumplido",
+          "Mejor: Gimnasio",
+          "100",
+          "%",
+          "Más flojo: Leer",
+          "57",
+          "%",
+          "Semanales:",
+          "1",
+          "de",
+          "1",
+          "General",
+          "Racha",
+          "45",
+          "días",
+          "·",
+          "1",
+          "vida al cierre",
+          "6",
+          "de",
+          "7",
+          "días activos",
+          "·",
+          "1",
+          "protegido",
+          "Ritual",
+          "7",
+          "de",
+          "7",
+          "días",
+          "Energía",
+          "4",
+          "·",
+          "7",
+          "de",
+          "7",
+          "días",
+          "Observaciones",
+          "El domingo 22 no registraste nada y la vida extra sostuvo tu racha.",
+          "Los viernes son tus días más activos (3 entrenos y tareas en 5 semanas); los jueves, los más tranquilos (1)."
+        ],
+        "controles": [
+          {
+            "tag": "button",
+            "id": "semana-anterior",
+            "texto": "‹",
+            "datos": {},
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": "semana-siguiente",
+            "texto": "›",
+            "datos": {},
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Entreno 3 de 3 sesiones · 140 min · volumen 11.503",
+            "datos": {
+              "modulo": "entreno"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Finanzas Gasto $104.000 (variable $104.000)Más gasto: Supermercado $36.100",
+            "datos": {
+              "modulo": "finanzas"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Tareas 0 completadas · 0 creadas · 1 atrasada",
+            "datos": {
+              "modulo": "tareas"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Hábitos 71 % cumplidoMejor: Gimnasio 100 %Más flojo: Leer 57 %Semanales: 1 de 1",
+            "datos": {
+              "modulo": "habitos"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      }
+    },
+    "vuelta": {
+      "cabecera": {
+        "titulo": "Laboratorio",
+        "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+      },
+      "selector": [
+        {
+          "modulo": "semana",
+          "texto": "Semana",
+          "activo": true
+        },
+        {
+          "modulo": "entreno",
+          "texto": "Entreno",
+          "activo": false
+        },
+        {
+          "modulo": "finanzas",
+          "texto": "Finanzas",
+          "activo": false
+        },
+        {
+          "modulo": "tareas",
+          "texto": "Tareas",
+          "activo": false
+        },
+        {
+          "modulo": "habitos",
+          "texto": "Hábitos",
+          "activo": false
+        }
+      ],
+      "pestanas": [],
+      "contenido": {
+        "ids": [
+          "lab-semana",
+          "semana-anterior",
+          "semana-siguiente"
+        ],
+        "textos": [
+          "‹",
+          "23",
+          "–",
+          "29",
+          "nov",
+          "En curso",
+          "›",
+          "L",
+          "M",
+          "M",
+          "J",
+          "V",
+          "S",
+          "D",
+          "Entreno",
+          "0",
+          "de",
+          "3",
+          "sesiones",
+          "·",
+          "0",
+          "min",
+          "·",
+          "volumen",
+          "0",
+          "1 día de descanso activo",
+          "Finanzas",
+          "Gasto",
+          "$68.000",
+          "(variable",
+          "$68.000",
+          ")",
+          "Más gasto: Servicios",
+          "$60.000",
+          "Tareas",
+          "5",
+          "completadas",
+          "·",
+          "22",
+          "creadas",
+          "·",
+          "1",
+          "atrasada",
+          "Hábitos",
+          "Sin hábitos para esta semana",
+          "General",
+          "Racha",
+          "46",
+          "días",
+          "·",
+          "1",
+          "vida al cierre",
+          "1",
+          "de",
+          "1",
+          "día activo",
+          "Ritual",
+          "1",
+          "de",
+          "1",
+          "día",
+          "Energía",
+          "3",
+          "·",
+          "1",
+          "de",
+          "1",
+          "día",
+          "Observaciones",
+          "Entraron 22 tareas y completaste 5: la lista creció en 17.",
+          "Los lunes son tus días más activos (7 entrenos y tareas en 5 semanas); los martes, los más tranquilos (1)."
+        ],
+        "controles": [
+          {
+            "tag": "button",
+            "id": "semana-anterior",
+            "texto": "‹",
+            "datos": {},
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": "semana-siguiente",
+            "texto": "›",
+            "datos": {},
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": true
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Entreno 0 de 3 sesiones · 0 min · volumen 01 día de descanso activo",
+            "datos": {
+              "modulo": "entreno"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Finanzas Gasto $68.000 (variable $68.000)Más gasto: Servicios $60.000",
+            "datos": {
+              "modulo": "finanzas"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Tareas 5 completadas · 22 creadas · 1 atrasada",
+            "datos": {
+              "modulo": "tareas"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Hábitos Sin hábitos para esta semana",
+            "datos": {
+              "modulo": "habitos"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      }
+    },
+    "alModulo": {
+      "entreno": {
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": true
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          },
+          {
+            "tab": "ejercicios",
+            "texto": "Ejercicios",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "records",
+            "texto": "Récords",
+            "activa": false
+          }
+        ]
+      },
+      "finanzas": {
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": true
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          },
+          {
+            "tab": "movimientos",
+            "texto": "Movimientos",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "hitos",
+            "texto": "Hitos",
+            "activa": false
+          }
+        ]
+      },
+      "tareas": {
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": true
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          },
+          {
+            "tab": "racha",
+            "texto": "Racha",
+            "activa": false
+          },
+          {
+            "tab": "historial",
+            "texto": "Historial",
+            "activa": false
+          }
+        ]
+      },
+      "habitos": {
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": true
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          }
+        ]
+      }
+    }
+  },
+  "modulos": {
+    "entreno": {
+      "desglose": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": true
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          },
+          {
+            "tab": "ejercicios",
+            "texto": "Ejercicios",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "records",
+            "texto": "Récords",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "lab-entreno-desglose-metrica"
+          ],
+          "textos": [
+            "Semana",
+            "Mes",
+            "Personalizado",
+            "Series por grupo muscular",
+            "Sin datos en este período",
+            "Registra una sesión para ver tu distribución por grupo muscular.",
+            "0",
+            "Entrenamientos",
+            "0",
+            "Series totales",
+            "0",
+            "Repeticiones totales",
+            "0",
+            "Volumen total (kg)",
+            "Peso",
+            "Sin registros de peso en noviembre."
+          ],
+          "controles": [
+            {
+              "tag": "select",
+              "id": "lab-entreno-desglose-metrica",
+              "texto": null,
+              "datos": {},
+              "pulsado": null,
+              "valor": "series",
+              "opciones": [
+                "Series por grupo muscular",
+                "Volumen por grupo muscular",
+                "Repeticiones totales"
+              ],
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Semana",
+              "datos": {
+                "periodo": "semana"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Mes",
+              "datos": {
+                "periodo": "mes"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Personalizado",
+              "datos": {
+                "periodo": "personalizado"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      },
+      "ejercicios": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": true
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "ejercicios",
+            "texto": "Ejercicios",
+            "activa": true
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "records",
+            "texto": "Récords",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "lab-entreno-ejercicio-grupo",
+            "lab-entreno-ejercicio-select"
+          ],
+          "textos": [
+            "1M",
+            "3M",
+            "6M",
+            "1A",
+            "Todo",
+            "Peso máx.",
+            "1RM est.",
+            "Volumen",
+            "Necesitas al menos 2 sesiones registradas en este rango para ver la tendencia."
+          ],
+          "controles": [
+            {
+              "tag": "select",
+              "id": "lab-entreno-ejercicio-grupo",
+              "texto": null,
+              "datos": {},
+              "pulsado": null,
+              "valor": "todos",
+              "opciones": [
+                "Todos los grupos",
+                "Cardio",
+                "Espalda",
+                "Pecho",
+                "Piernas",
+                "Hombros"
+              ],
+              "deshabilitado": null
+            },
+            {
+              "tag": "select",
+              "id": "lab-entreno-ejercicio-select",
+              "texto": null,
+              "datos": {},
+              "pulsado": null,
+              "valor": "Burpees",
+              "opciones": [
+                "Burpees",
+                "Dominadas",
+                "Flexiones (Push-up)",
+                "Fondos en Paralelas",
+                "Jalón al Pecho",
+                "Peso Muerto Convencional",
+                "Press de Banca",
+                "Press Militar (de pie)",
+                "Remo con Barra",
+                "Sentadilla",
+                "Sentadilla con Peso Corporal"
+              ],
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "1M",
+              "datos": {
+                "rango": "1m"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "3M",
+              "datos": {
+                "rango": "3m"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "6M",
+              "datos": {
+                "rango": "6m"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "1A",
+              "datos": {
+                "rango": "1a"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Todo",
+              "datos": {
+                "rango": "todo"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Peso máx.",
+              "datos": {
+                "modo": "peso"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "1RM est.",
+              "datos": {
+                "modo": "1rm"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Volumen",
+              "datos": {
+                "modo": "volumen"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      },
+      "metas": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": true
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "ejercicios",
+            "texto": "Ejercicios",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": true
+          },
+          {
+            "tab": "records",
+            "texto": "Récords",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "btn-lab-entreno-nueva-meta"
+          ],
+          "textos": [
+            "20 sesiones este trimestre",
+            "0 sesiones / 20 sesiones",
+            "Vence el 31 dic • 38 días",
+            "Se actualiza sola al registrar una sesión",
+            "Correr 50 km",
+            "12,5 km / 50 km",
+            "Venció el 10 nov",
+            "Sentadilla 100 kg",
+            "100 kg / 100 kg",
+            "+ Nueva meta"
+          ],
+          "controles": [
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": "btn-lab-entreno-nueva-meta",
+              "texto": "+ Nueva meta",
+              "datos": {},
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      },
+      "records": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": true
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "ejercicios",
+            "texto": "Ejercicios",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "records",
+            "texto": "Récords",
+            "activa": true
+          }
+        ],
+        "contenido": {
+          "ids": [],
+          "textos": [
+            "Todos",
+            "Cardio",
+            "Espalda",
+            "Pecho",
+            "Piernas",
+            "Hombros",
+            "Piernas",
+            "Peso Muerto Convencional",
+            "20 nov 2026",
+            "134kg × 5",
+            "Sentadilla",
+            "18 nov 2026",
+            "108kg × 6",
+            "Sentadilla con Peso Corporal",
+            "2 oct 2026",
+            "20 reps",
+            "Espalda",
+            "Dominadas",
+            "16 nov 2026",
+            "8 reps",
+            "Jalón al Pecho",
+            "20 nov 2026",
+            "55kg × 10",
+            "Remo con Barra",
+            "18 nov 2026",
+            "59kg × 10",
+            "Pecho",
+            "Flexiones (Push-up)",
+            "16 nov 2026",
+            "17 reps",
+            "Fondos en Paralelas",
+            "2 oct 2026",
+            "8 reps",
+            "Press de Banca",
+            "18 nov 2026",
+            "71kg × 8",
+            "Hombros",
+            "Press Militar (de pie)",
+            "20 nov 2026",
+            "70kg × 5",
+            "Cardio",
+            "Burpees",
+            "15 nov 2026",
+            "0 reps"
+          ],
+          "controles": [
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Todos",
+              "datos": {
+                "grupo": "todos"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Cardio",
+              "datos": {
+                "grupo": "cardio"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Espalda",
+              "datos": {
+                "grupo": "espalda"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Pecho",
+              "datos": {
+                "grupo": "pecho"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Piernas",
+              "datos": {
+                "grupo": "piernas"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Hombros",
+              "datos": {
+                "grupo": "hombros"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Peso Muerto Convencional"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Sentadilla"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Sentadilla con Peso Corporal"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Dominadas"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Jalón al Pecho"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Remo con Barra"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Flexiones (Push-up)"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Fondos en Paralelas"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Press de Banca"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Press Militar (de pie)"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Burpees"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      }
+    },
+    "finanzas": {
+      "desglose": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": true
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          },
+          {
+            "tab": "movimientos",
+            "texto": "Movimientos",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "hitos",
+            "texto": "Hitos",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "lab-fin-donut",
+            "lab-fin-anuales"
+          ],
+          "textos": [
+            "Distribución del mes",
+            "Necesidades",
+            "49%",
+            "Deseos",
+            "26%",
+            "Ahorro",
+            "24%",
+            "Gastaste 11% menos que a esta altura del mes pasado",
+            "$1.500.000",
+            "Ingresos",
+            "$370.300",
+            "Gastos",
+            "$120.000",
+            "Ahorro",
+            "25",
+            "Transacciones",
+            "Anuales:",
+            "$48.000",
+            "apartado de",
+            "$240.000"
+          ],
+          "controles": [],
+          "lienzos": [
+            {
+              "id": "lab-fin-donut",
+              "tipo": "doughnut",
+              "etiquetas": [
+                "Necesidades",
+                "Deseos",
+                "Ahorro"
+              ],
+              "series": [
+                {
+                  "nombre": null,
+                  "datos": [
+                    240600,
+                    129700,
+                    120000
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "movimientos": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": true
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "movimientos",
+            "texto": "Movimientos",
+            "activa": true
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "hitos",
+            "texto": "Hitos",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "lab-fin-mov-list"
+          ],
+          "textos": {
+            "total": 182,
+            "hash": "aa773cba",
+            "primeros": [
+              "Mes",
+              "Trimestre",
+              "Año",
+              "Todo",
+              "59 movimientos — vista de solo lectura, edita desde Finanzas > Movimientos.",
+              "Cuenta de agua",
+              "23 nov • Servicios",
+              "-$22.000",
+              "Supermercado",
+              "23 nov • Supermercado",
+              "-$8.000",
+              "Transferencia entre sobres",
+              "23 nov • Supermercado → Transporte",
+              "$20.000",
+              "Aporte mensual",
+              "23 nov • Ahorro",
+              "-$120.000",
+              "Cuenta de luz",
+              "23 nov • Servicios",
+              "-$38.000",
+              "Metro",
+              "22 nov • Transporte",
+              "-$7.300",
+              "Restaurante",
+              "21 nov • Salidas",
+              "-$16.400",
+              "Netflix",
+              "19 nov • Suscripciones",
+              "-$6.400",
+              "Supermercado",
+              "18 nov • Supermercado",
+              "-$36.100",
+              "Metro",
+              "17 nov • Transporte",
+              "-$28.600",
+              "Restaurante",
+              "16 nov • Salidas",
+              "-$9.200",
+              "App de música",
+              "15 nov • Suscripciones"
+            ],
+            "ultimos": [
+              "Restaurante",
+              "30 sept • Salidas",
+              "-$27.200",
+              "Almacenamiento en la nube",
+              "29 sept • Suscripciones",
+              "-$8.600",
+              "Supermercado",
+              "27 sept • Supermercado",
+              "-$12.400",
+              "Metro",
+              "26 sept • Transporte",
+              "-$10.700"
+            ]
+          },
+          "controles": [
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Mes",
+              "datos": {
+                "rango": "mes"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Trimestre",
+              "datos": {
+                "rango": "trimestre"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Año",
+              "datos": {
+                "rango": "año"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Todo",
+              "datos": {
+                "rango": "todo"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      },
+      "metas": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": true
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "movimientos",
+            "texto": "Movimientos",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": true
+          },
+          {
+            "tab": "hitos",
+            "texto": "Hitos",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "btn-lab-fin-nueva-meta"
+          ],
+          "textos": [
+            "Fondo de emergencia",
+            "$120.000 / $600.000",
+            "Vence el 23 mar • 120 días",
+            "Vacaciones",
+            "$300.000 / $300.000",
+            "Vence el 20 dic",
+            "+ Nueva meta"
+          ],
+          "controles": [
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": "btn-lab-fin-nueva-meta",
+              "texto": "+ Nueva meta",
+              "datos": {},
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      },
+      "hitos": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": true
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "movimientos",
+            "texto": "Movimientos",
+            "activa": false
+          },
+          {
+            "tab": "metas",
+            "texto": "Metas",
+            "activa": false
+          },
+          {
+            "tab": "hitos",
+            "texto": "Hitos",
+            "activa": true
+          }
+        ],
+        "contenido": {
+          "ids": [],
+          "textos": [
+            "Tendencia de ahorro",
+            "$120.000",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "$120.000",
+            "S6",
+            "Ahorro guardado por mes (últimos 6 meses)",
+            "Meses sin exceder presupuesto",
+            "Octubre 2026",
+            "✓ Sin excederte",
+            "Categorías fuera de rango",
+            "Ninguna categoría se sale de rango de forma consistente."
+          ],
+          "controles": [],
+          "lienzos": []
+        }
+      }
+    },
+    "tareas": {
+      "desglose": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": true
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          },
+          {
+            "tab": "racha",
+            "texto": "Racha",
+            "activa": false
+          },
+          {
+            "tab": "historial",
+            "texto": "Historial",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "lab-tar-donut"
+          ],
+          "textos": [
+            "Puntos completados · 8 semanas",
+            "Esta semana:",
+            "5",
+            "tareas ·",
+            "10",
+            "puntos (fácil 1, media 2, difícil 3)",
+            "5 oct",
+            "0 · 0 pts",
+            "12 oct",
+            "0 · 0 pts",
+            "19 oct",
+            "0 · 0 pts",
+            "26 oct",
+            "0 · 0 pts",
+            "2 nov",
+            "0 · 0 pts",
+            "9 nov",
+            "0 · 0 pts",
+            "16 nov",
+            "0 · 0 pts",
+            "23 nov",
+            "5 · 10 pts",
+            "Minutos de foco · 8 semanas",
+            "Esta semana:",
+            "0",
+            "focos ·",
+            "0",
+            "min",
+            "Sin focos este mes.",
+            "5 oct",
+            "0 min",
+            "12 oct",
+            "0 min",
+            "19 oct",
+            "0 min",
+            "26 oct",
+            "0 min",
+            "2 nov",
+            "0 min",
+            "9 nov",
+            "0 min",
+            "16 nov",
+            "0 min",
+            "23 nov",
+            "0 min",
+            "Estado actual",
+            "Completadas",
+            "33%",
+            "En curso",
+            "20%",
+            "Pendientes",
+            "47%",
+            "Tasa de cumplimiento",
+            "0%",
+            "a tiempo (0 de 2)"
+          ],
+          "controles": [],
+          "lienzos": [
+            {
+              "id": "lab-tar-donut",
+              "tipo": "doughnut",
+              "etiquetas": [
+                "Completadas",
+                "En curso",
+                "Pendientes"
+              ],
+              "series": [
+                {
+                  "nombre": null,
+                  "datos": [
+                    5,
+                    3,
+                    7
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "racha": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": true
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "racha",
+            "texto": "Racha",
+            "activa": true
+          },
+          {
+            "tab": "historial",
+            "texto": "Historial",
+            "activa": false
+          }
+        ],
+        "contenido": {
+          "ids": [],
+          "textos": [
+            "Racha actual",
+            "1",
+            "día seguido con al menos una tarea completada",
+            "Mejor histórica",
+            "1 día"
+          ],
+          "controles": [],
+          "lienzos": []
+        }
+      },
+      "historial": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": true
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": false
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": false
+          },
+          {
+            "tab": "racha",
+            "texto": "Racha",
+            "activa": false
+          },
+          {
+            "tab": "historial",
+            "texto": "Historial",
+            "activa": true
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "btn-lab-tareas-historial-orden"
+          ],
+          "textos": [
+            "Más reciente primero",
+            "Cancelar suscripción de revistas",
+            "23 nov 2026",
+            "Comprar zapatillas",
+            "23 nov 2026",
+            "Responder correos pendientes",
+            "23 nov 2026",
+            "Llevar el auto a revisión",
+            "23 nov 2026",
+            "Pagar la tarjeta de crédito",
+            "23 nov 2026"
+          ],
+          "controles": [
+            {
+              "tag": "button",
+              "id": "btn-lab-tareas-historial-orden",
+              "texto": "Más reciente primero",
+              "datos": {},
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      }
+    },
+    "habitos": {
+      "desglose": {
+        "cabecera": {
+          "titulo": "Laboratorio",
+          "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+        },
+        "selector": [
+          {
+            "modulo": "semana",
+            "texto": "Semana",
+            "activo": false
+          },
+          {
+            "modulo": "entreno",
+            "texto": "Entreno",
+            "activo": false
+          },
+          {
+            "modulo": "finanzas",
+            "texto": "Finanzas",
+            "activo": false
+          },
+          {
+            "modulo": "tareas",
+            "texto": "Tareas",
+            "activo": false
+          },
+          {
+            "modulo": "habitos",
+            "texto": "Hábitos",
+            "activo": true
+          }
+        ],
+        "pestanas": [
+          {
+            "tab": "desglose",
+            "texto": "Desglose",
+            "activa": true
+          }
+        ],
+        "contenido": {
+          "ids": [
+            "lab-hab-donut"
+          ],
+          "textos": [
+            "4",
+            "Hábitos activos",
+            "0%",
+            "Cumplimiento hoy",
+            "0",
+            "Racha actual",
+            "Días marcados por hábito",
+            "Meditar 10 min",
+            "47%",
+            "Gimnasio",
+            "18%",
+            "Llamar a la familia",
+            "13%",
+            "Leer",
+            "22%",
+            "Mejor racha histórica",
+            "3 días"
+          ],
+          "controles": [],
+          "lienzos": [
+            {
+              "id": "lab-hab-donut",
+              "tipo": "doughnut",
+              "etiquetas": [
+                "Meditar 10 min",
+                "Gimnasio",
+                "Llamar a la familia",
+                "Leer"
+              ],
+              "series": [
+                {
+                  "nombre": null,
+                  "datos": [
+                    42,
+                    16,
+                    12,
+                    20
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "acciones": {
+    "desglose": {
+      "periodo_mes": {
+        "ids": [
+          "lab-entreno-desglose-metrica",
+          "lab-entreno-donut"
+        ],
+        "textos": [
+          "Semana",
+          "Mes",
+          "Personalizado",
+          "Series por grupo muscular",
+          "Piernas",
+          "32%",
+          "Espalda",
+          "29%",
+          "Pecho",
+          "29%",
+          "Hombros",
+          "11%",
+          "9",
+          "Entrenamientos",
+          "84",
+          "Series totales",
+          "750",
+          "Repeticiones totales",
+          "33.636",
+          "Volumen total (kg)",
+          "Peso",
+          "Sin registros de peso en noviembre."
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-desglose-metrica",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "series",
+            "opciones": [
+              "Series por grupo muscular",
+              "Volumen por grupo muscular",
+              "Repeticiones totales"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Semana",
+            "datos": {
+              "periodo": "semana"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "periodo": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Personalizado",
+            "datos": {
+              "periodo": "personalizado"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-donut",
+            "tipo": "doughnut",
+            "etiquetas": [
+              "Piernas",
+              "Espalda",
+              "Pecho",
+              "Hombros"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  27,
+                  24,
+                  24,
+                  9
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "periodo_personalizado": {
+        "ids": [
+          "lab-entreno-desglose-metrica",
+          "lab-entreno-fecha-inicio",
+          "lab-entreno-fecha-fin",
+          "lab-entreno-donut"
+        ],
+        "textos": [
+          "Semana",
+          "Mes",
+          "Personalizado",
+          "Desde",
+          "Hasta",
+          "Series por grupo muscular",
+          "Piernas",
+          "32%",
+          "Espalda",
+          "29%",
+          "Pecho",
+          "29%",
+          "Hombros",
+          "11%",
+          "9",
+          "Entrenamientos",
+          "84",
+          "Series totales",
+          "750",
+          "Repeticiones totales",
+          "33.636",
+          "Volumen total (kg)",
+          "Peso",
+          "Sin registros de peso en noviembre."
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-desglose-metrica",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "series",
+            "opciones": [
+              "Series por grupo muscular",
+              "Volumen por grupo muscular",
+              "Repeticiones totales"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Semana",
+            "datos": {
+              "periodo": "semana"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "periodo": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Personalizado",
+            "datos": {
+              "periodo": "personalizado"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "input",
+            "id": "lab-entreno-fecha-inicio",
+            "texto": "",
+            "datos": {
+              "campoFecha": "1"
+            },
+            "pulsado": null,
+            "valor": "",
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "input",
+            "id": "lab-entreno-fecha-fin",
+            "texto": "",
+            "datos": {
+              "campoFecha": "1"
+            },
+            "pulsado": null,
+            "valor": "",
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-donut",
+            "tipo": "doughnut",
+            "etiquetas": [
+              "Piernas",
+              "Espalda",
+              "Pecho",
+              "Hombros"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  27,
+                  24,
+                  24,
+                  9
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "periodo_semana": {
+        "ids": [
+          "lab-entreno-desglose-metrica"
+        ],
+        "textos": [
+          "Semana",
+          "Mes",
+          "Personalizado",
+          "Series por grupo muscular",
+          "Sin datos en este período",
+          "Registra una sesión para ver tu distribución por grupo muscular.",
+          "0",
+          "Entrenamientos",
+          "0",
+          "Series totales",
+          "0",
+          "Repeticiones totales",
+          "0",
+          "Volumen total (kg)",
+          "Peso",
+          "Sin registros de peso en noviembre."
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-desglose-metrica",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "series",
+            "opciones": [
+              "Series por grupo muscular",
+              "Volumen por grupo muscular",
+              "Repeticiones totales"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Semana",
+            "datos": {
+              "periodo": "semana"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "periodo": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Personalizado",
+            "datos": {
+              "periodo": "personalizado"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "metrica_volumen": {
+        "ids": [
+          "lab-entreno-desglose-metrica",
+          "lab-entreno-donut"
+        ],
+        "textos": [
+          "Semana",
+          "Mes",
+          "Personalizado",
+          "Volumen (kg) por grupo muscular",
+          "Piernas",
+          "40%",
+          "Espalda",
+          "30%",
+          "Pecho",
+          "20%",
+          "Hombros",
+          "9%",
+          "9",
+          "Entrenamientos",
+          "84",
+          "Series totales",
+          "750",
+          "Repeticiones totales",
+          "33.636",
+          "Volumen total (kg)",
+          "Peso",
+          "Sin registros de peso en noviembre."
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-desglose-metrica",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "volumen",
+            "opciones": [
+              "Series por grupo muscular",
+              "Volumen por grupo muscular",
+              "Repeticiones totales"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Semana",
+            "datos": {
+              "periodo": "semana"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "periodo": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Personalizado",
+            "datos": {
+              "periodo": "personalizado"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-donut",
+            "tipo": "doughnut",
+            "etiquetas": [
+              "Piernas",
+              "Espalda",
+              "Pecho",
+              "Hombros"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  13530,
+                  10185,
+                  6771,
+                  3150
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "metrica_reps": {
+        "ids": [
+          "lab-entreno-desglose-metrica",
+          "lab-entreno-donut"
+        ],
+        "textos": [
+          "Semana",
+          "Mes",
+          "Personalizado",
+          "Repeticiones por grupo muscular",
+          "Piernas",
+          "32%",
+          "Espalda",
+          "30%",
+          "Pecho",
+          "32%",
+          "Hombros",
+          "6%",
+          "9",
+          "Entrenamientos",
+          "84",
+          "Series totales",
+          "750",
+          "Repeticiones totales",
+          "33.636",
+          "Volumen total (kg)",
+          "Peso",
+          "Sin registros de peso en noviembre."
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-desglose-metrica",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "reps",
+            "opciones": [
+              "Series por grupo muscular",
+              "Volumen por grupo muscular",
+              "Repeticiones totales"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Semana",
+            "datos": {
+              "periodo": "semana"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "periodo": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Personalizado",
+            "datos": {
+              "periodo": "personalizado"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-donut",
+            "tipo": "doughnut",
+            "etiquetas": [
+              "Piernas",
+              "Espalda",
+              "Pecho",
+              "Hombros"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  237,
+                  225,
+                  243,
+                  45
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "metrica_series": {
+        "ids": [
+          "lab-entreno-desglose-metrica",
+          "lab-entreno-donut"
+        ],
+        "textos": [
+          "Semana",
+          "Mes",
+          "Personalizado",
+          "Series por grupo muscular",
+          "Piernas",
+          "32%",
+          "Espalda",
+          "29%",
+          "Pecho",
+          "29%",
+          "Hombros",
+          "11%",
+          "9",
+          "Entrenamientos",
+          "84",
+          "Series totales",
+          "750",
+          "Repeticiones totales",
+          "33.636",
+          "Volumen total (kg)",
+          "Peso",
+          "Sin registros de peso en noviembre."
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-desglose-metrica",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "series",
+            "opciones": [
+              "Series por grupo muscular",
+              "Volumen por grupo muscular",
+              "Repeticiones totales"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Semana",
+            "datos": {
+              "periodo": "semana"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "periodo": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Personalizado",
+            "datos": {
+              "periodo": "personalizado"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-donut",
+            "tipo": "doughnut",
+            "etiquetas": [
+              "Piernas",
+              "Espalda",
+              "Pecho",
+              "Hombros"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  27,
+                  24,
+                  24,
+                  9
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ejercicios": {
+      "grupo_pecho": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Flexiones (Push-up)",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "2 oct",
+              "11 oct",
+              "20 oct",
+              "29 oct",
+              "7 nov",
+              "16 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  13,
+                  14,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "press_de_banca": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  60,
+                  62,
+                  64,
+                  65,
+                  67,
+                  69,
+                  71
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rango_1m": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  65,
+                  67,
+                  69,
+                  71
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rango_3m": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  60,
+                  62,
+                  64,
+                  65,
+                  67,
+                  69,
+                  71
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rango_6m": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  60,
+                  62,
+                  64,
+                  65,
+                  67,
+                  69,
+                  71
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rango_1a": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  60,
+                  62,
+                  64,
+                  65,
+                  67,
+                  69,
+                  71
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rango_todo": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  60,
+                  62,
+                  64,
+                  65,
+                  67,
+                  69,
+                  71
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "modo_1rm": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  76,
+                  79,
+                  81,
+                  82,
+                  85,
+                  87,
+                  90
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "modo_volumen": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  1920,
+                  1984,
+                  2048,
+                  2080,
+                  2144,
+                  2208,
+                  2272
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "modo_peso": {
+        "ids": [
+          "lab-entreno-ejercicio-grupo",
+          "lab-entreno-ejercicio-select",
+          "lab-entreno-ejercicio"
+        ],
+        "textos": [
+          "1M",
+          "3M",
+          "6M",
+          "1A",
+          "Todo",
+          "Peso máx.",
+          "1RM est.",
+          "Volumen"
+        ],
+        "controles": [
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-grupo",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "pecho",
+            "opciones": [
+              "Todos los grupos",
+              "Cardio",
+              "Espalda",
+              "Pecho",
+              "Piernas",
+              "Hombros"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "select",
+            "id": "lab-entreno-ejercicio-select",
+            "texto": null,
+            "datos": {},
+            "pulsado": null,
+            "valor": "Press de Banca",
+            "opciones": [
+              "Flexiones (Push-up)",
+              "Fondos en Paralelas",
+              "Press de Banca"
+            ],
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1M",
+            "datos": {
+              "rango": "1m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "3M",
+            "datos": {
+              "rango": "3m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "6M",
+            "datos": {
+              "rango": "6m"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1A",
+            "datos": {
+              "rango": "1a"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Peso máx.",
+            "datos": {
+              "modo": "peso"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "1RM est.",
+            "datos": {
+              "modo": "1rm"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Volumen",
+            "datos": {
+              "modo": "volumen"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": [
+          {
+            "id": "lab-entreno-ejercicio",
+            "tipo": "line",
+            "etiquetas": [
+              "26 sept",
+              "5 oct",
+              "14 oct",
+              "23 oct",
+              "1 nov",
+              "10 nov",
+              "18 nov"
+            ],
+            "series": [
+              {
+                "nombre": null,
+                "datos": [
+                  60,
+                  62,
+                  64,
+                  65,
+                  67,
+                  69,
+                  71
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "records": {
+      "grupo_pecho": {
+        "ids": [],
+        "textos": [
+          "Todos",
+          "Cardio",
+          "Espalda",
+          "Pecho",
+          "Piernas",
+          "Hombros",
+          "Pecho",
+          "Flexiones (Push-up)",
+          "16 nov 2026",
+          "17 reps",
+          "Fondos en Paralelas",
+          "2 oct 2026",
+          "8 reps",
+          "Press de Banca",
+          "18 nov 2026",
+          "71kg × 8"
+        ],
+        "controles": [
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todos",
+            "datos": {
+              "grupo": "todos"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Cardio",
+            "datos": {
+              "grupo": "cardio"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Espalda",
+            "datos": {
+              "grupo": "espalda"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Pecho",
+            "datos": {
+              "grupo": "pecho"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Piernas",
+            "datos": {
+              "grupo": "piernas"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Hombros",
+            "datos": {
+              "grupo": "hombros"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Flexiones (Push-up)"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Fondos en Paralelas"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Press de Banca"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "grupo_piernas": {
+        "ids": [],
+        "textos": [
+          "Todos",
+          "Cardio",
+          "Espalda",
+          "Pecho",
+          "Piernas",
+          "Hombros",
+          "Piernas",
+          "Peso Muerto Convencional",
+          "20 nov 2026",
+          "134kg × 5",
+          "Sentadilla",
+          "18 nov 2026",
+          "108kg × 6",
+          "Sentadilla con Peso Corporal",
+          "2 oct 2026",
+          "20 reps"
+        ],
+        "controles": [
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todos",
+            "datos": {
+              "grupo": "todos"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Cardio",
+            "datos": {
+              "grupo": "cardio"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Espalda",
+            "datos": {
+              "grupo": "espalda"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Pecho",
+            "datos": {
+              "grupo": "pecho"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Piernas",
+            "datos": {
+              "grupo": "piernas"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Hombros",
+            "datos": {
+              "grupo": "hombros"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Peso Muerto Convencional"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Sentadilla"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Sentadilla con Peso Corporal"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "grupo_todos": {
+        "ids": [],
+        "textos": [
+          "Todos",
+          "Cardio",
+          "Espalda",
+          "Pecho",
+          "Piernas",
+          "Hombros",
+          "Piernas",
+          "Peso Muerto Convencional",
+          "20 nov 2026",
+          "134kg × 5",
+          "Sentadilla",
+          "18 nov 2026",
+          "108kg × 6",
+          "Sentadilla con Peso Corporal",
+          "2 oct 2026",
+          "20 reps",
+          "Espalda",
+          "Dominadas",
+          "16 nov 2026",
+          "8 reps",
+          "Jalón al Pecho",
+          "20 nov 2026",
+          "55kg × 10",
+          "Remo con Barra",
+          "18 nov 2026",
+          "59kg × 10",
+          "Pecho",
+          "Flexiones (Push-up)",
+          "16 nov 2026",
+          "17 reps",
+          "Fondos en Paralelas",
+          "2 oct 2026",
+          "8 reps",
+          "Press de Banca",
+          "18 nov 2026",
+          "71kg × 8",
+          "Hombros",
+          "Press Militar (de pie)",
+          "20 nov 2026",
+          "70kg × 5",
+          "Cardio",
+          "Burpees",
+          "15 nov 2026",
+          "0 reps"
+        ],
+        "controles": [
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todos",
+            "datos": {
+              "grupo": "todos"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Cardio",
+            "datos": {
+              "grupo": "cardio"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Espalda",
+            "datos": {
+              "grupo": "espalda"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Pecho",
+            "datos": {
+              "grupo": "pecho"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Piernas",
+            "datos": {
+              "grupo": "piernas"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Hombros",
+            "datos": {
+              "grupo": "hombros"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Peso Muerto Convencional"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Sentadilla"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Sentadilla con Peso Corporal"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Dominadas"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Jalón al Pecho"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Remo con Barra"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Flexiones (Push-up)"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Fondos en Paralelas"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Press de Banca"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Press Militar (de pie)"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "",
+            "datos": {
+              "nombre": "Burpees"
+            },
+            "pulsado": "false",
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "favorito": {
+        "nombre": "Peso Muerto Convencional",
+        "marcado": "true",
+        "contenido": {
+          "ids": [],
+          "textos": [
+            "Todos",
+            "Cardio",
+            "Espalda",
+            "Pecho",
+            "Piernas",
+            "Hombros",
+            "⭐ Favoritos",
+            "Peso Muerto Convencional",
+            "20 nov 2026",
+            "134kg × 5",
+            "Piernas",
+            "Peso Muerto Convencional",
+            "20 nov 2026",
+            "134kg × 5",
+            "Sentadilla",
+            "18 nov 2026",
+            "108kg × 6",
+            "Sentadilla con Peso Corporal",
+            "2 oct 2026",
+            "20 reps",
+            "Espalda",
+            "Dominadas",
+            "16 nov 2026",
+            "8 reps",
+            "Jalón al Pecho",
+            "20 nov 2026",
+            "55kg × 10",
+            "Remo con Barra",
+            "18 nov 2026",
+            "59kg × 10",
+            "Pecho",
+            "Flexiones (Push-up)",
+            "16 nov 2026",
+            "17 reps",
+            "Fondos en Paralelas",
+            "2 oct 2026",
+            "8 reps",
+            "Press de Banca",
+            "18 nov 2026",
+            "71kg × 8",
+            "Hombros",
+            "Press Militar (de pie)",
+            "20 nov 2026",
+            "70kg × 5",
+            "Cardio",
+            "Burpees",
+            "15 nov 2026",
+            "0 reps"
+          ],
+          "controles": [
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Todos",
+              "datos": {
+                "grupo": "todos"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Cardio",
+              "datos": {
+                "grupo": "cardio"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Espalda",
+              "datos": {
+                "grupo": "espalda"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Pecho",
+              "datos": {
+                "grupo": "pecho"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Piernas",
+              "datos": {
+                "grupo": "piernas"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "Hombros",
+              "datos": {
+                "grupo": "hombros"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Peso Muerto Convencional"
+              },
+              "pulsado": "true",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Peso Muerto Convencional"
+              },
+              "pulsado": "true",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Sentadilla"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Sentadilla con Peso Corporal"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Dominadas"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Jalón al Pecho"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Remo con Barra"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Flexiones (Push-up)"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Fondos en Paralelas"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Press de Banca"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Press Militar (de pie)"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "nombre": "Burpees"
+              },
+              "pulsado": "false",
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        }
+      },
+      "favoritoDesmarcado": "false"
+    },
+    "metas": {
+      "entreno": {
+        "contenido": {
+          "ids": [
+            "btn-lab-entreno-nueva-meta"
+          ],
+          "textos": [
+            "20 sesiones este trimestre",
+            "0 sesiones / 20 sesiones",
+            "Vence el 31 dic • 38 días",
+            "Se actualiza sola al registrar una sesión",
+            "Correr 50 km",
+            "12,5 km / 50 km",
+            "Venció el 10 nov",
+            "Sentadilla 100 kg",
+            "100 kg / 100 kg",
+            "+ Nueva meta"
+          ],
+          "controles": [
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": "btn-lab-entreno-nueva-meta",
+              "texto": "+ Nueva meta",
+              "datos": {},
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        },
+        "hoja": {
+          "titulo": "Nueva meta",
+          "campos": [
+            "goal-name",
+            "goal-tipo",
+            "goal-target",
+            "goal-unidad",
+            "goal-initial",
+            "goal-deadline",
+            "goal-id",
+            "goal-dominio",
+            "goal-icon"
+          ]
+        },
+        "trasAtras": {
+          "vista": "laboratorio",
+          "hoja": 0
+        }
+      },
+      "finanzas": {
+        "contenido": {
+          "ids": [
+            "btn-lab-fin-nueva-meta"
+          ],
+          "textos": [
+            "Fondo de emergencia",
+            "$120.000 / $600.000",
+            "Vence el 23 mar • 120 días",
+            "Vacaciones",
+            "$300.000 / $300.000",
+            "Vence el 20 dic",
+            "+ Nueva meta"
+          ],
+          "controles": [
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": null,
+              "texto": "",
+              "datos": {
+                "id": "<id>"
+              },
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            },
+            {
+              "tag": "button",
+              "id": "btn-lab-fin-nueva-meta",
+              "texto": "+ Nueva meta",
+              "datos": {},
+              "pulsado": null,
+              "valor": null,
+              "opciones": null,
+              "deshabilitado": null
+            }
+          ],
+          "lienzos": []
+        },
+        "hoja": {
+          "titulo": "Nueva meta",
+          "campos": [
+            "goal-name",
+            "goal-tipo",
+            "goal-target",
+            "goal-unidad",
+            "goal-initial",
+            "goal-deadline",
+            "goal-id",
+            "goal-dominio",
+            "goal-icon"
+          ]
+        },
+        "trasAtras": {
+          "vista": "laboratorio",
+          "hoja": 0
+        }
+      }
+    },
+    "movimientos": {
+      "rango_trimestre": {
+        "cambioElContenido": false,
+        "ids": [
+          "lab-fin-mov-list"
+        ],
+        "textos": {
+          "total": 182,
+          "hash": "aa773cba",
+          "primeros": [
+            "Mes",
+            "Trimestre",
+            "Año",
+            "Todo",
+            "59 movimientos — vista de solo lectura, edita desde Finanzas > Movimientos.",
+            "Cuenta de agua",
+            "23 nov • Servicios",
+            "-$22.000",
+            "Supermercado",
+            "23 nov • Supermercado",
+            "-$8.000",
+            "Transferencia entre sobres",
+            "23 nov • Supermercado → Transporte",
+            "$20.000",
+            "Aporte mensual",
+            "23 nov • Ahorro",
+            "-$120.000",
+            "Cuenta de luz",
+            "23 nov • Servicios",
+            "-$38.000",
+            "Metro",
+            "22 nov • Transporte",
+            "-$7.300",
+            "Restaurante",
+            "21 nov • Salidas",
+            "-$16.400",
+            "Netflix",
+            "19 nov • Suscripciones",
+            "-$6.400",
+            "Supermercado",
+            "18 nov • Supermercado",
+            "-$36.100",
+            "Metro",
+            "17 nov • Transporte",
+            "-$28.600",
+            "Restaurante",
+            "16 nov • Salidas",
+            "-$9.200",
+            "App de música",
+            "15 nov • Suscripciones"
+          ],
+          "ultimos": [
+            "Restaurante",
+            "30 sept • Salidas",
+            "-$27.200",
+            "Almacenamiento en la nube",
+            "29 sept • Suscripciones",
+            "-$8.600",
+            "Supermercado",
+            "27 sept • Supermercado",
+            "-$12.400",
+            "Metro",
+            "26 sept • Transporte",
+            "-$10.700"
+          ]
+        },
+        "controles": [
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "rango": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Trimestre",
+            "datos": {
+              "rango": "trimestre"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Año",
+            "datos": {
+              "rango": "año"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "rango_año": {
+        "cambioElContenido": true,
+        "ids": [
+          "lab-fin-mov-list"
+        ],
+        "textos": {
+          "total": 182,
+          "hash": "aa773cba",
+          "primeros": [
+            "Mes",
+            "Trimestre",
+            "Año",
+            "Todo",
+            "59 movimientos — vista de solo lectura, edita desde Finanzas > Movimientos.",
+            "Cuenta de agua",
+            "23 nov • Servicios",
+            "-$22.000",
+            "Supermercado",
+            "23 nov • Supermercado",
+            "-$8.000",
+            "Transferencia entre sobres",
+            "23 nov • Supermercado → Transporte",
+            "$20.000",
+            "Aporte mensual",
+            "23 nov • Ahorro",
+            "-$120.000",
+            "Cuenta de luz",
+            "23 nov • Servicios",
+            "-$38.000",
+            "Metro",
+            "22 nov • Transporte",
+            "-$7.300",
+            "Restaurante",
+            "21 nov • Salidas",
+            "-$16.400",
+            "Netflix",
+            "19 nov • Suscripciones",
+            "-$6.400",
+            "Supermercado",
+            "18 nov • Supermercado",
+            "-$36.100",
+            "Metro",
+            "17 nov • Transporte",
+            "-$28.600",
+            "Restaurante",
+            "16 nov • Salidas",
+            "-$9.200",
+            "App de música",
+            "15 nov • Suscripciones"
+          ],
+          "ultimos": [
+            "Restaurante",
+            "30 sept • Salidas",
+            "-$27.200",
+            "Almacenamiento en la nube",
+            "29 sept • Suscripciones",
+            "-$8.600",
+            "Supermercado",
+            "27 sept • Supermercado",
+            "-$12.400",
+            "Metro",
+            "26 sept • Transporte",
+            "-$10.700"
+          ]
+        },
+        "controles": [
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "rango": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Trimestre",
+            "datos": {
+              "rango": "trimestre"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Año",
+            "datos": {
+              "rango": "año"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "rango_todo": {
+        "cambioElContenido": true,
+        "ids": [
+          "lab-fin-mov-list"
+        ],
+        "textos": {
+          "total": 182,
+          "hash": "aa773cba",
+          "primeros": [
+            "Mes",
+            "Trimestre",
+            "Año",
+            "Todo",
+            "59 movimientos — vista de solo lectura, edita desde Finanzas > Movimientos.",
+            "Cuenta de agua",
+            "23 nov • Servicios",
+            "-$22.000",
+            "Supermercado",
+            "23 nov • Supermercado",
+            "-$8.000",
+            "Transferencia entre sobres",
+            "23 nov • Supermercado → Transporte",
+            "$20.000",
+            "Aporte mensual",
+            "23 nov • Ahorro",
+            "-$120.000",
+            "Cuenta de luz",
+            "23 nov • Servicios",
+            "-$38.000",
+            "Metro",
+            "22 nov • Transporte",
+            "-$7.300",
+            "Restaurante",
+            "21 nov • Salidas",
+            "-$16.400",
+            "Netflix",
+            "19 nov • Suscripciones",
+            "-$6.400",
+            "Supermercado",
+            "18 nov • Supermercado",
+            "-$36.100",
+            "Metro",
+            "17 nov • Transporte",
+            "-$28.600",
+            "Restaurante",
+            "16 nov • Salidas",
+            "-$9.200",
+            "App de música",
+            "15 nov • Suscripciones"
+          ],
+          "ultimos": [
+            "Restaurante",
+            "30 sept • Salidas",
+            "-$27.200",
+            "Almacenamiento en la nube",
+            "29 sept • Suscripciones",
+            "-$8.600",
+            "Supermercado",
+            "27 sept • Supermercado",
+            "-$12.400",
+            "Metro",
+            "26 sept • Transporte",
+            "-$10.700"
+          ]
+        },
+        "controles": [
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "rango": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Trimestre",
+            "datos": {
+              "rango": "trimestre"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Año",
+            "datos": {
+              "rango": "año"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "rango_mes": {
+        "cambioElContenido": true,
+        "ids": [
+          "lab-fin-mov-list"
+        ],
+        "textos": {
+          "total": 101,
+          "hash": "a343ed96",
+          "primeros": [
+            "Mes",
+            "Trimestre",
+            "Año",
+            "Todo",
+            "32 movimientos — vista de solo lectura, edita desde Finanzas > Movimientos.",
+            "Cuenta de agua",
+            "23 nov • Servicios",
+            "-$22.000",
+            "Supermercado",
+            "23 nov • Supermercado",
+            "-$8.000",
+            "Transferencia entre sobres",
+            "23 nov • Supermercado → Transporte",
+            "$20.000",
+            "Aporte mensual",
+            "23 nov • Ahorro",
+            "-$120.000",
+            "Cuenta de luz",
+            "23 nov • Servicios",
+            "-$38.000",
+            "Metro",
+            "22 nov • Transporte",
+            "-$7.300",
+            "Restaurante",
+            "21 nov • Salidas",
+            "-$16.400",
+            "Netflix",
+            "19 nov • Suscripciones",
+            "-$6.400",
+            "Supermercado",
+            "18 nov • Supermercado",
+            "-$36.100",
+            "Metro",
+            "17 nov • Transporte",
+            "-$28.600",
+            "Restaurante",
+            "16 nov • Salidas",
+            "-$9.200",
+            "App de música",
+            "15 nov • Suscripciones"
+          ],
+          "ultimos": [
+            "Almacenamiento en la nube",
+            "27 oct • Suscripciones",
+            "-$5.200",
+            "Supermercado",
+            "26 oct • Supermercado",
+            "-$28.700",
+            "Metro",
+            "24 oct • Transporte",
+            "-$23.000",
+            "Restaurante",
+            "23 oct • Salidas",
+            "-$33.200"
+          ]
+        },
+        "controles": [
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Mes",
+            "datos": {
+              "rango": "mes"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Trimestre",
+            "datos": {
+              "rango": "trimestre"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Año",
+            "datos": {
+              "rango": "año"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "texto": "Todo",
+            "datos": {
+              "rango": "todo"
+            },
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      }
+    },
+    "historial": {
+      "orden_alterno": {
+        "ids": [
+          "btn-lab-tareas-historial-orden"
+        ],
+        "textos": [
+          "Más antigua primero",
+          "Pagar la tarjeta de crédito",
+          "23 nov 2026",
+          "Llevar el auto a revisión",
+          "23 nov 2026",
+          "Responder correos pendientes",
+          "23 nov 2026",
+          "Comprar zapatillas",
+          "23 nov 2026",
+          "Cancelar suscripción de revistas",
+          "23 nov 2026"
+        ],
+        "controles": [
+          {
+            "tag": "button",
+            "id": "btn-lab-tareas-historial-orden",
+            "texto": "Más antigua primero",
+            "datos": {},
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      },
+      "orden_vuelta": {
+        "ids": [
+          "btn-lab-tareas-historial-orden"
+        ],
+        "textos": [
+          "Más reciente primero",
+          "Cancelar suscripción de revistas",
+          "23 nov 2026",
+          "Comprar zapatillas",
+          "23 nov 2026",
+          "Responder correos pendientes",
+          "23 nov 2026",
+          "Llevar el auto a revisión",
+          "23 nov 2026",
+          "Pagar la tarjeta de crédito",
+          "23 nov 2026"
+        ],
+        "controles": [
+          {
+            "tag": "button",
+            "id": "btn-lab-tareas-historial-orden",
+            "texto": "Más reciente primero",
+            "datos": {},
+            "pulsado": null,
+            "valor": null,
+            "opciones": null,
+            "deshabilitado": null
+          }
+        ],
+        "lienzos": []
+      }
+    }
+  },
+  "alVolver": {
+    "cabecera": {
+      "titulo": "Laboratorio",
+      "subtitulo": "Gráficos y tendencias de tus módulos, todos juntos."
+    },
+    "selector": [
+      {
+        "modulo": "semana",
+        "texto": "Semana",
+        "activo": true
+      },
+      {
+        "modulo": "entreno",
+        "texto": "Entreno",
+        "activo": false
+      },
+      {
+        "modulo": "finanzas",
+        "texto": "Finanzas",
+        "activo": false
+      },
+      {
+        "modulo": "tareas",
+        "texto": "Tareas",
+        "activo": false
+      },
+      {
+        "modulo": "habitos",
+        "texto": "Hábitos",
+        "activo": false
+      }
+    ],
+    "pestanas": [],
+    "contenido": {
+      "ids": [
+        "lab-semana",
+        "semana-anterior",
+        "semana-siguiente"
+      ],
+      "textos": [
+        "‹",
+        "16",
+        "–",
+        "22",
+        "nov",
+        "›",
+        "L",
+        "M",
+        "M",
+        "J",
+        "V",
+        "S",
+        "D",
+        "Entreno",
+        "3",
+        "de",
+        "3",
+        "sesiones",
+        "·",
+        "140",
+        "min",
+        "·",
+        "volumen",
+        "11.503",
+        "Finanzas",
+        "Gasto",
+        "$104.000",
+        "(variable",
+        "$104.000",
+        ")",
+        "Más gasto: Supermercado",
+        "$36.100",
+        "Tareas",
+        "0",
+        "completadas",
+        "·",
+        "0",
+        "creadas",
+        "·",
+        "1",
+        "atrasada",
+        "Hábitos",
+        "71",
+        "% cumplido",
+        "Mejor: Gimnasio",
+        "100",
+        "%",
+        "Más flojo: Leer",
+        "57",
+        "%",
+        "Semanales:",
+        "1",
+        "de",
+        "1",
+        "General",
+        "Racha",
+        "45",
+        "días",
+        "·",
+        "1",
+        "vida al cierre",
+        "6",
+        "de",
+        "7",
+        "días activos",
+        "·",
+        "1",
+        "protegido",
+        "Ritual",
+        "7",
+        "de",
+        "7",
+        "días",
+        "Energía",
+        "4",
+        "·",
+        "7",
+        "de",
+        "7",
+        "días",
+        "Observaciones",
+        "El domingo 22 no registraste nada y la vida extra sostuvo tu racha.",
+        "Los viernes son tus días más activos (3 entrenos y tareas en 5 semanas); los jueves, los más tranquilos (1)."
+      ],
+      "controles": [
+        {
+          "tag": "button",
+          "id": "semana-anterior",
+          "texto": "‹",
+          "datos": {},
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": "semana-siguiente",
+          "texto": "›",
+          "datos": {},
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Entreno 3 de 3 sesiones · 140 min · volumen 11.503",
+          "datos": {
+            "modulo": "entreno"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Finanzas Gasto $104.000 (variable $104.000)Más gasto: Supermercado $36.100",
+          "datos": {
+            "modulo": "finanzas"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Tareas 0 completadas · 0 creadas · 1 atrasada",
+          "datos": {
+            "modulo": "tareas"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "texto": "Hábitos 71 % cumplidoMejor: Gimnasio 100 %Más flojo: Leer 57 %Semanales: 1 de 1",
+          "datos": {
+            "modulo": "habitos"
+          },
+          "pulsado": null,
+          "valor": null,
+          "opciones": null,
+          "deshabilitado": null
+        }
+      ],
+      "lienzos": []
+    }
+  },
+  "errores": []
+}

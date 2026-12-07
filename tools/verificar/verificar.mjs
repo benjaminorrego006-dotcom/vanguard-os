@@ -33,6 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
+import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -1875,6 +1876,19 @@ async function main() {
       await page.reload();
       await page.waitForFunction(() => window.appRouter && window.appRouter.currentView);
     }
+  });
+
+  // ---------- Laboratorio (Fase 10b) ----------
+  await prueba('Laboratorio · cifras, gráficos, acciones y carga diferida de Chart.js idénticos a la foto de antes de la Fase 10b', async () => {
+    // Contexto propio (datos demo, metas, reloj y semillas de foto-laboratorio.mjs), leído por la interfaz vigente.
+    const despues = await tomarFotoLaboratorio(browser, BASE, { ui: UI_ORBITA_LABORATORIO });
+    fs.writeFileSync(path.join(SALIDA, 'laboratorio-despues.json'), JSON.stringify(despues, null, 2) + '\n');
+    afirmar(despues.errores.length === 0, `errores de consola: ${despues.errores[0]}`);
+    // Chart.js solo se pide al entrar a una pestaña con gráfico (no en Hoy ni en Semana), y una sola vez.
+    const c = despues.cargaDiferida;
+    afirmar(!c.enHoy.chartJs && c.enHoy.peticiones === 0 && !c.enSemana.chartJs && c.enSemana.peticiones === 0 && c.trasUnGrafico.chartJs && c.trasUnGrafico.peticiones === 1 && c.alFinal.peticiones === 1, `carga diferida de Chart.js: ${JSON.stringify(c)}`);
+    const difs = compararFotos(JSON.parse(fs.readFileSync(ARCHIVO_ANTES_LABORATORIO, 'utf8')), despues);
+    afirmar(difs.length === 0, `${difs.length} diferencias: ${difs.slice(0, 3).join(' | ')}`);
   });
 
   // ---------- Entreno (Órbita, Fase 9a) ----------
