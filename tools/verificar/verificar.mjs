@@ -33,7 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
-import { probarAnimaciones, probarAyudanteAnimar } from './prueba-animaciones.mjs';
+import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -1899,6 +1899,11 @@ async function main() {
     afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
     const x = r.conResiduos[0];
     afirmar(!x, x && `${r.conResiduos.length} pantallas con residuos; ${x.viewport} ${x.tema} ${x.pantalla}: ${x.residuos.slice(0, 3).join(' | ')}`);
+  });
+
+  await prueba('Animaciones · Hoy, día completo: 2 ondas y 20 partículas una sola vez por día, y se quitan al terminar', async () => {
+    const r = await probarDiaCompleto(browser, BASE);
+    afirmar(r.ok, JSON.stringify(r));
   });
 
   // ---------- Laboratorio (Fase 10b) ----------

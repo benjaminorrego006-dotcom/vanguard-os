@@ -18,16 +18,16 @@ export function movimientoReducido() {
 }
 
 // Un token de duración en milisegundos ('240ms' o '0.24s').
-function leerMs(token) {
-  const v = getComputedStyle(raiz()).getPropertyValue(token).trim();
+export function leerMs(token, el = raiz()) {
+  const v = getComputedStyle(el).getPropertyValue(token).trim();
   const n = parseFloat(v);
   if (!Number.isFinite(n)) return 0;
   return v.endsWith('ms') ? n : n * 1000;
 }
 
 // Un token cualquiera, tal cual (una curva, un desplazamiento, una escala).
-function leerToken(token) {
-  return getComputedStyle(raiz()).getPropertyValue(token).trim();
+export function leerToken(token, el = raiz()) {
+  return getComputedStyle(el).getPropertyValue(token).trim();
 }
 
 // Una curva cubic-bezier(...) de un token, como función de 0..1 → 0..1, para

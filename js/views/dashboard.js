@@ -18,6 +18,7 @@ import { pedirPestanaHabitos } from './habitos.js';
 import { pedirSemana, rangoTexto } from '../components/lab-semana.js';
 import { abrirHojaDia } from '../components/dia-hoja.js';
 import { oIcono, oMazo, montarMazo, oVacio, oHoja, abrirHoja, cerrarHoja, montarHoja } from '../components/orbita.js';
+import { montarOrbitaAnimada, leerEstadoOrbita } from '../components/orbita-animada.js';
 import { esperarSalidaDeModal } from '../core/history.js';
 
 // Hoy (Órbita, Fase 5; docs/rediseno-total.md § 3). Responde de un vistazo
@@ -39,6 +40,11 @@ let presupuestoActual = null;
 let habitosConMeta = new Map();
 // Misión contextual del último render (su semana o su día de vida extra).
 let misionCtx = null;
+// Movimiento de la órbita (components/orbita-animada.js). `orbitaPrevia` es lo que
+// mostraba antes de un repintado por una acción del usuario: con eso solo se anima
+// el arco que cambió. Sin ella (entrar a Hoy) la órbita hace su apertura.
+let orbitaAnimada = null;
+let orbitaPrevia = null;
 
 // Repinta Hoy en el lugar, sin navegar: conserva el scroll y deja abiertas
 // las hojas de Órbita que lo estaban (la agenda o la de hábitos), sin
@@ -52,6 +58,7 @@ async function repintar() {
   const scroll = root.scrollTop;
   const html = await render();
   if (window.appRouter.currentView !== 'dashboard') return;
+  orbitaPrevia = leerEstadoOrbita(document.getElementById('hoy-orbita'));
   root.innerHTML = html;
   for (const { id, scroll: s } of abiertas) {
     const el = document.getElementById(id);
@@ -293,25 +300,31 @@ const ANILLOS = [
 ];
 const GROSOR_ANILLO = 14; // unidades del viewBox (290): --o-ring-w a tamaño real
 
+// Cada anillo es su propia capa (un SVG): así puede inclinarse y girar en 3D
+// sola (components/orbita-animada.js) con el puntaje siempre de frente. El arco
+// se dibuja con stroke-dashoffset (100 = vacío) para poder animar el llenado; en
+// 0 no se dibuja (sin el punto redondeado de un arco vacío).
 function renderOrbita(anillos, puntaje) {
-  const grupos = ANILLOS.map(({ clave, modulo, r }) => {
+  const grupos = ANILLOS.map(({ clave, modulo, r }, i) => {
     const pct = anillos[clave].pct;
     const arco = pct > 0
-      ? `<circle class="o-orbita-arco" cx="145" cy="145" r="${r}" fill="none" stroke="url(#o-orbita-${clave})" stroke-width="${GROSOR_ANILLO}" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct.toFixed(2)} 100"></circle>`
+      ? `<circle class="o-orbita-arco" cx="145" cy="145" r="${r}" fill="none" stroke="url(#o-orbita-${clave})" stroke-width="${GROSOR_ANILLO}" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${(100 - pct).toFixed(2)}"></circle>`
       : '';
     return `
-      <g class="o-mod-${modulo}">
-        <linearGradient id="o-orbita-${clave}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--o-mod)"></stop><stop offset="1" style="stop-color: var(--o-mod-2)"></stop></linearGradient>
-        <circle class="o-orbita-pista" cx="145" cy="145" r="${r}" fill="none" stroke-width="${GROSOR_ANILLO}"></circle>
-        ${arco}
-      </g>`;
+      <span class="o-orbita-capa o-mod-${modulo}" data-anillo="${i + 1}" data-pct="${pct > 0 ? pct.toFixed(2) : 0}">
+        <svg viewBox="0 0 290 290" focusable="false">
+          <linearGradient id="o-orbita-${clave}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--o-mod)"></stop><stop offset="1" style="stop-color: var(--o-mod-2)"></stop></linearGradient>
+          <circle class="o-orbita-pista" cx="145" cy="145" r="${r}" fill="none" stroke-width="${GROSOR_ANILLO}"></circle>
+          ${arco}
+        </svg>
+      </span>`;
   }).join('');
   const etiqueta = puntaje === null
     ? 'Todavía no hay metas para hoy. Ver tu semana en Laboratorio'
     : `Puntaje del día: ${puntaje}. Ver tu semana en Laboratorio`;
   return `
-    <button type="button" id="hoy-orbita" class="o-orbita" aria-label="${etiqueta}">
-      <svg viewBox="0 0 290 290" aria-hidden="true" focusable="false">${grupos}</svg>
+    <button type="button" id="hoy-orbita" class="o-orbita" aria-label="${etiqueta}" data-puntaje="${puntaje === null ? '' : puntaje}">
+      <span class="o-orbita-anillos" aria-hidden="true">${grupos}</span>
       <span class="o-orbita-centro" aria-hidden="true">
         <span class="o-orbita-puntaje">${puntaje === null ? '—' : puntaje}</span>
         <span class="o-rotulo">Día</span>
@@ -655,6 +668,7 @@ let vigiaGasto = null;
 
 export function cleanup() {
   if (soltarMazo) { soltarMazo(); soltarMazo = null; }
+  if (orbitaAnimada) { orbitaAnimada.detener(); orbitaAnimada = null; }
   if (vigiaGasto) { vigiaGasto.disconnect(); vigiaGasto = null; }
 }
 
@@ -686,10 +700,20 @@ export function mountListeners() {
 
   // --- Órbita y chips ---
   // La órbita lleva a Laboratorio › Semana en la semana en curso.
-  document.getElementById('hoy-orbita')?.addEventListener('click', () => {
+  // Movimiento (A1): apertura al entrar; tras una acción, solo lo que cambió.
+  const botonOrbita = document.getElementById('hoy-orbita');
+  if (botonOrbita) {
+    orbitaAnimada = montarOrbitaAnimada(botonOrbita, orbitaPrevia ? { modo: 'actualizacion', previa: orbitaPrevia } : { modo: 'apertura' });
+    orbitaPrevia = null;
+  }
+  // Tocar: los anillos vuelven a plano y se entra (decisión del usuario, «aplana y
+  // entra»). Con teclado o lector de pantalla (clic sin puntero, detail 0), directo.
+  botonOrbita?.addEventListener('click', (e) => {
     const h = hoy();
     pedirSemana(sumarDias(h, -((new Date().getDay() + 6) % 7)));
-    go('laboratorio');
+    const entrar = () => go('laboratorio');
+    if (orbitaAnimada) orbitaAnimada.aplanarYEntrar(entrar, { directo: e.detail === 0 });
+    else entrar();
   });
   document.getElementById('chip-habitos')?.addEventListener('click', () => { pedirPestanaHabitos('hoy'); go('habitos'); });
   document.getElementById('chip-tareas')?.addEventListener('click', () => go('tareas'));

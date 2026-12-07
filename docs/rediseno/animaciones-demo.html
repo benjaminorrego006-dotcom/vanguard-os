@@ -284,6 +284,86 @@ html[data-tema="gris"] .sw .relleno { background: var(--o-text-3); }
 .fila-sw:active .sw .perilla { --sx: var(--o-switch-squish); }
 
 footer { max-width: 1180px; margin: 0 auto; padding: 0 var(--o-sp-5) var(--o-sp-7); color: var(--o-text-3); font-size: 0.8125rem; line-height: 1.5; }
+
+/* ===== Plan aprobado A1–A6 (valores definitivos; la intensidad no aplica) ===== */
+:root {
+  --o-press: 0.96; --o-pop-num: 1.12; --o-orbita-perspectiva: 900px;
+  --o-giro-1: rotateX(68deg); --o-giro-2: rotateY(62deg); --o-giro-3: rotateX(-55deg) rotateY(30deg); --o-giro-4: rotateY(-48deg) rotateX(20deg);
+  --o-alert: #FF5A6A; --o-alert-t: #FF8A95;
+}
+html[data-reducido] { --o-press: 1; --o-pop-num: 1; }
+.badge-plan { font-family: var(--o-font-num); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--o-ink); background: var(--o-grad-ent); padding: 2px 8px; border-radius: var(--o-radius-chip); }
+.separador { grid-column: 1 / -1; margin: var(--o-sp-6) 0 0; }
+.separador h2 { margin: 0 0 var(--o-sp-1); font-size: 1.375rem; }
+.separador p { margin: 0; color: var(--o-text-2); }
+
+/* 09 Giroscopio */
+.giro { position: relative; width: 240px; aspect-ratio: 1; display: grid; place-items: center; margin: 0 auto; cursor: pointer; background: none; border: 0; border-radius: 50%; }
+.giro .capas { grid-area: 1/1; width: 100%; height: 100%; display: grid; perspective: var(--o-orbita-perspectiva); pointer-events: none; }
+.giro .capa { grid-area: 1/1; width: 100%; height: 100%; }
+.giro svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.giro .pista { stroke: rgba(255,255,255,0.08); }
+.giro .centro { grid-area: 1/1; font-size: 3rem; font-weight: 700; position: relative; }
+.giro .fiesta { position: absolute; inset: 0; pointer-events: none; }
+.giro .onda { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--o-text); opacity: 0; }
+.giro .chispa { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; opacity: 0; }
+html[data-tema="gris"] .giro .chispa { background: var(--o-text-3) !important; }
+
+/* 10 Presionar */
+.press { min-height: 56px; padding: 0 var(--o-sp-6); border: 0; border-radius: var(--o-radius-control); background: var(--o-grad-plan); color: var(--o-ink); font-weight: 700; cursor: pointer; transition: transform var(--o-dur-1) var(--o-ease-out); }
+.press:active, .press.apretado { transform: scale(var(--o-press)); }
+html[data-tema="gris"] .press { background: var(--o-surface-2); color: var(--o-text); }
+
+/* 11 Racha */
+.racha { display: flex; align-items: center; gap: var(--o-sp-3); font-size: 2.5rem; font-weight: 700; }
+.llama { width: 44px; height: 44px; color: var(--o-hab); }
+html[data-tema="gris"] .llama { color: var(--o-text-2); }
+.odo { display: inline-flex; overflow: hidden; height: 1.2em; line-height: 1.2em; }
+.odo .dig { display: inline-flex; flex-direction: column; }
+.odo .dig span { height: 1.2em; }
+
+/* 12 Mapa de calor */
+.calor { display: grid; grid-template-columns: repeat(12, 14px); gap: 4px; justify-content: center; }
+.calor i { width: 14px; height: 14px; border-radius: 3px; background: var(--o-hab); }
+
+/* 13 Tareas FLIP */
+.tareas { display: grid; gap: var(--o-sp-2); width: 100%; max-width: 300px; }
+.tarea { display: flex; align-items: center; gap: var(--o-sp-3); min-height: var(--o-touch); padding: 0 var(--o-sp-3); border-radius: var(--o-radius-card); background: var(--o-surface); border: 1px solid var(--o-line); cursor: pointer; text-align: left; }
+.tarea .cb { width: 20px; height: 20px; border-radius: var(--o-radius-check); border: 2px solid var(--o-plan-t); flex: none; }
+.tarea .txt { position: relative; }
+.tarea .txt::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--o-dur-3) var(--o-ease-out); }
+.tarea.hecha { color: var(--o-text-3); }
+.tarea.hecha .txt::after { transform: scaleX(1); }
+.tarea.hecha .cb { background: var(--o-plan); border-color: var(--o-plan); }
+
+/* 14 Sobre */
+.sobre { width: 100%; max-width: 300px; padding: var(--o-sp-4); border-radius: var(--o-radius-card); background: var(--o-surface); border: 1px solid var(--o-line); }
+.sobre .fila { display: flex; justify-content: space-between; margin-bottom: var(--o-sp-2); }
+.sobre .barra { height: 10px; border-radius: 6px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.sobre .lleno { height: 100%; width: 100%; background: var(--o-grad-fin); transform-origin: left; transform: scaleX(0.4); transition: transform var(--o-dur-4) var(--o-ease-out); }
+.sobre.pasado .lleno { background: var(--o-alert); }
+.sobre .alerta { display: none; margin-top: var(--o-sp-2); color: var(--o-alert-t); font-size: 0.875rem; align-items: center; gap: 6px; }
+.sobre.pasado .alerta { display: flex; }
+
+/* 15 Serie */
+.serie { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 300px; min-height: 52px; padding: 0 var(--o-sp-4); border-radius: var(--o-radius-card); background: var(--o-surface); border: 1px solid var(--o-line); cursor: pointer; }
+.serie .barrido { position: absolute; inset: 0; background: var(--o-grad-ent); opacity: 0.25; transform: scaleX(0); transform-origin: left; }
+.serie.hecha .barrido { transform: scaleX(1); }
+.serie .ck { position: relative; width: 28px; height: 28px; border-radius: var(--o-radius-check); border: 2px solid var(--o-ent); display: grid; place-items: center; color: var(--o-ink); }
+.serie.hecha .ck { background: var(--o-ent); }
+.serie .ck svg { width: 18px; opacity: 0; }
+.serie.hecha .ck svg { opacity: 1; }
+.serie span { position: relative; }
+
+/* 16 Cuenta regresiva */
+.reloj { font-size: 4rem; font-weight: 700; font-family: var(--o-font-num); color: var(--o-ent); }
+html[data-tema="gris"] .reloj { color: var(--o-text); }
+
+/* 17 Récord */
+.record { position: relative; padding: var(--o-sp-4) var(--o-sp-6); border-radius: var(--o-radius-card); background: var(--o-surface); border: 1px solid var(--o-line); text-align: center; overflow: visible; }
+.record b { display: block; font-size: 2rem; }
+.record .destello { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%); opacity: 0; pointer-events: none; }
+.record .onda { position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--o-ent); opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -474,6 +554,80 @@ footer { max-width: 1180px; margin: 0 auto; padding: 0 var(--o-sp-5) var(--o-sp-
     </div>
     <div class="acciones"><button type="button" class="btn" data-repetir="switch">Repetir</button></div>
   </section>
+
+  <div class="separador"><h2>Plan aprobado · A1 a A6</h2><p>Los valores ya son los definitivos (la intensidad sutil/marcada no aplica aquí). Respetan el modo sobrio y el movimiento reducido de arriba.</p></div>
+
+  <section class="demo" id="d-giro">
+    <div class="demo-cab"><h2><small>09</small>Órbita · giroscopio 3D</h2><span class="badge-plan">A1</span></div>
+    <p class="donde">Hoy. Apertura (pistas de afuera hacia adentro, arcos con resorte, número desde 0); 1,5 s después cada anillo se inclina y gira sin parar. El número, siempre de frente. Se pausa si no se ve.</p>
+    <dl class="ficha">
+      <dt>Giro</dt><dd>exterior rotateX 68° · 18 s · segundo rotateY 62° · 14 s ↺ · tercero −55°/30° · 22 s · interior −48°/20° · 16 s ↺</dd>
+      <dt>Tocar</dt><dd>vuelve a plano en 240 ms y entra a Laboratorio (aquí vuelve a girar)</dd>
+      <dt>Día completo</dt><dd>2 ondas, 20 partículas, giro ×3 por 2 s (una vez al día)</dd>
+    </dl>
+    <div class="escenario"><button type="button" class="giro" id="giro" aria-label="Puntaje del día: 72"><span class="capas" id="giro-capas"></span><b class="centro o-num" id="giro-num">0</b></button></div>
+    <div class="acciones">
+      <button type="button" class="btn" data-repetir2="giro">Repetir apertura</button>
+      <button type="button" class="btn" id="giro-tocar">Tocar (aplana)</button>
+      <button type="button" class="btn" id="giro-fiesta">Día completo</button>
+    </div>
+  </section>
+
+  <section class="demo" id="d-press">
+    <div class="demo-cab"><h2><small>10</small>Botón que se hunde</h2><span class="badge-plan">A2</span></div>
+    <p class="donde">Todos los botones: al presionar bajan a <code>--o-press</code> (0,96) en 120 ms y vuelven. Junto con esto en A2: hojas que suben y bajan, avisos, pestañas, interruptor con <code>transform</code> y cambio de pantalla con View Transitions (01, 06, 07 y 08 de arriba, en «marcada» solo el rebote de las confirmaciones).</p>
+    <div class="escenario"><button type="button" class="press" id="press">Guardar gasto</button></div>
+    <div class="acciones"><button type="button" class="btn" data-repetir2="press">Repetir</button></div>
+  </section>
+
+  <section class="demo" id="d-racha">
+    <div class="demo-cab"><h2><small>11</small>Racha · odómetro y llama</h2><span class="badge-plan">A3</span></div>
+    <p class="donde">Hábitos, al marcar el del día: el número de la racha gira como odómetro (cada dígito sube) y la llama rebota.</p>
+    <div class="escenario"><div class="racha"><svg class="llama" id="llama" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.8 1 3 2.2 3.4C11 9 11.2 5.5 12 2z"/></svg><span class="odo o-num" id="odo"></span><small style="font-size:1rem;color:var(--o-text-2)">días</small></div></div>
+    <div class="acciones"><button type="button" class="btn" data-repetir2="racha">Marcar hoy</button></div>
+  </section>
+
+  <section class="demo" id="d-calor">
+    <div class="demo-cab"><h2><small>12</small>Mapa de calor en ola</h2><span class="badge-plan">A3</span></div>
+    <p class="donde">Detalle del hábito: las celdas aparecen en ola diagonal (opacidad y escala) al entrar.</p>
+    <div class="escenario"><div class="calor" id="calor"></div></div>
+    <div class="acciones"><button type="button" class="btn" data-repetir2="calor">Repetir</button></div>
+  </section>
+
+  <section class="demo" id="d-flip">
+    <div class="demo-cab"><h2><small>13</small>Tarea completada (FLIP)</h2><span class="badge-plan">A4</span></div>
+    <p class="donde">Tareas: al marcarla se tacha y se desliza a su nuevo lugar al final, sin desaparecer de golpe. Toca una.</p>
+    <div class="escenario"><div class="tareas" id="tareas"></div></div>
+    <div class="acciones"><button type="button" class="btn" data-repetir2="flip">Reiniciar</button></div>
+  </section>
+
+  <section class="demo" id="d-sobre">
+    <div class="demo-cab"><h2><small>14</small>Sobre · barra y límite</h2><span class="badge-plan">A5</span></div>
+    <p class="donde">Finanzas, al registrar un gasto: la barra se llena. Si se pasa del límite, tiembla suave, pasa a rojo y aparece ícono y texto. Los saldos cuentan al entrar.</p>
+    <div class="escenario"><div class="sobre" id="sobre"><div class="fila"><span>Supermercado</span><span class="o-num" id="sobre-num">$80.000 de $200.000</span></div><div class="barra"><div class="lleno" id="sobre-lleno"></div></div><div class="alerta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>Te pasaste por $25.000</div></div></div>
+    <div class="acciones"><button type="button" class="btn" id="sobre-gasto">Gasto de $60.000</button><button type="button" class="btn" data-repetir2="sobre">Reiniciar</button></div>
+  </section>
+
+  <section class="demo" id="d-serie">
+    <div class="demo-cab"><h2><small>15</small>Serie completada</h2><span class="badge-plan">A6</span></div>
+    <p class="donde">Sesión de entreno: barrido turquesa de izquierda a derecha y check con rebote.</p>
+    <div class="escenario"><button type="button" class="serie" id="serie"><span class="barrido"></span><span>Serie 2 · 80 kg × 8</span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+    <div class="acciones"><button type="button" class="btn" data-repetir2="serie">Repetir</button></div>
+  </section>
+
+  <section class="demo" id="d-reloj">
+    <div class="demo-cab"><h2><small>16</small>Cuenta regresiva</h2><span class="badge-plan">A6</span></div>
+    <p class="donde">HIIT y descanso: en los últimos 3 s el número late (escala 1 → 1,12 → 1) en cada segundo.</p>
+    <div class="escenario"><b class="reloj" id="reloj">0:06</b></div>
+    <div class="acciones"><button type="button" class="btn" data-repetir2="reloj">Repetir</button></div>
+  </section>
+
+  <section class="demo" id="d-record">
+    <div class="demo-cab"><h2><small>17</small>Récord nuevo</h2><span class="badge-plan">A6</span></div>
+    <p class="donde">Al guardar una serie que supera la marca: destello que cruza la tarjeta y una onda que se abre.</p>
+    <div class="escenario"><div class="record" id="record"><span class="destello"></span><span class="onda"></span><small style="color:var(--o-text-2)">Press banca · récord</small><b class="o-num">85 kg</b></div></div>
+    <div class="acciones"><button type="button" class="btn" data-repetir2="record">Repetir</button></div>
+  </section>
 </main>
 
 <footer>
@@ -650,6 +804,124 @@ footer { max-width: 1180px; margin: 0 auto; padding: 0 var(--o-sp-5) var(--o-sp-
 
   // Al abrir: cada muestra corre una vez.
   requestAnimationFrame(() => { tarjetas(); anillos(); numeros(); });
+})();
+</script>
+<script>
+// Plan aprobado A1–A6: mismas reglas (transform, opacity, stroke-dashoffset; nada con movimiento reducido).
+(() => {
+  const html = document.documentElement;
+  const red = () => html.hasAttribute('data-reducido');
+  const css = (t) => getComputedStyle(html).getPropertyValue(t).trim();
+  const ms = (t) => { const v = css(t); const n = parseFloat(v); return v.endsWith('ms') ? n : n * 1000; };
+  const OUT = 'cubic-bezier(0.22, 1, 0.36, 1)', SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+  const esperar = (t) => new Promise((ok) => setTimeout(ok, t));
+  const anim = (el, kf, op) => red() ? { finished: Promise.resolve(), cancel() {} } : el.animate(kf, op);
+
+  // 09 Giroscopio
+  const ANI = [{ r: 132, c: ['#FF4D8D', '#FF8A5C'], p: 80, g: '--o-giro-1', d: 18000, s: 1 }, { r: 112, c: ['#8F72FF', '#B79BFF'], p: 60, g: '--o-giro-2', d: 14000, s: -1 }, { r: 92, c: ['#19E3D2', '#2FA8FF'], p: 90, g: '--o-giro-3', d: 22000, s: 1 }, { r: 72, c: ['#FFC23D', '#FF8A1F'], p: 55, g: '--o-giro-4', d: 16000, s: -1 }];
+  const capasEl = document.getElementById('giro-capas'); const num = document.getElementById('giro-num'); const giroBtn = document.getElementById('giro');
+  capasEl.innerHTML = ANI.map((a, i) => `<span class="capa"><svg viewBox="0 0 290 290"><defs><linearGradient id="gg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.c[0]}"/><stop offset="1" stop-color="${a.c[1]}"/></linearGradient></defs><circle class="pista" cx="145" cy="145" r="${a.r}" fill="none" stroke-width="14"/><circle class="arco" cx="145" cy="145" r="${a.r}" fill="none" stroke="url(#gg${i})" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${100 - a.p}"/></svg></span>`).join('');
+  const capas = [...capasEl.children];
+  let giros = [], timers = [], rate = 1;
+  const parar = () => { timers.forEach(clearTimeout); timers = []; capas.forEach((c) => c.getAnimations().forEach((x) => x.cancel())); giros = []; };
+  function girar() {
+    if (red()) return;
+    capas.forEach((c, i) => { const a = ANI[i]; const inc = css(a.g);
+      const e = c.animate([{ transform: 'none' }, { transform: `${inc} rotateZ(0deg)` }], { duration: 1200, easing: OUT, fill: 'forwards' });
+      e.finished.then(() => { const g = c.animate([{ transform: `${inc} rotateZ(0deg)` }, { transform: `${inc} rotateZ(${a.s * 360}deg)` }], { duration: a.d, iterations: Infinity }); g.updatePlaybackRate(rate); e.cancel(); giros.push(g); }, () => {}); });
+  }
+  async function contar(el, desde, hasta, dur) { if (red()) { el.textContent = hasta; return; } const t0 = performance.now(); await new Promise((ok) => { const f = (t) => { const p = Math.min((t - t0) / dur, 1); el.textContent = Math.round(desde + (hasta - desde) * (1 - Math.pow(1 - p, 3))); p < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); }); }
+  function giro() {
+    parar();
+    capas.forEach((c, i) => { anim(c, [{ opacity: 0, transform: 'scale(0.82)' }], { duration: 240, easing: OUT, delay: i * 90, fill: 'backwards' }); anim(c.querySelector('.arco'), [{ strokeDashoffset: '100' }], { duration: 700, easing: SPRING, delay: 120 + i * 90, fill: 'backwards' }); });
+    contar(num, 0, 72, 700);
+    timers.push(setTimeout(girar, 120 + 3 * 90 + 700 + 1500));
+  }
+  function aplanar() {
+    if (!giros.length && !capas.some((c) => c.getAnimations().length)) return;
+    capas.forEach((c) => { const t = getComputedStyle(c).transform; c.getAnimations().forEach((x) => x.cancel()); anim(c, [{ transform: t }, { transform: 'none' }], { duration: 240, easing: OUT }); });
+    giros = []; timers.forEach(clearTimeout); timers = [setTimeout(girar, 1500)];
+  }
+  giroBtn.addEventListener('click', aplanar); document.getElementById('giro-tocar').addEventListener('click', aplanar);
+  document.getElementById('giro-fiesta').addEventListener('click', () => {
+    if (red()) return;
+    const f = document.createElement('span'); f.className = 'fiesta'; const cols = ['#FF4D8D', '#8F72FF', '#19E3D2', '#FFC23D'];
+    const ondas = [0, 1].map(() => Object.assign(document.createElement('span'), { className: 'onda' }));
+    const ch = Array.from({ length: 20 }, (_, i) => { const c = document.createElement('span'); c.className = 'chispa'; c.style.background = cols[i % 4]; return c; });
+    f.append(...ondas, ...ch); giroBtn.appendChild(f); const R = giroBtn.clientWidth / 2;
+    const as = [...ondas.map((o, i) => o.animate([{ opacity: 0.7, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.35)' }], { duration: 900, easing: OUT, delay: i * 180, fill: 'backwards' })),
+      ...ch.map((c, i) => { const a = i / 20 * Math.PI * 2, r = R * (i % 2 ? 1.15 : 0.95); return c.animate([{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px) scale(0.4)` }], { duration: 900, easing: OUT, delay: (i % 4) * 30, fill: 'backwards' }); })];
+    Promise.all(as.map((a) => a.finished)).then(() => f.remove());
+    rate = 3; giros.forEach((g) => g.updatePlaybackRate(3)); if (!giros.length) girar();
+    setTimeout(() => { rate = 1; giros.forEach((g) => g.updatePlaybackRate(1)); }, 2000);
+  });
+
+  // 10 Presionar
+  const press = async () => { const b = document.getElementById('press'); b.classList.add('apretado'); await esperar(160); b.classList.remove('apretado'); };
+
+  // 11 Racha
+  let dias = 9; const odo = document.getElementById('odo');
+  const pintarOdo = (n) => { odo.innerHTML = String(n).split('').map((d) => `<span class="dig"><span>${d}</span></span>`).join(''); };
+  pintarOdo(dias);
+  async function racha() {
+    const antes = String(dias).padStart(String(dias + 1).length, ' '); dias++; const ahora = String(dias);
+    odo.innerHTML = ahora.split('').map((d, i) => antes[i] === d ? `<span class="dig"><span>${d}</span></span>` : `<span class="dig girar"><span>${antes[i].trim()}</span><span>${d}</span></span>`).join('');
+    odo.querySelectorAll('.girar').forEach((g, i) => { const a = anim(g, [{ transform: 'translateY(0)' }, { transform: 'translateY(-1.2em)' }], { duration: 420, easing: SPRING, delay: i * 60, fill: 'forwards' }); a.finished.then(() => pintarOdo(dias)); });
+    if (red()) pintarOdo(dias);
+    anim(document.getElementById('llama'), [{ transform: 'scale(1)' }, { transform: 'scale(1.25) translateY(-4px)' }, { transform: 'scale(1)' }], { duration: 420, easing: SPRING });
+  }
+
+  // 12 Calor
+  const calor = document.getElementById('calor'); const op = [0.15, 0.35, 0.6, 1];
+  calor.innerHTML = Array.from({ length: 84 }, (_, i) => `<i style="opacity:${op[(i * 7 + (i >> 2)) % 4]}"></i>`).join('');
+  const ola = () => [...calor.children].forEach((c, i) => { const x = i % 12, y = Math.floor(i / 12); anim(c, [{ opacity: 0, transform: 'scale(0.4)' }], { duration: 240, easing: OUT, delay: (x + y) * 25, fill: 'backwards' }); });
+
+  // 13 FLIP
+  const TXT = ['Enviar informe', 'Llamar al dentista', 'Pagar la luz', 'Comprar regalo'];
+  const lista = document.getElementById('tareas');
+  const flipReset = () => { lista.innerHTML = TXT.map((t) => `<button type="button" class="tarea"><span class="cb"></span><span class="txt">${t}</span></button>`).join(''); lista.querySelectorAll('.tarea').forEach((b) => b.addEventListener('click', () => completar(b))); };
+  async function completar(b) {
+    if (b.classList.contains('hecha')) return;
+    b.classList.add('hecha'); await esperar(red() ? 0 : 260);
+    const antes = new Map([...lista.children].map((e) => [e, e.getBoundingClientRect().top]));
+    lista.appendChild(b);
+    [...lista.children].forEach((e) => { const d = antes.get(e) - e.getBoundingClientRect().top; if (d) anim(e, [{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 320, easing: OUT }); });
+  }
+  flipReset();
+
+  // 14 Sobre
+  const sobre = document.getElementById('sobre'), lleno = document.getElementById('sobre-lleno'), sn = document.getElementById('sobre-num');
+  let gastado = 80000; const fmt = (n) => '$' + n.toLocaleString('es-CL');
+  const sobreReset = () => { gastado = 80000; sobre.classList.remove('pasado'); lleno.style.transform = 'scaleX(0.4)'; sn.textContent = `${fmt(gastado)} de $200.000`; };
+  document.getElementById('sobre-gasto').addEventListener('click', () => {
+    gastado += 60000; lleno.style.transform = `scaleX(${Math.min(gastado / 200000, 1)})`; sn.textContent = `${fmt(gastado)} de $200.000`;
+    if (gastado > 200000) { sobre.querySelector('.alerta').lastChild.textContent = `Te pasaste por ${fmt(gastado - 200000)}`; setTimeout(() => { sobre.classList.add('pasado'); anim(sobre, [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(0)' }], { duration: 400, easing: OUT }); }, red() ? 0 : 320); }
+  });
+
+  // 15 Serie
+  const serieEl = document.getElementById('serie');
+  async function serie() {
+    serieEl.classList.remove('hecha'); await esperar(200); serieEl.classList.add('hecha');
+    anim(serieEl.querySelector('.barrido'), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 320, easing: OUT });
+    anim(serieEl.querySelector('.ck'), [{ transform: 'scale(0.6)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 320, easing: SPRING, delay: 200, fill: 'backwards' });
+  }
+  serieEl.addEventListener('click', serie);
+
+  // 16 Reloj
+  let relojT = null;
+  function reloj() { clearInterval(relojT); let s = 6; const el = document.getElementById('reloj'); el.textContent = '0:06';
+    relojT = setInterval(() => { s--; el.textContent = '0:0' + Math.max(s, 0); if (s > 0 && s <= 3) anim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 320, easing: SPRING }); if (s <= 0) clearInterval(relojT); }, 1000); }
+
+  // 17 Récord
+  function record() { const r = document.getElementById('record');
+    anim(r.querySelector('.destello'), [{ opacity: 1, transform: 'translateX(-60%)' }, { opacity: 0, transform: 'translateX(60%)' }], { duration: 700, easing: OUT });
+    anim(r.querySelector('.onda'), [{ opacity: 0.8, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.18)' }], { duration: 700, easing: OUT, delay: 150 });
+    anim(r.querySelector('b'), [{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 320, easing: SPRING }); }
+
+  const D2 = { giro, press, racha, calor: ola, flip: flipReset, sobre: sobreReset, serie, reloj, record };
+  document.querySelectorAll('[data-repetir2]').forEach((b) => b.addEventListener('click', () => D2[b.dataset.repetir2]()));
+  document.getElementById('repetir-todo').addEventListener('click', () => { giro(); press(); racha(); ola(); serie(); reloj(); record(); });
+  requestAnimationFrame(() => { giro(); ola(); });
 })();
 </script>
 </body>

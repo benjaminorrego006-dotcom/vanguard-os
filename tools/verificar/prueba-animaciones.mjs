@@ -52,7 +52,12 @@ const quietas = (page) => page.waitForFunction(() => document.getAnimations().ev
 // Residuos: compara opacity y transform de cada elemento animado con su reposo.
 function buscarResiduos() {
   const nombre = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + [...el.classList].slice(0, 3).join('.') : '');
-  const visibles = [...window.__animados].filter((el) => el.isConnected && el.getClientRects().length > 0);
+  // Un elemento con una animación infinita en curso (el giro de la órbita) no tiene reposo
+  // mientras gira: se informa aparte y no cuenta como residuo.
+  const infinita = (el) => el.getAnimations().some((a) => a.playState !== 'finished' && a.effect?.getComputedTiming?.().iterations === Infinity);
+  const todos = [...window.__animados].filter((el) => el.isConnected && el.getClientRects().length > 0);
+  const girando = todos.filter(infinita).map(nombre);
+  const visibles = todos.filter((el) => !infinita(el));
   const ahora = visibles.map((el) => { const c = getComputedStyle(el); return { opacity: c.opacity, transform: c.transform }; });
   const st = document.createElement('style');
   st.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
@@ -69,7 +74,7 @@ function buscarResiduos() {
     const fill = a.effect?.getTiming?.().fill;
     if (a.playState === 'finished' && (fill === 'forwards' || fill === 'both') && a.effect.target?.isConnected) residuos.push(`${nombre(a.effect.target)}: animación retenida (fill ${fill})`);
   }
-  return { animados: visibles.length, residuos };
+  return { animados: visibles.length, girando, residuos };
 }
 
 export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_ANIMACIONES, temas = ['color', 'gris'] } = {}) {
@@ -114,6 +119,19 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
         resultados.push({ viewport: vp.nombre, tema, pantalla: 'control: el detector ve 3 de 3 residuos puestos a propósito', animados: control.animados, residuos: [] });
 
         await revisar('Hoy (al cargar)');
+        // Órbita (A1): tras la apertura los 4 anillos giran; el puntaje no.
+        await page.waitForFunction(() => document.querySelectorAll('#hoy-orbita .o-orbita-capa').length === 4 && [...document.querySelectorAll('#hoy-orbita .o-orbita-capa')].every((c) => c.getAnimations().some((a) => a.effect.getComputedTiming().iterations === Infinity)), null, { timeout: 10000 });
+        const giro = await page.evaluate(() => ({ puntajeQuieto: getComputedStyle(document.querySelector('.o-orbita-centro')).transform === 'none' && document.querySelector('.o-orbita-centro').getAnimations().length === 0, sinPuntoEnCero: [...document.querySelectorAll('#hoy-orbita .o-orbita-capa')].filter((c) => c.dataset.pct === '0').every((c) => !c.querySelector('.o-orbita-arco')) }));
+        if (!giro.puntajeQuieto || !giro.sinPuntoEnCero) throw new Error('órbita: ' + JSON.stringify(giro));
+        resultados.push({ viewport: vp.nombre, tema, pantalla: 'Hoy › órbita: 4 anillos girando, puntaje de frente, sin punto en 0', animados: 4, residuos: [] });
+        // Tocar con el puntero: se aplana y entra a Laboratorio, sin residuos al volver.
+        await page.locator('#hoy-orbita').click();
+        await page.waitForFunction(() => window.appRouter.currentView === 'laboratorio');
+        await revisar('Hoy › órbita tocada → Laboratorio');
+        await page.goBack();
+        await page.waitForFunction(() => window.appRouter.currentView === 'dashboard');
+        await page.waitForSelector('#hoy-orbita', { state: 'visible' });
+        await page.evaluate(() => window.__animados.clear());
         for (const vista of ['habitos', 'tareas', 'entrenamiento', 'finanzas', 'dashboard']) {
           await page.locator(`a.nav-item[data-view="${vista}"]`).click();
           await page.waitForFunction((v) => window.appRouter.currentView === v, vista);
@@ -130,6 +148,16 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
           await revisar('Hoy › hoja Agenda del día (cerrada con atrás)');
         } else {
           resultados.push({ viewport: vp.nombre, tema, pantalla: 'Hoy › hoja Agenda del día: no aplica (agenda fija)', animados: 0, residuos: [] });
+          // Actualización (A1): marcar un hábito en la agenda fija anima solo el arco de Hábitos.
+          const check = page.locator('.agenda-check[data-tipo="habito"]').first();
+          if (await check.count()) {
+            await page.evaluate(() => { window.__arcos = []; const o = Element.prototype.animate; window.__origAnim = o; Element.prototype.animate = function (k, op) { if (this.classList?.contains('o-orbita-arco')) window.__arcos.push(this.closest('.o-orbita-capa').dataset.anillo); return o.call(this, k, op); }; });
+            await check.click();
+            await page.waitForFunction(() => window.__arcos.length > 0, null, { timeout: 5000 });
+            const arcos = await page.evaluate(() => { Element.prototype.animate = window.__origAnim; return window.__arcos; });
+            if (arcos.some((a) => a !== '1')) throw new Error('actualización: se animaron arcos que no cambiaron ' + JSON.stringify(arcos));
+            await revisar('Hoy › marcar hábito (solo el arco de Hábitos)');
+          }
         }
       } finally {
         await context.close();
@@ -142,6 +170,42 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
 // js/utils/animar.js por sí solo (A0: todavía ninguna pantalla lo usa; desde A1 se prueba
 // por la interfaz). En los dos modos: el número termina exacto y su valor final está para
 // lectores de pantalla desde el inicio; nada queda residual; con 'reduce' todo es inmediato.
+// Día completo (A1): con puntaje 100 hay ondas y partículas una sola vez por día; luego se
+// quitan solas. Se prueba el componente sobre una órbita de 100 armada en la página real.
+export async function probarDiaCompleto(browser, base) {
+  const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL' });
+  await context.route(/supabase.co/, (r) => r.abort());
+  await context.clock.install({ time: AHORA_FOTO });
+  const page = await context.newPage();
+  const errores = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  try {
+    await page.goto(base);
+    await page.waitForFunction(() => !!window.appRouter);
+    const r = await page.evaluate(async () => {
+      const { montarOrbitaAnimada } = await import('./js/components/orbita-animada.js');
+      localStorage.removeItem('vg-hoy-dia-completo');
+      const armar = () => { const b = document.createElement('button'); b.className = 'o-orbita'; b.dataset.puntaje = '100'; b.style.width = '260px'; b.innerHTML = [1, 2, 3, 4].map((n) => `<span class="o-orbita-capa" data-anillo="${n}" data-pct="100"><svg viewBox="0 0 290 290"></svg></span>`).join(''); document.body.appendChild(b); return b; };
+      const b1 = armar(); const c1 = montarOrbitaAnimada(b1, { modo: 'actualizacion', previa: { pcts: [100, 100, 100, 100], puntaje: 100 } });
+      await new Promise((ok) => setTimeout(ok, 1000));
+      const fiesta = b1.querySelector('.o-orbita-fiesta');
+      const hubo = { ondas: fiesta ? fiesta.querySelectorAll('.o-orbita-onda').length : 0, chispas: fiesta ? fiesta.querySelectorAll('.o-orbita-chispa').length : 0 };
+      await new Promise((ok) => setTimeout(ok, 1500));
+      const quitada = !b1.querySelector('.o-orbita-fiesta');
+      c1.detener(); b1.remove();
+      const b2 = armar(); const c2 = montarOrbitaAnimada(b2, { modo: 'actualizacion', previa: { pcts: [100, 100, 100, 100], puntaje: 100 } });
+      await new Promise((ok) => setTimeout(ok, 1000));
+      const segunda = !!b2.querySelector('.o-orbita-fiesta');
+      c2.detener(); b2.remove();
+      return { ...hubo, quitada, segunda };
+    });
+    const ok = r.ondas === 2 && r.chispas === 20 && r.quitada && !r.segunda && !errores.length;
+    return { ok, ...r, errores };
+  } finally {
+    await context.close();
+  }
+}
+
 export async function probarAyudanteAnimar(browser, base) {
   const salida = {};
   for (const modo of ['no-preference', 'reduce']) {

@@ -443,6 +443,21 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-pop: 1.06;        /* escala al cerrar un anillo */
   --o-stagger: 40ms;    /* desfase entre elementos de una entrada escalonada (js/utils/animar.js) */
   --o-dur-cuenta: 600ms; /* un número que cuenta hasta su valor (js/utils/animar.js) */
+  /* Órbita de Hoy (js/components/orbita-animada.js) */
+  --o-dur-anillo: 700ms;        /* un arco que se llena */
+  --o-anillo-desfase: 90ms;     /* entre un anillo y el siguiente (de afuera hacia adentro) */
+  --o-pop-num: 1.12;            /* rebote del puntaje al cambiar */
+  --o-orbita-perspectiva: 900px;
+  --o-dur-giro-espera: 1.5s;    /* tras la apertura, antes de empezar a girar */
+  --o-dur-giro-inclinar: 1.2s;  /* de plano a inclinado */
+  --o-giro-1: rotateX(68deg);                 --o-dur-giro-1: 18s; /* exterior */
+  --o-giro-2: rotateY(62deg);                 --o-dur-giro-2: 14s; /* segundo (sentido contrario) */
+  --o-giro-3: rotateX(-55deg) rotateY(30deg); --o-dur-giro-3: 22s; /* tercero */
+  --o-giro-4: rotateY(-48deg) rotateX(20deg); --o-dur-giro-4: 16s; /* interior (sentido contrario) */
+  --o-dur-celebra: 900ms;       /* ondas y partículas del día completo */
+  --o-celebra-acelera: 3;       /* el giro va 3 veces más rápido… */
+  --o-dur-celebra-giro: 2s;     /* …durante este tiempo */
+  --o-chispa: 8px;              /* partícula del día completo */
   --o-disabled: 0.45;   /* opacidad de un control deshabilitado */
 }
 
@@ -454,6 +469,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
     --o-move: 0px; --o-move-sheet: 0px; --o-move-out: 0px;
     --o-press: 1; --o-pop: 1;
     --o-stagger: 0ms; --o-dur-cuenta: 0ms;
+    --o-dur-anillo: 0ms; --o-anillo-desfase: 0ms; --o-pop-num: 1; --o-dur-celebra: 0ms; --o-celebra-acelera: 1;
   }
 }
 
