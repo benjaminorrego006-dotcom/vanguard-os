@@ -9,6 +9,13 @@
 - ESLint `no-undef` limpio.
 - **Falla de los botones de rango: no se reprodujo** con más de 1,6 GB libres, así que su causa **no quedó demostrada**. Las dos veces que se vio había entre 300 y 660 MB libres.
 - **Hipótesis:** un repintado lento de Laboratorio se cuela. El `refresh` de `js/views/laboratorio.js` no descarta un repintado viejo que termina después de uno nuevo. Se comprueba con su propia prueba (doble toque rápido) antes de arreglarla, en un commit aparte.
+- **Pendientes (7-12-2026), detenidos por cambio de prioridad; el trabajo a medias está en la rama `wip-repintado-lab` (commit WIP, con push):**
+  1. **Arreglo del repintado de Laboratorio.** La falla ya se demostró con su prueba (`tools/verificar/prueba-lab-repintado.mjs`: toques rápidos con la CPU ×6). Sin el arreglo, **2 de 11 pares mezclados en 2 corridas**: Finanzas→Hábitos y Tareas→Entreno quedan con el módulo del segundo toque marcado, pero con las pestañas y el contenido del primero, y la dona sin dibujar. El arreglo ya está escrito en esa rama, pero **sin verificar**: `refresh` numerado con `guardiaVista`, `renderLaboratorio` lee módulo y pestaña una sola vez y `CACHE_NAME` v378. Para cerrarlo faltan:
+     - las 5 corridas de la prueba (solo se hizo 1: 0 mezcladas);
+     - comprobar que la foto de Laboratorio sigue idéntica;
+     - ESLint (dio limpio con el arreglo).
+     Después va el commit en `rediseno-orbita`, con su push.
+  2. **Arreglo de la foto** (`foto-laboratorio.mjs`): que cada acción espere el estado concreto que debe dejar (no «cualquier cambio + 250 ms quieto») y que falle en ese paso si no llega. Después, 3 corridas y su commit. Sin empezar.
 - **Este PC no tenía Node.** Se instaló Node v26.13.1 portable (SHA-256 verificado) y, en `tools/verificar`, Playwright 1.65.0 y Chromium (`npm ci` + `npx playwright install chromium`).
 
 ---
