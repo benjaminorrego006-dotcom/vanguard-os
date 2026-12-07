@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ir } from './foto-finanzas.mjs';
 import { instalarStub } from './supabase-stub.mjs';
-import { medirTarjeta } from './medir-tarjeta.mjs';
+import { medirTarjeta, contrasteInterruptores } from './medir-tarjeta.mjs';
 
 const VIEWPORTS = [
   { nombre: '390', width: 390, height: 844 },
@@ -76,34 +76,6 @@ const interruptorAhora = (page, tipo) => page.evaluate((t) => {
     hora: hora ? { valor: hora.value, deshabilitada: hora.disabled } : null
   };
 }, tipo);
-
-// Contraste de lo que no es texto en cada interruptor (WCAG 1.4.11, 3:1): el borde
-// o el relleno de la pista contra la tarjeta, y la perilla contra el relleno.
-const contrasteInterruptores = (page) => page.evaluate(() => {
-  const rgba = (s) => { const m = s.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
-  const sobre = (c, f) => ({ r: c.r * c.a + f.r * (1 - c.a), g: c.g * c.a + f.g * (1 - c.a), b: c.b * c.a + f.b * (1 - c.a), a: 1 });
-  const lum = (c) => { const t = [c.r, c.g, c.b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]; };
-  const razon = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  const sonda = document.createElement('span'); sonda.style.color = 'var(--o-bg)'; document.body.appendChild(sonda);
-  const base = rgba(getComputedStyle(sonda).color); sonda.remove();
-  const detras = (el) => { const capas = []; for (let e = el.parentElement; e; e = e.parentElement) { const bg = rgba(getComputedStyle(e).backgroundColor); if (bg.a > 0) capas.unshift(bg); if (bg.a === 1) break; } let f = base; for (const c of capas) f = sobre(c, f); return f; };
-  return [...document.querySelectorAll('.o-cfg-rec-activo')].map((sw) => {
-    const pista = sw.querySelector('.o-switch-pista'); const perilla = sw.querySelector('.o-switch-perilla');
-    const cp = getComputedStyle(pista);
-    const fondo = detras(pista);
-    const borde = sobre(rgba(cp.borderTopColor), fondo);
-    const grad = cp.backgroundImage.startsWith('linear-gradient') ? cp.backgroundImage.match(/rgba?\([^)]*\)/g) : null;
-    const rellenos = (grad ? grad.map(rgba) : [rgba(cp.backgroundColor)]).map((c) => sobre(c, fondo));
-    const colorPerilla = sobre(rgba(getComputedStyle(perilla).backgroundColor), rellenos[0]);
-    return {
-      tipo: sw.dataset.tipo, activo: sw.getAttribute('aria-checked') === 'true',
-      borde: Math.round(razon(borde, fondo) * 100) / 100,
-      relleno: Math.round(Math.min(...rellenos.map((c) => razon(c, fondo))) * 100) / 100,
-      perilla: Math.round(Math.min(...rellenos.map((c) => razon(sobre(rgba(getComputedStyle(perilla).backgroundColor), c), c))) * 100) / 100,
-      _: colorPerilla.r >= 0
-    };
-  }).map(({ _, ...x }) => x);
-});
 
 // Simula el service worker, la suscripción push y (si hace falta) el permiso, sin red.
 function simularPush(cfg) {
@@ -196,14 +168,14 @@ async function ejecutar(browser, base, salida, { fallasContraste }, marca) {
       const clave = `${tema} ${vp.nombre}`;
       const apagados = await Promise.all(TIPOS.map((t) => interruptor(page, t)));
       const m1 = await medirTarjeta(page, TARJETA, fallasContraste, path.join(salida, `interruptores-apagados-${tema}-${vp.nombre}.png`));
-      const noTexto1 = await contrasteInterruptores(page);
+      const noTexto1 = await contrasteInterruptores(page, '.o-cfg-rec-activo');
       for (const tipo of ['tareas', 'cobros']) {
         await page.locator(`.o-cfg-rec-activo[data-tipo="${tipo}"]`).click();
         await page.waitForSelector(`.o-cfg-rec-activo[data-tipo="${tipo}"][aria-checked="true"]`);
       }
       const encendidos = await Promise.all(TIPOS.map((t) => interruptor(page, t)));
       const m2 = await medirTarjeta(page, TARJETA, fallasContraste, path.join(salida, `interruptores-mezcla-${tema}-${vp.nombre}.png`));
-      const noTexto2 = await contrasteInterruptores(page);
+      const noTexto2 = await contrasteInterruptores(page, '.o-cfg-rec-activo');
       r.interruptores[clave] = { apagados, encendidos, medicion: [m1, m2], noTexto: [...noTexto1, ...noTexto2] };
     } finally { await context.close(); }
   }

@@ -50,3 +50,31 @@ export async function medirTarjeta(page, contenedor, fallasContraste, captura) {
   await page.evaluate(() => document.querySelector('[data-verif]')?.removeAttribute('data-verif'));
   return { contraste, chicos, foco: { esperados, vistos: vistos.length, sinFoco: vistos.filter((v) => !v.ok).map((v) => v.nom) } };
 }
+
+// Contraste de lo que no es texto en cada interruptor (WCAG 1.4.11, 3:1): el borde
+// o el relleno de la pista contra la tarjeta, y la perilla contra el relleno.
+export const contrasteInterruptores = (page, selector = '.o-switch') => page.evaluate((sel) => {
+  const rgba = (s) => { const m = s.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+  const sobre = (c, f) => ({ r: c.r * c.a + f.r * (1 - c.a), g: c.g * c.a + f.g * (1 - c.a), b: c.b * c.a + f.b * (1 - c.a), a: 1 });
+  const lum = (c) => { const t = [c.r, c.g, c.b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]; };
+  const razon = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const sonda = document.createElement('span'); sonda.style.color = 'var(--o-bg)'; document.body.appendChild(sonda);
+  const base = rgba(getComputedStyle(sonda).color); sonda.remove();
+  const detras = (el) => { const capas = []; for (let e = el.parentElement; e; e = e.parentElement) { const bg = rgba(getComputedStyle(e).backgroundColor); if (bg.a > 0) capas.unshift(bg); if (bg.a === 1) break; } let f = base; for (const c of capas) f = sobre(c, f); return f; };
+  return [...document.querySelectorAll(sel)].map((sw) => {
+    const pista = sw.querySelector('.o-switch-pista'); const perilla = sw.querySelector('.o-switch-perilla');
+    const cp = getComputedStyle(pista);
+    const fondo = detras(pista);
+    const borde = sobre(rgba(cp.borderTopColor), fondo);
+    const grad = cp.backgroundImage.startsWith('linear-gradient') ? cp.backgroundImage.match(/rgba?\([^)]*\)/g) : null;
+    const rellenos = (grad ? grad.map(rgba) : [rgba(cp.backgroundColor)]).map((c) => sobre(c, fondo));
+    const colorPerilla = sobre(rgba(getComputedStyle(perilla).backgroundColor), rellenos[0]);
+    return {
+      tipo: sw.dataset.tipo || sw.id, activo: sw.getAttribute('aria-checked') === 'true',
+      borde: Math.round(razon(borde, fondo) * 100) / 100,
+      relleno: Math.round(Math.min(...rellenos.map((c) => razon(c, fondo))) * 100) / 100,
+      perilla: Math.round(Math.min(...rellenos.map((c) => razon(sobre(rgba(getComputedStyle(perilla).backgroundColor), c), c))) * 100) / 100,
+      _: colorPerilla.r >= 0
+    };
+  }).map(({ _, ...x }) => x);
+}, selector);

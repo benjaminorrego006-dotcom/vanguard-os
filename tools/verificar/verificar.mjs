@@ -32,6 +32,7 @@ import { probarRespaldos } from './prueba-respaldos.mjs';
 import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
+import { probarDatos } from './prueba-datos.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -1671,10 +1672,61 @@ async function main() {
     afirmar(/Avisos desactivados en este dispositivo/.test(f.desactivar.aviso) && f.desactivar.seccion.estado === 'desactivado' && f.desactivar.simulado.push.join() === 'subscribe,unsubscribe' && !f.desactivar.simulado.activa, `desactivar: ${JSON.stringify(f.desactivar)}`);
   });
 
+  await prueba('Configuración › Reportes de errores, Datos de prueba y Datos · interruptor, botones rojos con ícono y texto, y cancelar (Escape, atrás, tocar fuera) sin cargar ni borrar nada', async () => {
+    // Solo en contextos limpios con datos de demostración; Supabase es el stub y Sentry se simula con un DSN «.invalid». Nada sale a una red.
+    const r = await probarDatos(browser, BASE, path.join(SALIDA, 'datos'), { fallasContraste });
+    fs.writeFileSync(path.join(SALIDA, 'datos-resultado.json'), JSON.stringify(r, null, 2) + '\n');
+    afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
+    afirmar(r.externas.length === 0, `hubo ${r.externas.length} peticiones fuera del servidor local: ${r.externas[0]}`);
+    const medido = (clave, nombre, m, controles) => {
+      afirmar(m.contraste.length === 0, `${clave} ${nombre}: «${m.contraste[0]?.texto}» ${m.contraste[0]?.q}:1`);
+      afirmar(m.chicos.length === 0, `${clave} ${nombre}: objetivos bajo 44 px: ${m.chicos.slice(0, 3).join(', ')}`);
+      afirmar(m.foco.esperados === controles && m.foco.vistos === controles && m.foco.sinFoco.length === 0, `${clave} ${nombre}: foco del teclado ${JSON.stringify(m.foco)}`);
+    };
+    for (const [clave, e] of Object.entries(r.estados)) {
+      // Reportes de errores: el interruptor y su enlace.
+      medido(clave, 'Reportes de errores', e.reportes, 2);
+      afirmar(e.reportesEstado.role === 'switch' && e.reportesEstado.aria === 'true' && e.reportesEstado.alto >= 44, `${clave}: interruptor de reportes ${JSON.stringify(e.reportesEstado)}`);
+      for (const n of e.reportesInterruptor) afirmar(Math.max(n.borde, n.relleno) >= 3 && n.perilla >= 3, `${clave}: contraste del interruptor de reportes ${JSON.stringify(n)}`);
+      // Lo rojo lleva ícono y texto, no solo color; los demás botones son secundarios.
+      for (const [nombre, tarjeta, texto] of [['Datos de prueba', e.demo, 'Cargar datos de demostración'], ['Datos', e.borrar, 'Borrar todos los datos']]) {
+        medido(clave, nombre, tarjeta, 1);
+        afirmar(tarjeta.boton.clase.includes('o-btn--alerta') && tarjeta.boton.icono && tarjeta.boton.texto === texto && !tarjeta.boton.deshabilitado, `${clave} ${nombre}: botón ${JSON.stringify(tarjeta.boton)}`);
+      }
+      // Con sesión iniciada «Cargar demostración» queda deshabilitado, secundario y sin cargar nada.
+      medido(clave, 'Datos de prueba con sesión', e.demoConSesion, 0);
+      const s = e.demoConSesion.boton;
+      afirmar(s.deshabilitado && s.texto === 'Cierra sesión para usar datos de prueba' && s.clase.includes('o-btn--secundario') && !s.clase.includes('o-btn--alerta') && e.demoConSesion.datos.sesiones === 0, `${clave}: con sesión ${JSON.stringify(s)}`);
+      afirmar(e.reportesAusente === 0, `${clave}: sin DSN no debe haber sección de reportes`);
+    }
+    // El interruptor de reportes: toque, clic y Espacio, y lo que guarda (vg_error_reporting = 'off' apagado; ausente = encendido).
+    const rep = r.reportes;
+    afirmar(rep.inicio.aria === 'true' && rep.inicio.guardado === null && rep.enlace === 'privacidad.html', `reportes al inicio: ${JSON.stringify(rep.inicio)} ${rep.enlace}`);
+    afirmar(rep.clic.aviso === 'Reportes de errores desactivados' && rep.clic.aria === 'false' && rep.clic.guardado === 'off', `reportes, clic: ${JSON.stringify(rep.clic)}`);
+    afirmar(rep.espacio.aviso === 'Reportes de errores activados' && rep.espacio.aria === 'true' && rep.espacio.guardado === null, `reportes, Espacio: ${JSON.stringify(rep.espacio)}`);
+    afirmar(rep.toque.aviso === 'Reportes de errores desactivados' && rep.toque.aria === 'false' && rep.toque.guardado === 'off', `reportes, toque: ${JSON.stringify(rep.toque)}`);
+    // Cargar demostración: cancelar de cualquier forma no carga nada ni recarga la página, y el botón queda como estaba.
+    afirmar(r.demo.antes.sesiones === 0 && r.demo.antes.rutinas === 0, `el dispositivo de la prueba no estaba limpio: ${JSON.stringify(r.demo.antes)}`);
+    for (const [como, c] of Object.entries(r.demo.cancelar)) {
+      afirmar(c.dialogo.titulo === 'Cargar datos de demostración' && c.dialogo.verbo === 'Cargar datos' && c.dialogo.rojo, `demostración, ${como}: diálogo ${JSON.stringify(c.dialogo)}`);
+      afirmar(JSON.stringify(c.datos) === JSON.stringify(r.demo.antes) && !c.recargo && !c.avisoCargado, `demostración, ${como}: cargó o recargó: ${JSON.stringify(c)}`);
+      afirmar(c.boton.texto === 'Cargar datos de demostración' && c.boton.icono && !c.boton.deshabilitado, `demostración, ${como}: el botón cambió ${JSON.stringify(c.boton)}`);
+    }
+    afirmar(Object.keys(r.demo.cancelar).join() === 'Escape,atras,tocar fuera,botón Cancelar', `formas de cancelar probadas: ${Object.keys(r.demo.cancelar)}`);
+    // Borrar todos los datos: cancelar (Escape, atrás, tocar fuera o el botón) no borra nada; confirmar sí.
+    afirmar(r.borrar.antes.sesiones > 0 && r.borrar.antes.rutinas > 0 && r.borrar.antes.habitos > 0, `sin datos de demostración antes de borrar: ${JSON.stringify(r.borrar.antes)}`);
+    for (const [como, c] of Object.entries(r.borrar.cancelar)) {
+      afirmar(c.dialogo.titulo === '¿Borrar todos los datos?' && c.dialogo.verbo === 'Borrar todo' && c.dialogo.rojo, `borrar, ${como}: diálogo ${JSON.stringify(c.dialogo)}`);
+      afirmar(JSON.stringify(c.datos) === JSON.stringify(r.borrar.antes) && !c.recargo, `borrar, ${como}: borró o recargó: ${JSON.stringify(c)}`);
+    }
+    afirmar(Object.keys(r.borrar.cancelar).join() === 'Escape,atras,tocar fuera,botón Cancelar', `formas de cancelar probadas: ${Object.keys(r.borrar.cancelar)}`);
+    afirmar(r.borrar.dialogo.rojo && r.borrar.despues.recargo && r.borrar.despues.bienvenida === 1 && r.borrar.despues.datos.sesiones === 0 && r.borrar.despues.datos.rutinas === 0 && r.borrar.despues.datos.habitos === 0, `confirmar el borrado: ${JSON.stringify(r.borrar.despues)}`);
+  });
+
   await prueba('Configuración · grupos y tarjetas Órbita: orden de las secciones, 44 px y contraste AA en lo migrado (color y sobrio, 3 anchos)', async () => {
     // Lo ya migrado a Órbita. Cada commit de la Fase 10a suma sus secciones
     // aquí; las que siguen en MK III todavía no se miden.
-    const MIGRADAS = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Acerca de'];
+    const MIGRADAS = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Reportes de errores', 'Datos de prueba', 'Datos', 'Acerca de'];
     const GRUPOS = ['Cuenta y respaldos', 'Preferencias', 'Seguridad y privacidad', 'Datos'];
     const ORDEN = ['Cuenta', 'Respaldos', 'Apariencia', 'Recordatorios', 'Perfil', 'Entrenamiento', 'Presupuesto', 'Seguridad', 'Datos de prueba', 'Datos', 'Acerca de'];
     try {

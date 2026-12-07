@@ -21,7 +21,7 @@ import { guardiaVista } from '../core/vista-activa.js';
 import { isErrorTrackingConfigured, isErrorReportingEnabled, setErrorReportingEnabled } from '../core/error-tracking.js';
 import { formatNumero } from '../utils/numero.js';
 import { temaActual, aplicarTema } from '../utils/tema.js';
-import { oIcono } from '../components/orbita.js';
+import { oIcono, oInterruptor, montarInterruptor, interruptorActivo } from '../components/orbita.js';
 
 const NIVEL_LABELS = { 'menos-1': 'Menos de 1 año', '1-3': '1 a 3 años', 'mas-3': 'Más de 3 años' };
 
@@ -39,8 +39,8 @@ function seccion(titulo, subtitulo, contenidoHtml) {
 // Un grupo de secciones con su rótulo (Fase 10a: mismo orden de siempre).
 const grupoAbre = (id, rotulo) => `<section class="o-cfg-grupo" aria-labelledby="${id}"><h2 class="o-rotulo" id="${id}" data-foto="cfg-grupo">${rotulo}</h2>`;
 
-// Secundario: recto y con borde, mismas medidas que el principal (4.3).
-const btnSecundario = (id, texto) => `<button id="${id}" type="button" class="btn-secundario tappable">${escapeHtml(texto)}</button>`;
+// Acción destructiva (Fase 10a): rojo de alerta con ícono y texto, nunca solo color.
+const btnAlerta = (id, texto) => `<button id="${id}" type="button" class="o-btn o-btn--alerta o-btn--bloque">${oIcono('alerta')}${escapeHtml(texto)}</button>`;
 
 export async function render() {
   const [profile, nivel, restTimerSecs, rule, diasDesdeBackup, estadoAlmacenamiento, authSession, estadoSync, resumenFotos, estadoAvisos] = await Promise.all([
@@ -193,11 +193,8 @@ export async function render() {
         <div id="cfg-pin-container">${renderPinSecuritySection()}</div>
       `)}
 
-      ${isErrorTrackingConfigured() ? seccion('Reportes de errores', 'Si la app falla, envía un aviso técnico automático (el mensaje del error y el tipo de dispositivo y navegador) para poder arreglarlo. A propósito no incluye el contenido de tus datos ni tu email. <a href="privacidad.html" style="color: var(--accent-primary-t);">Más info</a>', `
-        <label for="cfg-error-reporting" style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; color: var(--text-primary);">
-          <input type="checkbox" id="cfg-error-reporting" ${isErrorReportingEnabled() ? 'checked' : ''} style="width: 20px; height: 20px; flex-shrink: 0;">
-          Enviar reportes de errores
-        </label>
+      ${isErrorTrackingConfigured() ? seccion('Reportes de errores', 'Si la app falla, envía un aviso técnico automático (el mensaje del error y el tipo de dispositivo y navegador) para poder arreglarlo. A propósito no incluye el contenido de tus datos ni tu email. <a href="privacidad.html" class="o-cfg-enlace">Más info</a>', `
+        ${oInterruptor({ id: 'cfg-error-reporting', activo: isErrorReportingEnabled(), nombre: 'Enviar reportes de errores' })}
       `) : ''}
 
       </section>
@@ -205,11 +202,11 @@ export async function render() {
       ${grupoAbre('cfg-g-datos', 'Datos')}
       ${seccion('Datos de prueba', 'Carga unos 60 días de datos de ejemplo en los 4 módulos para ver la app funcionando. Borra todo lo que haya en este dispositivo.', authSession?.user
         // Con sesión de Supabase, los datos de ejemplo se subirían a la sync.
-        ? `<button id="btn-cfg-demo" type="button" class="btn-secundario" disabled>Cierra sesión para usar datos de prueba</button>`
-        : btnSecundario('btn-cfg-demo', 'Cargar datos de demostración'))}
+        ? `<button id="btn-cfg-demo" type="button" class="o-btn o-btn--secundario o-btn--bloque" disabled>Cierra sesión para usar datos de prueba</button>`
+        : btnAlerta('btn-cfg-demo', 'Cargar datos de demostración'))}
 
       ${seccion('Datos', 'Elimina todo lo guardado en este dispositivo. Esta acción no se puede deshacer — exporta un respaldo antes si no estás seguro.', `
-        <button id="btn-cfg-wipe" type="button" class="btn-secundario peligro tappable">Borrar todos los datos</button>
+        ${btnAlerta('btn-cfg-wipe', 'Borrar todos los datos')}
       `)}
 
       </section>
@@ -308,10 +305,16 @@ export function mountListeners() {
     Toast('Regla actualizada', 'success');
   });
 
-  document.getElementById('cfg-error-reporting')?.addEventListener('change', (e) => {
-    setErrorReportingEnabled(e.target.checked);
-    Toast(e.target.checked ? 'Reportes de errores activados' : 'Reportes de errores desactivados', 'success');
-  });
+  // Reportes de errores: un interruptor (role="switch"); el estado vive en aria-checked.
+  const swReportes = document.getElementById('cfg-error-reporting');
+  if (swReportes) {
+    montarInterruptor(swReportes);
+    swReportes.addEventListener('change', () => {
+      const activo = interruptorActivo(swReportes);
+      setErrorReportingEnabled(activo);
+      Toast(activo ? 'Reportes de errores activados' : 'Reportes de errores desactivados', 'success');
+    });
+  }
 
   document.getElementById('btn-cfg-export')?.addEventListener('click', () => exportAllData());
 
@@ -344,6 +347,7 @@ export function mountListeners() {
   // importa recién acá (arrastra el generador y el catálogo de ejercicios).
   const btnDemo = document.getElementById('btn-cfg-demo');
   if (btnDemo && !btnDemo.disabled) {
+    const contenidoDelBoton = btnDemo.innerHTML; // con su ícono, para devolverlo si la carga falla
     btnDemo.addEventListener('click', async () => {
       const confirmado = await ConfirmDialog(
         'Cargar datos de demostración',
@@ -364,7 +368,7 @@ export function mountListeners() {
         console.error('No se pudieron cargar los datos de demostración:', err);
         Toast('No se pudieron cargar los datos de demostración', 'error');
         btnDemo.disabled = false;
-        btnDemo.textContent = 'Cargar datos de demostración';
+        btnDemo.innerHTML = contenidoDelBoton;
       }
     });
   }
