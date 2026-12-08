@@ -23,6 +23,10 @@
   letter-spacing: var(--o-ls-label); text-transform: uppercase; color: var(--o-text-2);
 }
 .o-num { font-family: var(--o-font-num); font-variant-numeric: tabular-nums; }
+/* Odómetro (js/utils/animar.js odometro): una columna por dígito mientras sube. */
+.o-odo { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; }
+.o-odo > span { display: inline-block; }
+.o-odo > .o-odo-sale { position: absolute; left: 0; top: 0; }
 
 /* Texto solo para lectores de pantalla (p. ej., el valor final de un número que
    cuenta: js/utils/animar.js). Fuera de la vista sin ocupar lugar. */

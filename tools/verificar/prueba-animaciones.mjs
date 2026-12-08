@@ -460,6 +460,63 @@ export async function probarGenerales(browser, base) {
   return salida;
 }
 
+// A3 · Hábitos, con movimiento normal (390 color y 1440 sobrio): las filas entran
+// escalonadas al llegar; marcar un hábito hoy anima su check y, si la racha crece, el
+// número sube como odómetro y la llama rebota; al abrir un hábito sus días aparecen en
+// ola. Al terminar: el texto de la racha es el de siempre y no queda ningún residuo.
+export async function probarHabitos(browser, base) {
+  const salida = {};
+  for (const [vp, tema] of [[{ nombre: '390', width: 390, height: 844 }, 'color'], [{ nombre: '1440', width: 1440, height: 900 }, 'gris']]) {
+    const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+    await context.route(/supabase\.co/, (r) => r.abort());
+    await context.clock.install({ time: AHORA_FOTO });
+    await context.addInitScript(registrarAnimados);
+    const page = await context.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    const animadosCon = (sel) => page.evaluate((s2) => [...window.__animados].filter((el) => el.isConnected && el.matches(s2)).length, sel);
+    try {
+      await prepararEscenario(page, base);
+      await page.evaluate((t) => { localStorage.setItem('vg-tema', t); location.hash = 'dashboard'; }, tema);
+      await page.reload();
+      await page.waitForSelector('#hoy-orbita');
+      await page.evaluate(() => window.__animados.clear());
+      await page.locator('a.nav-item[data-view="habitos"]').click();
+      await page.waitForSelector('.o-hab-fila');
+      await quietas(page);
+      const filas = await animadosCon('.o-hab-fila');
+      // Marcar el primer hábito sin marcar hoy.
+      const check = page.locator('.day-toggle-hoy[aria-pressed="false"]').first();
+      const id = await check.getAttribute('data-id');
+      const rachaAntes = await page.evaluate((i) => document.querySelector(`.o-hab-fila[data-id="${i}"] small`).textContent, id);
+      await page.evaluate(() => { window.__odo = 0; new MutationObserver((m) => m.forEach((r) => r.addedNodes.forEach((n) => { if (n.classList?.contains('o-odo')) window.__odo++; }))).observe(document.body, { childList: true, subtree: true }); window.__animados.clear(); });
+      await check.click();
+      await page.waitForFunction((i) => document.querySelector(`.day-toggle-hoy[data-id="${i}"]`)?.getAttribute('aria-pressed') === 'true', id);
+      await page.waitForTimeout(100);
+      await quietas(page);
+      const marca = await page.evaluate((i) => ({
+        check: [...window.__animados].some((el) => el.isConnected && el.matches(`.day-toggle-hoy[data-id="${i}"]`)),
+        odo: window.__odo,
+        quedanColumnas: document.querySelectorAll('.o-odo').length,
+        racha: document.querySelector(`.o-hab-fila[data-id="${i}"] small`).textContent
+      }), id);
+      marca.rachaAntes = rachaAntes;
+      const residuosMarca = (await page.evaluate(buscarResiduos)).residuos;
+      // Abrir el hábito: sus días en ola.
+      await page.evaluate(() => window.__animados.clear());
+      await page.locator(`.habito-row[data-id="${id}"]`).click();
+      await page.waitForSelector('.o-hab-franja .o-hab-celda');
+      await quietas(page);
+      const celdas = await animadosCon('.o-hab-franja .o-hab-celda');
+      const residuosDetalle = (await page.evaluate(buscarResiduos)).residuos;
+      salida[`${vp.nombre} ${tema}`] = { filas, marca, celdas, residuos: [...residuosMarca, ...residuosDetalle], errores };
+    } finally {
+      await context.close();
+    }
+  }
+  return salida;
+}
+
 export async function probarAyudanteAnimar(browser, base) {
   const salida = {};
   for (const modo of ['no-preference', 'reduce']) {

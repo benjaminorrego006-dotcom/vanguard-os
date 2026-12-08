@@ -136,3 +136,69 @@ export function pop(el, { escala = '--o-pop', duracion = '--o-dur-4', curva = '-
   );
   return terminada(anim);
 }
+
+// --- Paso A3 (Hábitos) en adelante -------------------------------------------------
+
+// Check al marcar: la caja crece de --o-check-desde a 1 y el ✓ aparece con escala
+// (--o-check-ico-desde → 1), con el resorte. Keyframes implícitos: nada queda residual.
+export function marcarCheck(boton) {
+  if (!boton || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-2');
+  if (!dur) return Promise.resolve();
+  const easing = leerToken('--o-ease-spring') || 'ease-out';
+  const caja = parseFloat(leerToken('--o-check-desde')) || 1;
+  const ico = parseFloat(leerToken('--o-check-ico-desde')) || 1;
+  const anims = [boton.animate([{ transform: `scale(${caja})` }], { duration: dur, easing })];
+  const svg = boton.querySelector('svg');
+  if (svg) anims.push(svg.animate([{ opacity: 0, transform: `scale(${ico})` }], { duration: dur, easing }));
+  return Promise.all(anims.map(terminada));
+}
+
+// Ola: cada elemento aparece (opacity) desde --o-ola-escala, uno tras otro con
+// --o-stagger de desfase (de izquierda a derecha, en el orden recibido).
+export function entradaOla(elementos, { max = 60 } = {}) {
+  if (movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-3');
+  if (!dur) return Promise.resolve();
+  const desfase = leerMs('--o-stagger');
+  const escala = parseFloat(leerToken('--o-ola-escala')) || 1;
+  const easing = leerToken('--o-ease-out') || 'ease-out';
+  const anims = [...elementos].slice(0, max).map((el, i) => el.animate(
+    [{ opacity: 0, transform: `scale(${escala})` }],
+    { duration: dur, easing, delay: i * desfase, fill: 'backwards' }
+  ));
+  return Promise.all(anims.map(terminada));
+}
+
+// Odómetro: el número pasa de `desde` a `hasta` y cada dígito que cambia sube (el
+// viejo sale hacia arriba y el nuevo entra desde abajo), con el resorte. Mientras
+// dura, el texto queda en columnas (.o-odo); al terminar vuelve a ser texto plano
+// con el valor final. Lectores de pantalla: el contenedor lleva su propio rótulo.
+export function odometro(el, desde, hasta) {
+  if (!el) return Promise.resolve();
+  const final = String(hasta);
+  if (movimientoReducido() || String(desde) === final) { el.textContent = final; return Promise.resolve(); }
+  const dur = leerMs('--o-dur-4');
+  if (!dur) { el.textContent = final; return Promise.resolve(); }
+  const easing = leerToken('--o-ease-spring') || 'ease-out';
+  const viejo = String(desde).padStart(final.length, ' ');
+  el.textContent = '';
+  const anims = [];
+  [...final].forEach((d, i) => {
+    const col = document.createElement('span');
+    col.className = 'o-odo';
+    const nuevo = document.createElement('span');
+    nuevo.textContent = d;
+    col.appendChild(nuevo);
+    el.appendChild(col);
+    const antes = viejo[i];
+    if (antes === d) return;
+    const sale = document.createElement('span');
+    sale.className = 'o-odo-sale';
+    sale.textContent = antes.trim();
+    col.appendChild(sale);
+    anims.push(nuevo.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: dur, easing, delay: i * leerMs('--o-stagger') }));
+    anims.push(sale.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], { duration: dur, easing, delay: i * leerMs('--o-stagger'), fill: 'both' }));
+  });
+  return Promise.all(anims.map(terminada)).then(() => { el.textContent = final; });
+}

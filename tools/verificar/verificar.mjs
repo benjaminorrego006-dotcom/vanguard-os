@@ -33,7 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
-import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales } from './prueba-animaciones.mjs';
+import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -1928,6 +1928,19 @@ async function main() {
       afirmar(Math.abs(encendido.derecha - apagado.izquierda) <= 1, `${vp}: la perilla encendida no quedó simétrica ${JSON.stringify(x.interruptor)}`);
       afirmar(x.hundido && x.hundido !== 'none', `${vp}: el chip no se hundió (${x.hundido})`);
       afirmar(x.residuos.length === 0, `${vp}: residuos ${x.residuos.join(' | ')}`);
+    }
+  });
+
+  await prueba('Animaciones · A3 Hábitos: filas escalonadas, check que rebota, racha en odómetro, días del detalle en ola, sin residuos (390 color, 1440 sobrio)', async () => {
+    const r = await probarHabitos(browser, BASE);
+    for (const [k, x] of Object.entries(r)) {
+      afirmar(x.errores.length === 0, `${k}: error ${x.errores[0]}`);
+      afirmar(x.filas >= 1, `${k}: las filas no entraron escalonadas`);
+      afirmar(x.marca.check, `${k}: el check no se animó al marcar`);
+      afirmar(x.marca.quedanColumnas === 0, `${k}: quedaron columnas del odómetro`);
+      afirmar(x.marca.racha === x.marca.rachaAntes || x.marca.odo >= 1, `${k}: la racha cambió sin odómetro ${JSON.stringify(x.marca)}`);
+      afirmar(x.celdas >= 1, `${k}: los días del detalle no aparecieron en ola`);
+      afirmar(x.residuos.length === 0, `${k}: residuos ${x.residuos.join(' | ')}`);
     }
   });
 

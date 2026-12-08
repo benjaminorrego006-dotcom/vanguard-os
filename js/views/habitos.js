@@ -22,6 +22,7 @@ import { habitoDiaAplicable, habitoCumplidoEnFecha } from '../utils/habito-dias.
 import { oIcono, oAnillo, oVacio, oHoja, abrirHoja, cerrarHoja, montarHoja } from '../components/orbita.js';
 import { esperarSalidaDeModal } from '../core/history.js';
 import { oListaDetalle, oListaDetalleCab, crearListaDetalle } from '../components/lista-detalle.js';
+import { entradaEscalonada, entradaOla, marcarCheck, odometro, pop } from '../utils/animar.js';
 
 // Guardia de la navegación con que se montó esta vista (core/vista-activa.js):
 // un repintado que termina después de cambiar de vista no escribe encima.
@@ -101,6 +102,12 @@ function textoRacha(racha, semanal) {
   if (semanal) return `${n} ${n === 1 ? 'semana seguida' : 'semanas seguidas'}`;
   return `${n} ${n === 1 ? 'día seguido' : 'días seguidos'}`;
 }
+// El mismo texto, con el número aparte (odómetro al marcar, animaciones A3).
+function textoRachaHtml(racha, semanal) {
+  const texto = escapeHtml(textoRacha(racha, semanal));
+  // Un solo elemento (la fila es flex): el espacio entre número y texto no cambia.
+  return racha.actual > 0 ? `<span>${texto.replace(/^\d+/, (n) => `<span class="o-hab-racha-n">${n}</span>`)}</span>` : texto;
+}
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 const ICO_FUEGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>';
@@ -165,7 +172,7 @@ function renderFila(h, hoyIso) {
   return `
     <li class="o-fila o-hab-fila${hecho ? ' o-fila--hecha' : ''}${actual ? ' o-fila--actual' : ''}" data-id="${escapeHtml(h.id)}">
       <button type="button" class="o-hab-abrir habito-row" data-id="${escapeHtml(h.id)}"${actual ? ' aria-current="true"' : ''} aria-label="${nombre}: ${escapeHtml(textoRacha(racha, esSemanal(h)).toLowerCase())}${resumenSemanaTexto(h)}. Ver detalle">
-        <span class="o-fila-texto"><b>${nombre}</b><small>${racha.actual > 0 ? ICO_FUEGO : ''}${escapeHtml(textoRacha(racha, esSemanal(h)))}</small></span>
+        <span class="o-fila-texto"><b>${nombre}</b><small>${racha.actual > 0 ? ICO_FUEGO : ''}${textoRachaHtml(racha, esSemanal(h))}</small></span>
         ${renderSemanaFila(h, hoyIso)}
       </button>
       <span class="o-hab-fila-fin">${accion}</span>
@@ -592,7 +599,44 @@ async function repintar() {
   if (!vistaVigente()) return;
   soltarGraficos();
   root.innerHTML = html;
-  mountListeners();
+  repintando = true;
+  try { mountListeners(); } finally { repintando = false; }
+  animarMarca();
+}
+
+// --- Movimiento (animaciones A3) ---------------------------------------------
+// Las filas entran escalonadas solo al llegar a la vista (no en los repintados);
+// los días del detalle aparecen en ola al abrir un hábito; al marcar uno hoy, su
+// check rebota, el número de la racha sube como odómetro si creció y la llama
+// rebota. Con movimiento reducido, animar.js no anima nada.
+let repintando = false;
+let marcaReciente = null; // { id, fecha, racha } del hábito recién marcado
+let detalleAnimado = null;
+const rachaDeFila = (id) => Number(document.querySelector(`.o-hab-fila[data-id="${CSS.escape(id)}"] .o-hab-racha-n`)?.textContent) || 0;
+// Tras marcar llegan dos repintados seguidos (el propio y el aviso budget-updated de
+// db.js): la marca se anima en cada repintado durante VENTANA_MARCA ms, así la que
+// queda en pantalla es la animada.
+const VENTANA_MARCA = 500;
+function animarMarca() {
+  const m = marcaReciente;
+  if (!m) return;
+  if (performance.now() > m.hasta) { marcaReciente = null; return; }
+  const sel = `[data-id="${CSS.escape(m.id)}"][data-fecha="${m.fecha}"]`;
+  const boton = document.querySelector(`.day-toggle-hoy${sel}, .day-toggle${sel}`);
+  if (boton && boton.getAttribute('aria-pressed') === 'true') marcarCheck(boton);
+  const fila = document.querySelector(`.o-hab-fila[data-id="${CSS.escape(m.id)}"]`);
+  const num = fila?.querySelector('.o-hab-racha-n');
+  const ahora = Number(num?.textContent) || 0;
+  if (num && ahora > m.racha) {
+    odometro(num, m.racha, ahora);
+    pop(fila.querySelector('small svg'), { escala: '--o-pop-llama' });
+  }
+}
+function animarEntrada() {
+  if (!repintando) entradaEscalonada(document.querySelectorAll('.o-habitos .o-hab-fila'), { max: 8 });
+  const conDetalle = document.querySelector('.o-hab-franja') ? ld.id : null;
+  if (conDetalle && conDetalle !== detalleAnimado) entradaOla(document.querySelectorAll('.o-hab-franja .o-hab-celda'));
+  detalleAnimado = conDetalle;
 }
 
 async function onSyncActualizado() {
@@ -709,6 +753,7 @@ export function mountListeners() {
       const id = btn.getAttribute('data-id');
       const fecha = btn.getAttribute('data-fecha');
       const antes = btn.getAttribute('aria-pressed') === 'true';
+      if (!antes) marcaReciente = { id, fecha, racha: rachaDeFila(id), hasta: performance.now() + VENTANA_MARCA };
       pintar(btn, !antes);
       try {
         await db.toggleMarcaHabito(id, fecha);
@@ -719,6 +764,7 @@ export function mountListeners() {
         if (quedo === antes) throw new Error('La marca no se guardó en IndexedDB');
         await repintar();
       } catch (err) {
+        marcaReciente = null;
         console.error('Error al marcar hábito:', err);
         pintar(btn, antes);
         Toast('No se pudo guardar. Inténtalo de nuevo.', 'error');
@@ -744,12 +790,15 @@ export function mountListeners() {
     Toast('Hábito eliminado', 'success');
     volverALista();
   });
+
+  animarEntrada();
 }
 
 // Llamado por el router antes de desmontar la vista: si el detalle estaba
 // abierto (con su entrada de historial), se suelta esa entrada y la próxima
 // entrada a Hábitos parte en la lista.
 export function cleanup() {
+  detalleAnimado = null;
   window.removeEventListener('budget-updated', onSyncActualizado);
   syncEnganchado = false;
   ld.soltar();
