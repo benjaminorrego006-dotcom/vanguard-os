@@ -202,3 +202,45 @@ export function odometro(el, desde, hasta) {
   });
   return Promise.all(anims.map(terminada)).then(() => { el.textContent = final; });
 }
+
+// --- Paso A4 (Plan): FLIP ------------------------------------------------------------
+
+// Posición en pantalla de cada elemento, por su data-id.
+export function medirPosiciones(elementos) {
+  const m = new Map();
+  for (const el of elementos) if (el.dataset.id) m.set(el.dataset.id, el.getBoundingClientRect());
+  return m;
+}
+
+// FLIP: cada elemento que ya estaba (mismo data-id) parte desde su posición de antes
+// y se desliza a la nueva (--o-dur-3, --o-ease-out). Los nuevos no se mueven.
+export function flip(elementos, antes) {
+  if (!antes || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-3');
+  if (!dur) return Promise.resolve();
+  const easing = leerToken('--o-ease-out') || 'ease-out';
+  const anims = [];
+  for (const el of elementos) {
+    const r0 = antes.get(el.dataset.id);
+    if (!r0) continue;
+    const r1 = el.getBoundingClientRect();
+    const dx = r0.left - r1.left; const dy = r0.top - r1.top;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+    anims.push(el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: dur, easing }));
+  }
+  return Promise.all(anims.map(terminada));
+}
+
+// Sale de lado: se desliza --o-move-out y se funde (--o-dur-3, --o-ease-in). Queda
+// fuera hasta que el repintado lo reemplace; cancelarSalida() lo devuelve.
+export function salirDeLado(el) {
+  if (!el || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-3');
+  if (!dur) return Promise.resolve();
+  const anim = el.animate(
+    [{ transform: `translateX(${leerToken('--o-move-out') || '0px'})`, opacity: 0 }], // parte de como esté
+    { duration: dur, easing: leerToken('--o-ease-in') || 'ease-in', fill: 'forwards' }
+  );
+  return terminada(anim);
+}
+export function cancelarSalida(el) { el?.getAnimations().forEach((a) => a.cancel()); }

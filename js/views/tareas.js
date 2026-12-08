@@ -23,6 +23,7 @@ import { oListaDetalle, oListaDetalleCab, crearListaDetalle } from '../component
 import * as Planificador from './planificador.js';
 import * as Anotaciones from './anotaciones.js';
 import { guardiaVista } from '../core/vista-activa.js';
+import { entradaEscalonada, marcarCheck, medirPosiciones, flip, salirDeLado, cancelarSalida } from '../utils/animar.js';
 
 // Guardia de la navegación con que se montó esta vista (core/vista-activa.js):
 // un repintado que termina después de cambiar de vista no escribe encima.
@@ -287,8 +288,17 @@ async function repintar() {
   const html = await render();
   if (!vistaVigente()) return;
   root.innerHTML = html;
-  mountListeners();
+  repintando = true;
+  try { mountListeners(); } finally { repintando = false; }
 }
+
+// Movimiento (animaciones A4): las filas entran escalonadas solo al llegar a Plan.
+// Al avanzar una tarea desde su fila, el check rebota, el título se tacha (si pasa a
+// Hecho), la fila sale de lado y las que quedan suben a su lugar (FLIP). Mientras
+// tanto se salta el repintado por budget-updated que dispara la propia escritura: el
+// repintado de después ya lee la base al día.
+let repintando = false;
+let pausaSync = false;
 
 // 'budget-updated' es el aviso genérico de sync.js de que se aplicó un
 // cambio remoto: sin este listener un cambio hecho en otro dispositivo no se
@@ -296,7 +306,7 @@ async function repintar() {
 // en cada repintado).
 let syncEnganchado = false;
 async function onSyncActualizado() {
-  if (subActual !== 'lista') return;
+  if (subActual !== 'lista' || pausaSync) return;
   // No pisar una hoja abierta ni lo que se está escribiendo.
   if (hayModalAbierto()) return;
   const quick = document.getElementById('task-quick-add');
@@ -420,18 +430,26 @@ export function mountListeners() {
       const to = btn.dataset.to;
       const fila = btn.closest('.o-tarea-fila');
       fila?.classList.add('o-tarea-fila--saliendo');
-      if (btn.classList.contains('o-check')) btn.setAttribute('aria-pressed', 'true');
+      if (to === 'done') fila?.classList.add('o-tarea-fila--tachada');
+      if (btn.classList.contains('o-check')) { btn.setAttribute('aria-pressed', 'true'); marcarCheck(btn); }
+      pausaSync = true;
       try {
         await db.updateTaskStatus(id, to);
         const t = (await db.getTasks()).find(x => x.id === id);
         if (!t || t.status !== to) throw new Error('El estado no se guardó en IndexedDB');
         Toast(to === 'done' ? 'Tarea hecha' : 'Tarea en curso', 'success');
+        const antes = medirPosiciones(document.querySelectorAll('.o-tarea-fila'));
+        await salirDeLado(fila);
         await repintar();
+        flip(document.querySelectorAll('.o-tarea-fila'), antes);
       } catch (err) {
         console.error('Error al avanzar la tarea:', err);
-        fila?.classList.remove('o-tarea-fila--saliendo');
+        cancelarSalida(fila);
+        fila?.classList.remove('o-tarea-fila--saliendo', 'o-tarea-fila--tachada');
         if (btn.classList.contains('o-check')) btn.setAttribute('aria-pressed', 'false');
         Toast('No se pudo guardar. Inténtalo de nuevo.', 'error');
+      } finally {
+        pausaSync = false;
       }
     });
   });
@@ -497,4 +515,6 @@ export function mountListeners() {
     Toast('Tarea eliminada', 'success');
     ld.cerrar();
   });
+
+  if (!repintando) entradaEscalonada(document.querySelectorAll('.o-plan .o-tarea-fila'), { max: 8 });
 }

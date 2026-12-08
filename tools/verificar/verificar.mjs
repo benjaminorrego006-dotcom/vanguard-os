@@ -33,7 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
-import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos } from './prueba-animaciones.mjs';
+import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -1940,6 +1940,18 @@ async function main() {
       afirmar(x.marca.quedanColumnas === 0, `${k}: quedaron columnas del odómetro`);
       afirmar(x.marca.racha === x.marca.rachaAntes || x.marca.odo >= 1, `${k}: la racha cambió sin odómetro ${JSON.stringify(x.marca)}`);
       afirmar(x.celdas >= 1, `${k}: los días del detalle no aparecieron en ola`);
+      afirmar(x.residuos.length === 0, `${k}: residuos ${x.residuos.join(' | ')}`);
+    }
+  });
+
+  await prueba('Animaciones · A4 Plan: filas escalonadas; al avanzar una tarea sale de lado y las demás suben (FLIP); al marcarla hecha, check y tachado (390 color, 1440 sobrio)', async () => {
+    const r = await probarPlan(browser, BASE);
+    for (const [k, x] of Object.entries(r)) {
+      afirmar(x.errores.length === 0, `${k}: error ${x.errores[0]}`);
+      afirmar(x.entrada >= 1, `${k}: las filas no entraron escalonadas`);
+      afirmar(x.r1.salio && (x.r1.filasAntes < 2 || x.r1.flip >= 1), `${k}: Empezar ${JSON.stringify(x.r1)}`);
+      afirmar(x.r2.check && x.r2.salio && x.r2.tachada, `${k}: marcar hecha ${JSON.stringify(x.r2)}`);
+      afirmar(x.estado === 'done', `${k}: la tarea no quedó en Hecho`);
       afirmar(x.residuos.length === 0, `${k}: residuos ${x.residuos.join(' | ')}`);
     }
   });

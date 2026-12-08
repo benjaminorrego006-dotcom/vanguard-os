@@ -32,6 +32,8 @@
 .o-tarea-fila { align-items: stretch; padding: var(--o-sp-1) var(--o-sp-2) var(--o-sp-1) var(--o-sp-3); transition: opacity var(--o-dur-2) var(--o-ease-out); }
 .o-tarea-fila.o-fila--actual { border-color: var(--o-mod); background: var(--o-mod-soft); }
 .o-tarea-fila--saliendo { opacity: var(--o-disabled); pointer-events: none; }
+/* Pasa a Hecho desde su fila (A4): se tacha mientras sale. */
+.o-tarea-fila--tachada .o-fila-texto b { color: var(--o-text-3); text-decoration: line-through; }
 .o-tarea-abrir {
   flex: 1; min-width: 0; display: flex; align-items: center;
   min-height: var(--o-touch); padding: var(--o-sp-2) 0; margin: 0;

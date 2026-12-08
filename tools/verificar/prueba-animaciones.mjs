@@ -517,6 +517,64 @@ export async function probarHabitos(browser, base) {
   return salida;
 }
 
+// A4 · Plan, con movimiento normal (390 color y 1440 sobrio): las filas entran
+// escalonadas al llegar; «Empezar» una tarea de Por hacer la saca de lado y las que
+// quedan suben a su lugar (FLIP); en En curso, marcarla hecha anima el check, la tacha
+// y sale. Al final: la tarea quedó en su estado nuevo, sin errores ni residuos.
+export async function probarPlan(browser, base) {
+  const salida = {};
+  for (const [vp, tema] of [[{ nombre: '390', width: 390, height: 844 }, 'color'], [{ nombre: '1440', width: 1440, height: 900 }, 'gris']]) {
+    const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+    await context.route(/supabase\.co/, (r) => r.abort());
+    await context.clock.install({ time: AHORA_FOTO });
+    await context.addInitScript(registrarAnimados);
+    const page = await context.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    const animadas = () => page.evaluate(() => [...window.__animados].filter((el) => el.matches?.('.o-tarea-fila')).map((el) => el.dataset.id));
+    try {
+      await prepararEscenario(page, base);
+      await page.evaluate((t) => { localStorage.setItem('vg-tema', t); location.hash = 'dashboard'; }, tema);
+      await page.reload();
+      await page.waitForSelector('#hoy-orbita');
+      await page.evaluate(() => window.__animados.clear());
+      await page.locator('a.nav-item[data-view="tareas"]').click();
+      await page.waitForSelector('.o-tarea-fila');
+      await quietas(page);
+      const entrada = (await animadas()).length;
+      // Por hacer → Empezar la primera (sale de lado; las demás, FLIP).
+      await page.evaluate(() => window.__animados.clear());
+      const empezar = page.locator('.btn-advance-task[data-to="in-progress"]').first();
+      const id1 = await empezar.getAttribute('data-id');
+      const filasAntes = await page.locator('.o-tarea-fila').count();
+      await empezar.click();
+      await page.waitForFunction((i) => !document.querySelector(`.o-tarea-fila[data-id="${i}"]`), id1, { timeout: 5000 });
+      await quietas(page);
+      const mov1 = await animadas();
+      const r1 = { salio: mov1.includes(id1), flip: mov1.filter((x) => x !== id1).length, filasAntes };
+      // En curso → marcar hecha la que acabamos de empezar.
+      await page.locator('#tar-estado-in-progress').click();
+      await page.waitForSelector(`.btn-advance-task[data-id="${id1}"][data-to="done"]`);
+      await quietas(page);
+      await page.evaluate(() => window.__animados.clear());
+      await page.locator(`.btn-advance-task[data-id="${id1}"][data-to="done"]`).click();
+      const tachada = await page.evaluate((i) => !!document.querySelector(`.o-tarea-fila--tachada[data-id="${i}"]`), id1);
+      await page.waitForFunction((i) => !document.querySelector(`.o-tarea-fila[data-id="${i}"]`), id1, { timeout: 5000 });
+      await quietas(page);
+      const r2 = await page.evaluate((i) => ({ check: [...window.__animados].some((el) => el.matches?.(`.btn-advance-task[data-id="${i}"]`)), salio: [...window.__animados].some((el) => el.matches?.(`.o-tarea-fila[data-id="${i}"]`)) }), id1);
+      r2.tachada = tachada;
+      const residuos = (await page.evaluate(buscarResiduos)).residuos;
+      // Quedó en Hecho (por la interfaz).
+      await page.locator('#tar-estado-done').click();
+      const estado = await page.waitForSelector(`.o-tarea-fila[data-id="${id1}"]`, { timeout: 5000 }).then(() => 'done', () => null);
+      salida[`${vp.nombre} ${tema}`] = { entrada, r1, r2, estado, residuos, errores };
+    } finally {
+      await context.close();
+    }
+  }
+  return salida;
+}
+
 export async function probarAyudanteAnimar(browser, base) {
   const salida = {};
   for (const modo of ['no-preference', 'reduce']) {
