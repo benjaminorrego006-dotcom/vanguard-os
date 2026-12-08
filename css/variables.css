@@ -487,6 +487,10 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-ola-escala: 0.6;        /* celdas que aparecen en ola */
   --o-pop-llama: 1.25;        /* la llama de la racha rebota */
   --o-tiembla: 3px;           /* un sobre que se pasa del límite tiembla (A5) */
+  --o-late: 1.12;             /* los últimos 3 s de una cuenta regresiva laten (A6) */
+  --o-dur-destello: 700ms;    /* un récord nuevo: destello que cruza la tarjeta y onda (A6) */
+  --o-destello: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--o-warn) 32%, transparent) 50%, transparent 100%);
+  --o-onda-borde: 2px;
   --o-vista-sale: 120ms;  /* cambio de vista: la vieja se funde… */
   --o-vista-entra: 200ms; /* …y la nueva sube y aparece */
   --o-move-vista: 8px;
@@ -503,7 +507,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
     --o-press: 1; --o-pop: 1;
     --o-stagger: 0ms; --o-dur-cuenta: 0ms;
     --o-dur-anillo: 0ms; --o-anillo-desfase: 0ms; --o-pop-num: 1; --o-dur-celebra: 0ms; --o-celebra-acelera: 1;
-    --o-check-desde: 1; --o-check-ico-desde: 1; --o-ola-escala: 1; --o-pop-llama: 1; --o-tiembla: 0px;
+    --o-check-desde: 1; --o-check-ico-desde: 1; --o-ola-escala: 1; --o-pop-llama: 1; --o-tiembla: 0px; --o-late: 1; --o-dur-destello: 0ms;
     --o-vista-sale: 0ms; --o-vista-entra: 0ms; --o-move-vista: 0px;
     --o-dur-orbita-cola: 0ms; --o-dur-orbita-inclinar: 0ms; --o-dur-orbita-lider: 0ms; --o-respira-min: 1; --o-respira-max: 1;
   }

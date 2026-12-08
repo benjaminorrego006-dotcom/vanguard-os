@@ -3,6 +3,7 @@ import { playBeep, speakPhase } from '../core/audio.js';
 import { renderSessionSummaryForm, askSessionSummary } from './session-summary-form.js';
 import { escapeHtml } from '../utils/escape.js';
 import { guardarBorrador, borrarBorrador } from '../utils/sesion-borrador.js';
+import { latir } from '../utils/animar.js';
 
 // Fase 9f: el HIIT en marcha deja un borrador (utils/sesion-borrador.js) y
 // se retoma como la sesión de GYM. El tiempo no se guarda: sale de la hora
@@ -260,6 +261,8 @@ export function initHiitTimerListeners(rutina, onSuccess, signal, opciones = {})
         handlePhaseTransition();
       }
       updateDisplay();
+      // Los últimos 3 s de cada tramo laten (animaciones A6).
+      if (currentState.timeRemaining >= 1 && currentState.timeRemaining <= 3) latir(timeDisplay);
     }, 1000);
   };
 

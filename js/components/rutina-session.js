@@ -15,6 +15,7 @@ import { seriesDeTrabajo, esCalentamiento as esSerieCalentamiento } from '../uti
 import { MuscleMap, sumarFatigaPorGrupo, expandirIntensidadPorMusculo, FATIGA_REFERENCIA } from './mk3-muscle-map.js';
 import { VISTA, GRUPOS_MUSCULARES } from './mk3-muscle-map-data.js';
 import { oHoja, oIcono, abrirHoja } from './orbita.js';
+import { barrido, marcarCheck, latir, destelloRecord } from '../utils/animar.js';
 
 // Hoja de Órbita creada al vuelo (Fase 9e): se inserta cerrada y después se
 // abre, porque history.js empuja su entrada al ver aparecer "open" (no al
@@ -1472,6 +1473,8 @@ export function initRutinaSessionListeners(rutina, onSuccess, signal, opciones =
     if (!descanso) return;
     if (restantes() <= 0) { terminarDescanso({ sonar: true }); return; }
     pintarDescanso();
+    // Los últimos 3 s laten (animaciones A6).
+    if (restantes() <= 3) ['hud-descanso-cuenta', 'hud-linea-cuenta'].forEach(id => { const el = document.getElementById(id); if (el && el.getClientRects().length) latir(el); });
     actualizarPrincipal();
     actualizarLinea();
   };
@@ -1717,6 +1720,12 @@ export function initRutinaSessionListeners(rutina, onSuccess, signal, opciones =
       } else {
         btn.setAttribute('data-checked', 'true');
         row.dataset.marcadaTs = String(Date.now());
+        // Movimiento (animaciones A6): barrido del color del módulo y check con
+        // rebote; si la serie quedó en récord (lo pinta pintarRecords en este mismo
+        // clic), un destello cruza la tarjeta con una onda desde el check.
+        barrido(row);
+        marcarCheck(btn);
+        requestAnimationFrame(() => { if (row.classList.contains('serie-row--pr') && btn.getAttribute('data-checked') === 'true') destelloRecord(row.closest('.ejercicio-sesion-block'), btn); });
 
         const ejContainer = row.closest('.ejercicio-sesion-block');
 

@@ -975,3 +975,13 @@ button.sesion-chip { min-height: var(--o-touch); cursor: pointer; }
 /* Modo sobrio: la fase y la cuenta van en texto normal; el ejercicio en
    curso sigue marcado (es un estado). */
 html[data-tema="gris"] :is(.o-ent-tim-tiempo--acento, .o-ent-tim-fase) { color: var(--o-text); }
+
+/* --- Movimiento (animaciones A6; las anima js/utils/animar.js) --- */
+/* Serie hecha: barrido del color del módulo de izquierda a derecha. */
+.o-barrido { position: absolute; inset: 0; border-radius: inherit; background: var(--o-mod-soft); transform-origin: left center; pointer-events: none; }
+/* Récord nuevo: capa fija sobre la tarjeta (sin cambiar su posición) con el destello y la onda. */
+.o-destello { position: fixed; overflow: hidden; pointer-events: none; z-index: var(--o-z-dock); }
+.o-destello-banda { position: absolute; inset: 0; background: var(--o-destello); }
+.o-destello-onda { position: absolute; border: var(--o-onda-borde) solid var(--o-warn); border-radius: 50%; }
+html[data-tema="gris"] .o-barrido { background: var(--o-surface-2); }
+#hud-linea-cuenta { display: inline-block; } /* para que lata (transform) */

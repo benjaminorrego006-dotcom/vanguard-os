@@ -33,7 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
-import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan, probarFinanzas } from './prueba-animaciones.mjs';
+import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan, probarFinanzas, probarEntreno } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -1963,6 +1963,19 @@ async function main() {
       afirmar(x.cuenta.distintos >= 3 && x.cuenta.final === x.cuenta.ultimo, `${k}: el balance no contó ${JSON.stringify(x.cuenta)}`);
       afirmar(!x.antes.alerta && x.despues.alerta && x.despues.saldo < 0, `${k}: el sobre no pasó a negativo con ícono ${JSON.stringify(x.despues)}`);
       afirmar(x.mov.barra && x.mov.tiembla, `${k}: ${JSON.stringify(x.mov)}`);
+      afirmar(x.residuos.length === 0, `${k}: residuos ${x.residuos.join(' | ')}`);
+    }
+  });
+
+  await prueba('Animaciones · A6 Entreno: serie con barrido y check, récord con destello y onda, los últimos 3 s del descanso y del HIIT laten (390 color, 1440 sobrio)', async () => {
+    const r = await probarEntreno(browser, BASE);
+    for (const [k, x] of Object.entries(r)) {
+      afirmar(x.errores.length === 0, `${k}: error ${x.errores[0]}`);
+      afirmar(x.serie.barrido >= 1 && x.serie.check, `${k}: la serie no hizo barrido y check ${JSON.stringify(x.serie)}`);
+      afirmar(x.serie.record && x.serie.destello >= 1, `${k}: el récord no tuvo destello ${JSON.stringify(x.serie)}`);
+      afirmar(x.serie.capasQuedan === 0, `${k}: quedaron capas del barrido o del destello`);
+      afirmar(!x.descanso.lejos && x.descanso.cerca, `${k}: el descanso no late solo al final ${JSON.stringify(x.descanso)}`);
+      afirmar(!x.hiit.lejos && x.hiit.cerca, `${k}: el HIIT no late solo al final ${JSON.stringify(x.hiit)}`);
       afirmar(x.residuos.length === 0, `${k}: residuos ${x.residuos.join(' | ')}`);
     }
   });

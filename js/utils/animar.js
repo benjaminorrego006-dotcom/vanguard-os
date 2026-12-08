@@ -270,3 +270,61 @@ export function temblar(el, { retraso = 0 } = {}) {
   ], { duration: dur, easing: 'linear', delay: retraso });
   return terminada(anim);
 }
+
+// --- Paso A6 (Entreno) ---------------------------------------------------------------
+
+// Latido de una cuenta regresiva: 1 → --o-late → 1 en --o-dur-3.
+export function latir(el) {
+  if (!el || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-3');
+  const s = parseFloat(leerToken('--o-late'));
+  if (!dur || !Number.isFinite(s) || s === 1) return Promise.resolve();
+  return terminada(el.animate([{ transform: 'none' }, { transform: `scale(${s})` }, { transform: 'none' }], { duration: dur, easing: leerToken('--o-ease-out') || 'ease-out' }));
+}
+
+// Barrido: una capa .o-barrido cruza la fila de izquierda a derecha y se funde
+// (--o-dur-4). La fila tiene que estar posicionada. La capa se quita al terminar.
+export function barrido(fila) {
+  if (!fila || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-4');
+  if (!dur) return Promise.resolve();
+  const capa = document.createElement('span');
+  capa.className = 'o-barrido';
+  capa.setAttribute('aria-hidden', 'true');
+  fila.prepend(capa);
+  const anim = capa.animate([
+    { transform: 'scaleX(0)', opacity: 1 },
+    { transform: 'none', opacity: 1, offset: 0.6 },
+    { transform: 'none', opacity: 0 }
+  ], { duration: dur, easing: leerToken('--o-ease-out') || 'ease-out' });
+  return terminada(anim).then(() => capa.remove());
+}
+
+// Récord nuevo: un destello cruza la tarjeta y una onda sale desde `origen`
+// (--o-dur-destello). La capa es fija sobre la tarjeta (no cambia su posición) y se
+// quita al terminar.
+export function destelloRecord(tarjeta, origen) {
+  if (!tarjeta || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-destello');
+  if (!dur) return Promise.resolve();
+  const r = tarjeta.getBoundingClientRect();
+  const capa = document.createElement('span');
+  capa.className = 'o-destello';
+  capa.setAttribute('aria-hidden', 'true');
+  Object.assign(capa.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: getComputedStyle(tarjeta).borderRadius });
+  const banda = document.createElement('span');
+  banda.className = 'o-destello-banda';
+  capa.append(banda);
+  const anims = [banda.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: dur, easing: leerToken('--o-ease-in-out') || 'ease-in-out' })];
+  if (origen) {
+    const o = origen.getBoundingClientRect();
+    const lado = Math.max(o.width, o.height);
+    const onda = document.createElement('span');
+    onda.className = 'o-destello-onda';
+    Object.assign(onda.style, { left: `${o.left - r.left + o.width / 2 - lado / 2}px`, top: `${o.top - r.top + o.height / 2 - lado / 2}px`, width: `${lado}px`, height: `${lado}px` });
+    capa.append(onda);
+    anims.push(onda.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(3)', opacity: 0 }], { duration: dur, easing: leerToken('--o-ease-out') || 'ease-out' }));
+  }
+  document.body.append(capa);
+  return Promise.all(anims.map(terminada)).then(() => capa.remove());
+}

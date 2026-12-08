@@ -638,6 +638,118 @@ export async function probarFinanzas(browser, base) {
   return salida;
 }
 
+// A6 · Entreno, con movimiento normal (390 color y 1440 sobrio): en una sesión de Gym,
+// marcar una serie con un peso de récord hace el barrido y el check con rebote, y el
+// destello con onda cruza la tarjeta; los últimos 3 s del descanso laten; en un HIIT
+// (Tabata express) los últimos 3 s del trabajo laten. Al final: las capas del barrido y
+// del destello se quitaron, sin errores ni residuos.
+export async function probarEntreno(browser, base) {
+  const salida = {};
+  for (const [vp, tema] of [[{ nombre: '390', width: 390, height: 844 }, 'color'], [{ nombre: '1440', width: 1440, height: 900 }, 'gris']]) {
+    const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+    await context.route(/supabase\.co/, (r) => r.abort());
+    await context.clock.install({ time: AHORA_FOTO });
+    await context.addInitScript(registrarAnimados);
+    await context.addInitScript(() => {
+      window.__capas = { barrido: 0, destello: 0 };
+      new MutationObserver((m) => m.forEach((r) => r.addedNodes.forEach((n) => {
+        if (n.classList?.contains('o-barrido')) window.__capas.barrido++;
+        if (n.classList?.contains('o-destello')) window.__capas.destello++;
+      }))).observe(document, { childList: true, subtree: true });
+    });
+    const page = await context.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    const animado = (sel) => page.evaluate((s2) => [...window.__animados].some((el) => el.isConnected && el.matches(s2)), sel);
+    const iniciar = async (cat, elegir) => {
+      await page.locator('a.nav-item[data-view="entrenamiento"]').click();
+      await page.waitForSelector('#entrenamiento-main-view [data-ent-tab="rutinas"]');
+      await page.locator('[data-ent-tab="rutinas"]').click();
+      await page.locator(`[data-rut-cat="${cat}"]`).click();
+      await page.waitForSelector(`[data-rut-cat="${cat}"][aria-pressed="true"]`);
+      const id = await page.evaluate(async (n) => { const { db } = await import('/js/core/db.js'); const rs = (await db.getRutinas()).filter((r) => r.categoria === n.cat); return (n.nombre ? rs.find((r) => r.nombre === n.nombre) : rs[0]).id; }, { cat, nombre: elegir });
+      await page.locator(`#ent-rutinas .btn-iniciar-sesion[data-id="${id}"]`).click();
+    };
+    try {
+      await prepararEscenario(page, base);
+      await page.evaluate((t) => { localStorage.setItem('vg-tema', t); location.hash = 'dashboard'; }, tema);
+      await page.reload();
+      await page.waitForSelector('#hoy-orbita');
+      // --- Sesión de Gym: serie de récord ---
+      await iniciar('gym');
+      await page.waitForSelector('#btn-finalizar-sesion');
+      await quietas(page);
+      // Un ejercicio que ya tiene récord (así 500 kg lo supera): se elige en el riel.
+      const idx = await page.evaluate(async () => {
+        const { db } = await import('/js/core/db.js');
+        const prs = await db.getPRs();
+        const b = [...document.querySelectorAll('.ejercicio-sesion-block')].find((x) => prs[(x.dataset.ejNombre || '').toLowerCase().trim()]);
+        return b ? b.dataset.ejIdx : null;
+      });
+      if (idx !== null) { await page.locator(`.sesion-tab[data-ej-idx="${idx}"]`).click(); await quietas(page); }
+      // La primera serie de trabajo (no de calentamiento) del ejercicio a la vista.
+      const iFila = await page.evaluate(() => [...document.querySelectorAll('.ejercicio-sesion-block:not([hidden]) .serie-row')].findIndex((r) => r.querySelector('.serie-tipo').value !== 'calentamiento'));
+      const fila = page.locator('.ejercicio-sesion-block:not([hidden]) .serie-row').nth(iFila);
+      await fila.locator('.serie-peso').fill('500');
+      await fila.locator('.serie-reps').fill('10');
+      const t0 = await page.evaluate(() => Date.now());
+      await page.clock.pauseAt(t0 + 500);
+      await page.evaluate(() => { window.__animados.clear(); window.__capas = { barrido: 0, destello: 0 }; });
+      await fila.locator('.btn-check-serie').click();
+      await page.clock.runFor(100);
+      await page.waitForTimeout(50);
+      const serie = {
+        barrido: await page.evaluate(() => window.__capas.barrido),
+        check: await animado('.ejercicio-sesion-block:not([hidden]) .serie-row .btn-check-serie[data-checked="true"]'),
+        record: await fila.evaluate((r) => r.classList.contains('serie-row--pr')),
+        destello: await page.evaluate(() => window.__capas.destello)
+      };
+      await quietas(page);
+      await page.waitForTimeout(900);
+      serie.capasQuedan = await page.evaluate(() => document.querySelectorAll('.o-barrido, .o-destello').length);
+      // --- Descanso: los últimos 3 s laten ---
+      const descanso = {};
+      if (await page.locator('#hud-descanso:not([hidden])').count()) {
+        const [m, s2] = (await page.locator('#hud-descanso-cuenta').textContent()).split(':').map(Number);
+        await page.clock.runFor((m * 60 + s2 - 5) * 1000);
+        await page.evaluate(() => window.__animados.clear());
+        await page.clock.runFor(1000);
+        descanso.lejos = await animado('#hud-descanso-cuenta');
+        await page.clock.runFor(2000);
+        descanso.cerca = await animado('#hud-descanso-cuenta');
+      }
+      await page.clock.runFor(5000);
+      await quietas(page);
+      const residuosSesion = (await page.evaluate(buscarResiduos)).residuos;
+      // Salir de la sesión sin guardar (Descartar desde la tarjeta en curso no hace falta:
+      // la sesión queda en borrador y el HIIT se abre aparte).
+      await page.evaluate(async () => { const { borrarBorrador } = await import('/js/utils/sesion-borrador.js'); borrarBorrador?.(); });
+      await page.clock.resume();
+      await page.evaluate(() => { location.hash = 'dashboard'; });
+      await page.reload();
+      await page.waitForSelector('#hoy-orbita');
+      // --- HIIT: los últimos 3 s del trabajo laten ---
+      await iniciar('hiit', 'Tabata express');
+      await page.waitForSelector('#btn-hiit-start');
+      const t1 = await page.evaluate(() => Date.now());
+      await page.clock.pauseAt(t1 + 500);
+      await page.locator('#btn-hiit-start').click();
+      await page.evaluate(() => window.__animados.clear());
+      await page.clock.runFor(10000);
+      const hiitLejos = await animado('#hiit-time-display');
+      await page.clock.runFor(7000);
+      const hiitCerca = await animado('#hiit-time-display');
+      await page.clock.runFor(1000);
+      await quietas(page);
+      const residuosHiit = (await page.evaluate(buscarResiduos)).residuos;
+      salida[`${vp.nombre} ${tema}`] = { serie, descanso, hiit: { lejos: hiitLejos, cerca: hiitCerca }, residuos: [...residuosSesion, ...residuosHiit], errores };
+    } finally {
+      await context.close();
+    }
+  }
+  return salida;
+}
+
 export async function probarAyudanteAnimar(browser, base) {
   const salida = {};
   for (const modo of ['no-preference', 'reduce']) {
