@@ -266,17 +266,20 @@ body:has(.modal-overlay.open) #toast-container {
   opacity: 0.85 !important;
 }
 
-/* Transición entre pantallas (Órbita): fundido con un desplazamiento corto.
-   Con prefers-reduced-motion, --o-move vale 0 y la duración baja a un
-   fundido breve (variables.css). El router la relanza en cada navigate(). */
-#view-root {
-  animation: o-entrar var(--o-dur-3) var(--o-ease-out);
-}
-
-@keyframes o-entrar {
-  from { opacity: 0; transform: translateY(var(--o-move)); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* Cambio de vista (animaciones A2, View Transitions; js/core/app.js navigate()):
+   solo #view-root se anima; el dock, el riel y el resto quedan quietos. La vieja
+   se funde (--o-vista-sale, --o-ease-in) y la nueva sube y aparece
+   (--o-vista-entra, --o-ease-out); hacia atrás, baja. Sin la API o con
+   movimiento reducido no hay animación. */
+#view-root { view-transition-name: vista; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(vista) { animation-duration: var(--o-vista-entra); }
+::view-transition-old(vista) { animation: o-vista-sale var(--o-vista-sale) var(--o-ease-in) both; }
+::view-transition-new(vista) { animation: o-vista-entra var(--o-vista-entra) var(--o-ease-out) both; }
+html[data-dir="atras"]::view-transition-new(vista) { animation-name: o-vista-entra-atras; }
+@keyframes o-vista-sale { to { opacity: 0; } }
+@keyframes o-vista-entra { from { opacity: 0; transform: translateY(var(--o-move-vista)); } }
+@keyframes o-vista-entra-atras { from { opacity: 0; transform: translateY(calc(var(--o-move-vista) * -1)); } }
 
 .modal-overlay.open .modal-content { 
   transform: translateY(0) scale(1) !important; 

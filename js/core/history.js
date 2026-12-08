@@ -12,9 +12,24 @@
 // archivo de formulario por separado. El lock screen (#lock-overlay) NO
 // usa esta clase, así que queda afuera sin necesidad de un caso especial
 // — el botón atrás nunca debe poder saltárselo.
+import { movimientoReducido, leerMs } from '../utils/animar.js';
+
 const trackedOpen = new Map(); // id del modal -> elemento, mientras está abierto con una entrada de historial pusheada
 
+// Las hojas de Órbita (.o-ui) se cierran con su salida (o-saliendo: la hoja baja
+// y el velo se funde, --o-dur-2; animaciones A2), igual que cerrarHoja(). Con
+// movimiento reducido, o si no es de Órbita, de golpe como siempre. La entrada
+// de historial ya se soltó: sacar «open» después no vuelve a tocar el historial.
 function closeModalElement(el) {
+  if (el.classList.contains('o-ui') && !movimientoReducido()) {
+    el.classList.add('o-saliendo');
+    setTimeout(() => {
+      if (!el.classList.contains('o-saliendo')) return; // se volvió a abrir
+      el.classList.remove('open', 'o-saliendo');
+      el.style.display = 'none';
+    }, leerMs('--o-dur-2'));
+    return;
+  }
   el.classList.remove('open');
   el.style.display = 'none';
 }

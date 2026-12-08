@@ -49,6 +49,9 @@
 }
 .o-btn svg { width: var(--o-icon-sm); height: var(--o-icon-sm); flex-shrink: 0; }
 .o-btn:active { transform: scale(var(--o-press)); }
+/* Botón que se hunde (A2): chips y pestañas también bajan a --o-press (la acción
+   rápida ya hunde su ícono). */
+:is(a, button).o-chip:active, .o-tab:active { transform: scale(var(--o-press)); }
 .o-btn:focus-visible { outline: none; box-shadow: var(--o-focus); }
 .o-btn:disabled, .o-btn[aria-disabled="true"] { opacity: var(--o-disabled); cursor: default; transform: none; }
 
@@ -183,7 +186,7 @@ textarea.o-input { min-height: calc(var(--o-touch) * 2); padding: var(--o-sp-3) 
   background: var(--o-surface-1); border: 1px solid var(--o-line); border-radius: var(--o-radius-chip);
   color: var(--o-text-2); font-family: var(--o-font); font-size: var(--o-fs-sm); font-weight: var(--o-fw-semibold);
   white-space: nowrap; text-decoration: none;
-  transition: background-color var(--o-dur-2) var(--o-ease-out), border-color var(--o-dur-2) var(--o-ease-out), color var(--o-dur-2) var(--o-ease-out);
+  transition: background-color var(--o-dur-2) var(--o-ease-out), border-color var(--o-dur-2) var(--o-ease-out), color var(--o-dur-2) var(--o-ease-out), transform var(--o-dur-1) var(--o-ease-out);
 }
 :is(a, button).o-chip { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :is(a, button).o-chip:hover { border-color: var(--o-line-strong); color: var(--o-text); }
@@ -205,13 +208,22 @@ textarea.o-input { min-height: calc(var(--o-touch) * 2); padding: var(--o-sp-3) 
   overflow-x: auto; scrollbar-width: none;
 }
 .o-tabs::-webkit-scrollbar { display: none; }
+/* Indicador deslizante (js/utils/pestanas.js, A2): una capa con el fondo de la
+   pestaña activa que va de la vieja a la nueva y se quita al llegar. */
+.o-tabs { position: relative; }
+.o-tab { position: relative; }
+.o-tab-indicador {
+  position: absolute; pointer-events: none; transform-origin: left center;
+  border-radius: var(--o-radius-control); background: var(--o-mod-soft, var(--o-surface-3));
+}
+.o-tab.o-tab--llegando { background: transparent; }
 .o-tab {
   flex: 1 0 auto; min-height: var(--o-touch); padding: 0 var(--o-sp-4);
   border: 0; border-radius: var(--o-radius-control); background: transparent; color: var(--o-text-2);
   font-family: var(--o-font); font-size: var(--o-fs-sm); font-weight: var(--o-fw-semibold);
   text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--o-dur-2) var(--o-ease-out), color var(--o-dur-2) var(--o-ease-out);
+  transition: background-color var(--o-dur-2) var(--o-ease-out), color var(--o-dur-2) var(--o-ease-out), transform var(--o-dur-1) var(--o-ease-out);
 }
 .o-tab:hover { color: var(--o-text); }
 .o-tab[aria-selected="true"], .o-tab[aria-current="page"] { background: var(--o-mod-soft, var(--o-surface-3)); color: var(--o-mod-t, var(--o-text)); }
@@ -282,6 +294,9 @@ html[data-tema="gris"] .o-mision { background-image: none; }
    --------------------------------------------------------------------- */
 .modal-overlay.o-ui { background: var(--o-scrim); transition: opacity var(--o-dur-2) var(--o-ease-out); }
 .modal-overlay.o-ui.o-saliendo { opacity: 0; }
+/* Al cerrar (A2), la hoja baja (en PC se funde hacia abajo) con --o-ease-in. */
+.modal-overlay.o-ui.o-saliendo .o-hoja { animation: o-hoja-salir var(--o-dur-2) var(--o-ease-in) forwards; }
+@keyframes o-hoja-salir { to { transform: translateY(var(--o-move-sheet)); } }
 
 /* Hoja inferior. En ≥ 640 px pasa a tarjeta centrada. */
 .o-hoja {
@@ -328,10 +343,12 @@ html[data-tema="gris"] .o-mision { background-image: none; }
   }
   .o-hoja::before { display: none; }
   .modal-overlay.open .o-hoja { animation-name: o-entrar-centro; }
+  .modal-overlay.o-ui.o-saliendo .o-hoja { animation-name: o-salir-centro; }
   .o-hoja-pie { bottom: calc(var(--o-sp-6) * -1); margin: var(--o-sp-5) calc(var(--o-sp-6) * -1) calc(var(--o-sp-6) * -1); padding: var(--o-sp-4) var(--o-sp-6) var(--o-sp-6); }
   .o-hoja-pie .o-btn { flex: 0 0 auto; }
 }
 @keyframes o-entrar-centro { from { transform: translateY(var(--o-move)) scale(var(--o-press)); opacity: 0; } }
+@keyframes o-salir-centro { to { transform: translateY(var(--o-move)) scale(var(--o-press)); } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .o-hoja { backdrop-filter: none; }
 }
@@ -489,7 +506,7 @@ html[data-tema="gris"] .o-mision { background-image: none; }
 .o-switch-detalle { font-size: var(--o-fs-sm); color: var(--o-text-2); line-height: var(--o-lh-snug); }
 .o-switch-pista {
   position: relative; flex-shrink: 0; width: var(--o-switch-w); height: var(--o-switch-h);
-  background: var(--o-surface-2); border: 2px solid var(--o-text-3); border-radius: var(--o-radius-control);
+  background: var(--o-surface-2); border: var(--o-switch-borde) solid var(--o-text-3); border-radius: var(--o-radius-control);
   transition: background-color var(--o-dur-2) var(--o-ease-out), border-color var(--o-dur-2) var(--o-ease-out);
 }
 .o-switch-perilla {
@@ -497,10 +514,14 @@ html[data-tema="gris"] .o-mision { background-image: none; }
   width: var(--o-switch-perilla); height: var(--o-switch-perilla);
   display: grid; place-items: center; transform: translateY(-50%);
   background: var(--o-text-3); color: var(--o-text); border-radius: var(--o-radius-check);
-  transition: left var(--o-dur-2) var(--o-ease-out), background-color var(--o-dur-2) var(--o-ease-out);
+  transition: transform var(--o-dur-2) var(--o-ease-out), background-color var(--o-dur-2) var(--o-ease-out);
 }
 .o-switch-perilla svg { width: var(--o-icon-sm); height: var(--o-icon-sm); opacity: 0; transition: opacity var(--o-dur-2) var(--o-ease-out); }
 .o-switch[aria-checked="true"] .o-switch-pista { background: var(--o-mod-grad, var(--o-text)); border-color: var(--o-mod, var(--o-text)); }
-.o-switch[aria-checked="true"] .o-switch-perilla { left: calc(100% - var(--o-switch-perilla) - var(--o-sp-1)); background: var(--o-ink); }
+/* La perilla se mueve con transform (A2), no con left. */
+.o-switch[aria-checked="true"] .o-switch-perilla {
+  transform: translate(calc(var(--o-switch-w) - 2 * var(--o-switch-borde) - var(--o-switch-perilla) - 2 * var(--o-sp-1)), -50%);
+  background: var(--o-ink);
+}
 .o-switch[aria-checked="true"] .o-switch-perilla svg { opacity: 1; }
 html[data-tema="gris"] .o-switch[aria-checked="true"] .o-switch-pista { background: var(--o-text); border-color: var(--o-text); }

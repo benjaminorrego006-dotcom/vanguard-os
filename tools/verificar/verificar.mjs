@@ -33,7 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
-import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita } from './prueba-animaciones.mjs';
+import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -1915,6 +1915,19 @@ async function main() {
       afirmar(x.desvioMax < 0.01, `${tema}: la velocidad de giro varió ${x.desvioMax}`);
       afirmar(x.maxLectura <= 40, `${tema}: un píxel del lienzo delantero en la zona de lectura llegó a ${x.maxLectura}/255`);
       afirmar(x.contraste.numero >= 3 && x.contraste.rotulo >= 4.5, `${tema}: contraste ${JSON.stringify(x.contraste)}`);
+    }
+  });
+
+  await prueba('Animaciones · A2 generales: interruptor con transform, indicador de pestañas que se desliza y se quita, chips que se hunden (390 y 1440)', async () => {
+    const r = await probarGenerales(browser, BASE);
+    for (const [vp, x] of Object.entries(r)) {
+      afirmar(x.errores.length === 0, `${vp}: error ${x.errores[0]}`);
+      afirmar(x.indicador >= 1, `${vp}: el indicador de pestañas no apareció`);
+      const { apagado, encendido } = x.interruptor;
+      afirmar(!/left/.test(apagado.transicion) && apagado.left === encendido.left, `${vp}: la perilla se mueve con left ${JSON.stringify(x.interruptor)}`);
+      afirmar(Math.abs(encendido.derecha - apagado.izquierda) <= 1, `${vp}: la perilla encendida no quedó simétrica ${JSON.stringify(x.interruptor)}`);
+      afirmar(x.hundido && x.hundido !== 'none', `${vp}: el chip no se hundió (${x.hundido})`);
+      afirmar(x.residuos.length === 0, `${vp}: residuos ${x.residuos.join(' | ')}`);
     }
   });
 

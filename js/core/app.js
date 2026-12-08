@@ -12,6 +12,8 @@ import { marcarNavegacion } from './vista-activa.js';
 import { refrescarSuscripcion } from './push.js';
 import { initRecordatorios } from './recordatorios.js';
 import { initCamposFecha } from '../utils/campo-fecha.js';
+import { movimientoReducido } from '../utils/animar.js';
+import { iniciarIndicadorPestanas } from '../utils/pestanas.js';
 
 // Anotaciones ya no es una vista propia: vive en Plan (#tareas/notas). Su
 // hash viejo redirige (resolveViewFromHash) y navigate('anotaciones') es un
@@ -316,6 +318,9 @@ class Router {
     initSheetDragToDismiss();
     initModalAccessibility();
     initCamposFecha(); // fechas dd-mm-aaaa (es-CL) en todos los formularios
+    iniciarIndicadorPestanas(); // pestañas .o-tabs con indicador deslizante (animaciones A2)
+    // Atrás/adelante del navegador: el cambio de vista que sigue va en sentido contrario.
+    window.addEventListener('popstate', () => { this.atrasEn = performance.now(); });
     this.initPerfil();
     this.initOrbe();
     // Foco de tareas: registra uno que venció con la app cerrada y sigue el
@@ -640,7 +645,6 @@ class Router {
     this.root.classList.toggle('mk3-planificador', viewId === 'planificador');
 
     try {
-      this.root.style.animation = 'none';
 
       // Limpia la vista saliente ANTES de tirar su HTML (que se lleva sus
       // canvases con él) — si esa vista tenía instancias de Chart.js o
@@ -667,13 +671,28 @@ class Router {
       this.currentModule = module;
       const html = await module.render();
       if (!vigente()) return;
-      this.root.innerHTML = html;
-      if (cambiaVista) this.root.scrollTop = 0;
-      if (typeof module.mountListeners === 'function') module.mountListeners();
-      void this.root.offsetWidth;
-      // Transición Órbita (tokens de movimiento; con movimiento reducido
-      // queda en un fundido corto sin desplazamiento).
-      this.root.style.animation = 'o-entrar var(--o-dur-3) var(--o-ease-out)';
+      const pintar = () => {
+        if (!vigente()) return;
+        this.root.innerHTML = html;
+        if (cambiaVista) this.root.scrollTop = 0;
+        if (typeof module.mountListeners === 'function') module.mountListeners();
+      };
+      // Cambio de vista (animaciones A2): con View Transitions la vista vieja se
+      // funde y la nueva sube y aparece (layout.css). El HTML ya está armado: dentro
+      // de la transición solo va el cambio de innerHTML. Sin la API, con movimiento
+      // reducido o en la primera vista, el cambio va sin animación.
+      const raizDoc = document.documentElement;
+      if (cambiaVista && this.vistaPintada && typeof document.startViewTransition === 'function' && !movimientoReducido()) {
+        raizDoc.dataset.dir = this.atrasEn && performance.now() - this.atrasEn < 400 ? 'atras' : 'adelante';
+        this.atrasEn = 0;
+        const vt = document.startViewTransition(pintar);
+        vt.finished.finally(() => { delete raizDoc.dataset.dir; }).catch(() => {});
+        await vt.updateCallbackDone.catch(() => pintar());
+      } else {
+        pintar();
+      }
+      this.vistaPintada = true;
+      this.pintadaSeq = navId; // la vista de esta navegación ya está en pantalla
     } catch (err) {
       // El detalle técnico sigue yendo a consola siempre — lo de abajo es
       // la versión para el usuario: qué pasó en simple, cómo seguir, y el

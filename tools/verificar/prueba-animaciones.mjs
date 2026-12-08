@@ -41,6 +41,19 @@ function registrarAnimados() {
   document.addEventListener('transitionrun', anotar, true);
   const animar = Element.prototype.animate;
   Element.prototype.animate = function (...args) { window.__animados.add(this); return animar.apply(this, args); };
+  // A2: nombres de las animaciones CSS que arrancan y transiciones de vista lanzadas.
+  window.__nombres = [];
+  document.addEventListener('animationstart', (e) => window.__nombres.push(e.animationName), true);
+  window.__vtLanzadas = 0; window.__vtTerminadas = 1;
+  if (document.startViewTransition) {
+    const vt = document.startViewTransition.bind(document);
+    document.startViewTransition = (cb) => {
+      window.__vtLanzadas++; window.__vtTerminadas = 0;
+      const t = vt(cb);
+      t.finished.finally(() => { window.__vtTerminadas = 1; }).catch(() => {});
+      return t;
+    };
+  }
 }
 
 // Terminaron las animaciones finitas (las infinitas, como un giro, se ignoran).
@@ -90,9 +103,11 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
       const donde = () => `${vp.nombre} ${tema}`;
       page.on('pageerror', (e) => errores.push(`${donde()}: ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error' && !/supabase\.co/.test(m.text() + (m.location()?.url || ''))) errores.push(`${donde()}: ${m.text()}`); });
+      // La vista ya pintada y su cambio (View Transition, A2) terminado: mientras dura,
+      // <html> lleva data-dir.
+      const esperarVista = () => page.waitForFunction(() => window.appRouter && window.appRouter.pintadaSeq === window.appRouter.navSeq && !document.documentElement.dataset.dir && !!window.__vtTerminadas, null, { timeout: 8000 }).catch(() => {});
       const revisar = async (pantalla) => {
-        // La vista ya pintada: su entrada (o-entrar) arranca después de render().
-        await page.waitForFunction(() => /o-entrar/.test(document.getElementById('view-root')?.style.animation || ''), null, { timeout: 3000 }).catch(() => {});
+        await esperarVista();
         await quietas(page);
         const r = await page.evaluate(buscarResiduos);
         resultados.push({ viewport: vp.nombre, tema, pantalla, ...r });
@@ -135,8 +150,6 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
         await page.evaluate(() => { window.__orbitaTocada = document.getElementById('hoy-orbita'); });
         await page.locator('#hoy-orbita').click();
         await page.waitForFunction(() => window.appRouter.currentView === 'laboratorio');
-        // La vista ya pintada (su entrada arranca después de render()).
-        await page.waitForFunction(() => /o-entrar/.test(document.getElementById('view-root').style.animation || ''), null, { timeout: 10000 }).catch(() => {});
         const aplanado = await page.evaluate(() => JSON.parse(window.__orbitaTocada.dataset.aplanado || 'null'));
         const arriba = aplanado && aplanado.F < 0.001 && aplanado.phis.every((f) => Math.min(Math.abs(f), Math.abs(Math.abs(f) - 2 * Math.PI)) < 0.01);
         if (!arriba) throw new Error('aplana y entra: ' + JSON.stringify(aplanado));
@@ -145,11 +158,18 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
         await page.waitForFunction(() => window.appRouter.currentView === 'dashboard');
         await page.waitForSelector('#hoy-orbita', { state: 'visible' });
         await page.evaluate(() => window.__animados.clear());
+        // A2: cada cambio del dock es una View Transition (si el navegador la tiene).
+        const vtPorCambio = [];
         for (const vista of ['habitos', 'tareas', 'entrenamiento', 'finanzas', 'dashboard']) {
+          await esperarVista();
+          const antes = await page.evaluate(() => window.__vtLanzadas);
           await page.locator(`a.nav-item[data-view="${vista}"]`).click();
           await page.waitForFunction((v) => window.appRouter.currentView === v, vista);
           await revisar(vista === 'dashboard' ? 'Hoy (al volver)' : vista);
+          vtPorCambio.push(await page.evaluate((a) => window.__vtLanzadas - a, antes));
         }
+        const api = await page.evaluate(() => !!document.startViewTransition);
+        if (api && vtPorCambio.some((n) => n !== 1)) throw new Error(`cambio de vista: transiciones por cambio ${JSON.stringify(vtPorCambio)}`);
         await page.waitForSelector('#hoy-orbita', { state: 'visible' });
         // Desde 1280 px la agenda va fija a la derecha (sin franja ni hoja).
         if (await page.locator('#hoy-franja').isVisible()) {
@@ -159,6 +179,9 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
           await page.goBack();
           await page.waitForFunction(() => !document.querySelector('#hoy-agenda-hoja.open'));
           await revisar('Hoy › hoja Agenda del día (cerrada con atrás)');
+          // A2: la hoja bajó al cerrarse (o se fundió hacia abajo en pantallas anchas).
+          const salida = await page.evaluate(() => window.__nombres.filter((n) => /o-hoja-salir|o-salir-centro/.test(n)).length);
+          if (!salida) throw new Error('la hoja se cerró sin su animación de salida');
         } else {
           resultados.push({ viewport: vp.nombre, tema, pantalla: 'Hoy › hoja Agenda del día: no aplica (agenda fija)', animados: 0, residuos: [] });
           // Actualización (A1): marcar un hábito en la agenda fija anima solo la cola de Hábitos,
@@ -370,6 +393,71 @@ export async function probarRendimientoOrbita(browser, base) {
   } finally {
     await context.close();
   }
+}
+
+// A2 · generales, con movimiento normal a 390 y 1440: el interruptor mueve la perilla con
+// transform (no con left) y termina en su lugar; el indicador de pestañas se desliza en
+// Finanzas y se quita al llegar; los chips se hunden al presionar. Sin errores ni residuos.
+export async function probarGenerales(browser, base) {
+  const salida = {};
+  for (const vp of [{ nombre: '390', width: 390, height: 844 }, { nombre: '1440', width: 1440, height: 900 }]) {
+    const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+    await context.route(/supabase\.co/, (r) => r.abort());
+    await context.clock.install({ time: AHORA_FOTO });
+    await context.addInitScript(registrarAnimados);
+    const page = await context.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    try {
+      await prepararEscenario(page, base);
+      await page.evaluate(() => { location.hash = 'finanzas'; });
+      await page.reload();
+      await page.waitForSelector('.fin-tab[aria-selected="true"]');
+      // Indicador: tocar otra pestaña → aparece la capa y se quita al llegar.
+      await page.evaluate(() => {
+        window.__indicadores = 0;
+        new MutationObserver((m) => m.forEach((r) => r.addedNodes.forEach((n) => { if (n.classList?.contains('o-tab-indicador')) window.__indicadores++; }))).observe(document.body, { childList: true, subtree: true });
+      });
+      const otra = page.locator('.fin-tab[aria-selected="false"]').first();
+      await otra.click();
+      await page.waitForFunction(() => window.__indicadores > 0, null, { timeout: 3000 }).catch(() => {});
+      await page.waitForFunction(() => !document.querySelector('.o-tab-indicador') && !document.querySelector('.o-tab--llegando'), null, { timeout: 3000 });
+      const indicador = await page.evaluate(() => window.__indicadores);
+      // Interruptor: la perilla del componente real, encendida y apagada.
+      const interruptor = await page.evaluate(async () => {
+        const { oInterruptor } = await import('/js/components/orbita.js');
+        const caja = document.createElement('div');
+        caja.className = 'o-ui o-mod-plan';
+        caja.innerHTML = oInterruptor({ id: 'prueba-sw', nombre: 'Prueba' });
+        document.body.appendChild(caja);
+        const sw = caja.querySelector('.o-switch'); const per = sw.querySelector('.o-switch-perilla'); const pista = sw.querySelector('.o-switch-pista');
+        const leer = () => { const c = getComputedStyle(per); const rp = per.getBoundingClientRect(); const rt = pista.getBoundingClientRect(); return { left: c.left, transicion: c.transitionProperty, derecha: Math.round(rt.right - rp.right), izquierda: Math.round(rp.left - rt.left) }; };
+        const apagado = leer();
+        sw.setAttribute('aria-checked', 'true');
+        await new Promise((ok) => setTimeout(ok, 400));
+        const encendido = leer();
+        caja.remove();
+        return { apagado, encendido };
+      });
+      // Presionar un chip: baja a --o-press mientras se mantiene.
+      const chip = page.locator('button.o-chip').first();
+      let hundido = null;
+      if (await chip.count()) {
+        const box = await chip.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.waitForTimeout(250);
+        hundido = await chip.evaluate((el) => getComputedStyle(el).transform);
+        await page.mouse.up();
+      }
+      await quietas(page);
+      const residuos = (await page.evaluate(buscarResiduos)).residuos;
+      salida[vp.nombre] = { indicador, interruptor, hundido, residuos, errores };
+    } finally {
+      await context.close();
+    }
+  }
+  return salida;
 }
 
 export async function probarAyudanteAnimar(browser, base) {

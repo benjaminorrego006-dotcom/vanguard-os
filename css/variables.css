@@ -443,6 +443,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-pop: 1.06;        /* escala al cerrar un anillo */
   --o-stagger: 40ms;    /* desfase entre elementos de una entrada escalonada (js/utils/animar.js) */
   --o-dur-cuenta: 600ms; /* un número que cuenta hasta su valor (js/utils/animar.js) */
+  --o-ease-in: cubic-bezier(0.4, 0, 1, 1);         /* salidas (hojas, cambio de vista) */
   --o-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* ida y vuelta (planos de la órbita, respiración) */
   /* Órbita de Hoy: giroscopio de cometas (js/components/orbita-animada.js).
      Las medidas sin unidad van sobre la órbita de referencia (--o-orbita-base)
@@ -481,6 +482,10 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-celebra-acelera: 3;       /* el giro va 3 veces más rápido… */
   --o-dur-celebra-giro: 2s;     /* …durante este tiempo */
   --o-chispa: 8px;              /* partícula del día completo */
+  --o-vista-sale: 120ms;  /* cambio de vista: la vieja se funde… */
+  --o-vista-entra: 200ms; /* …y la nueva sube y aparece */
+  --o-move-vista: 8px;
+  --o-switch-borde: 2px;
   --o-disabled: 0.45;   /* opacidad de un control deshabilitado */
 }
 
@@ -493,6 +498,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
     --o-press: 1; --o-pop: 1;
     --o-stagger: 0ms; --o-dur-cuenta: 0ms;
     --o-dur-anillo: 0ms; --o-anillo-desfase: 0ms; --o-pop-num: 1; --o-dur-celebra: 0ms; --o-celebra-acelera: 1;
+    --o-vista-sale: 0ms; --o-vista-entra: 0ms; --o-move-vista: 0px;
     --o-dur-orbita-cola: 0ms; --o-dur-orbita-inclinar: 0ms; --o-dur-orbita-lider: 0ms; --o-respira-min: 1; --o-respira-max: 1;
   }
 }
