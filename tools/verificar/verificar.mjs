@@ -33,7 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
-import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto } from './prueba-animaciones.mjs';
+import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -1901,9 +1901,26 @@ async function main() {
     afirmar(!x, x && `${r.conResiduos.length} pantallas con residuos; ${x.viewport} ${x.tema} ${x.pantalla}: ${x.residuos.slice(0, 3).join(' | ')}`);
   });
 
-  await prueba('Animaciones · Hoy, día completo: 2 ondas y 20 partículas una sola vez por día, y se quitan al terminar', async () => {
+  await prueba('Animaciones · Hoy, día completo: 2 ondas y 20 partículas una sola vez por día, el giro ×3, y se quitan al terminar', async () => {
     const r = await probarDiaCompleto(browser, BASE);
     afirmar(r.ok, JSON.stringify(r));
+  });
+
+  await prueba('Animaciones · órbita de cometas: dibuja en los dos lienzos, los planos cambian sin variar la velocidad, zona de lectura ≤ 15 % y contraste AA (color y sobrio)', async () => {
+    const r = await probarOrbitaCometas(browser, BASE);
+    for (const [tema, x] of Object.entries(r)) {
+      afirmar(x.errores.length === 0, `${tema}: error ${x.errores[0]}`);
+      afirmar(x.pinta[0] > 0 && x.pinta[1] > 0, `${tema}: un lienzo vacío ${JSON.stringify(x.pinta)}`);
+      afirmar(x.cambiosPlano >= 1, `${tema}: los planos no cambiaron en una vuelta`);
+      afirmar(x.desvioMax < 0.01, `${tema}: la velocidad de giro varió ${x.desvioMax}`);
+      afirmar(x.maxLectura <= 40, `${tema}: un píxel del lienzo delantero en la zona de lectura llegó a ${x.maxLectura}/255`);
+      afirmar(x.contraste.numero >= 3 && x.contraste.rotulo >= 4.5, `${tema}: contraste ${JSON.stringify(x.contraste)}`);
+    }
+  });
+
+  await prueba('Animaciones · órbita de cometas con la CPU 4× más lenta: ningún cuadro de más de 34 ms durante el giro', async () => {
+    const r = await probarRendimientoOrbita(browser, BASE);
+    afirmar(r.cuadros > 0 && r.largos === 0, JSON.stringify(r));
   });
 
   // ---------- Laboratorio (Fase 10b) ----------

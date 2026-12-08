@@ -58,7 +58,9 @@ async function repintar() {
   const scroll = root.scrollTop;
   const html = await render();
   if (window.appRouter.currentView !== 'dashboard') return;
+  // Lo que se veía y la instantánea del movimiento: así el giro sigue donde iba.
   orbitaPrevia = leerEstadoOrbita(document.getElementById('hoy-orbita'));
+  if (orbitaPrevia && orbitaAnimada) orbitaPrevia.motor = orbitaAnimada.instantanea();
   root.innerHTML = html;
   for (const { id, scroll: s } of abiertas) {
     const el = document.getElementById(id);
@@ -290,45 +292,48 @@ async function misionContextual({ hayDatosReales, diasDesdeBackup, sincronizadoR
 
 // --- Órbita: 4 anillos concéntricos (de afuera hacia adentro: Hábitos,
 // Tareas, Entreno y Presupuesto) con el puntaje del día al centro. Cada
-// anillo toma los colores de su módulo (.o-mod-* en su grupo). Sin meta
-// para hoy (ej. sin hábitos que toquen), queda solo la pista.
+// anillo es un cometa dibujado en canvas (components/orbita-animada.js) con
+// los colores de su módulo; los radios e inclinaciones salen de los tokens
+// --o-orbita-r-N / --o-orbita-incl-N. Sin meta para hoy (ej. sin hábitos que
+// toquen), queda solo el riel.
 const ANILLOS = [
-  { clave: 'habitos', modulo: 'habitos', r: 132 },
-  { clave: 'tareas', modulo: 'plan', r: 112 },
-  { clave: 'entreno', modulo: 'entreno', r: 92 },
-  { clave: 'finanzas', modulo: 'finanzas', r: 72 }
+  { clave: 'habitos', modulo: 'habitos', nombre: 'Hábitos' },
+  { clave: 'tareas', modulo: 'plan', nombre: 'Tareas' },
+  { clave: 'entreno', modulo: 'entreno', nombre: 'Entreno' },
+  { clave: 'finanzas', modulo: 'finanzas', nombre: 'Presupuesto' }
 ];
-const GROSOR_ANILLO = 14; // unidades del viewBox (290): --o-ring-w a tamaño real
 
-// Cada anillo es su propia capa (un SVG): así puede inclinarse y girar en 3D
-// sola (components/orbita-animada.js) con el puntaje siempre de frente. El arco
-// se dibuja con stroke-dashoffset (100 = vacío) para poder animar el llenado; en
-// 0 no se dibuja (sin el punto redondeado de un arco vacío).
+// Dos lienzos (detrás y delante del número) y un dato por anillo (.o-orbita-dato:
+// su módulo y su progreso, que lee el componente). El resplandor del centro toma
+// el color del módulo líder (el de mayor progreso del día; data-lider).
 function renderOrbita(anillos, puntaje) {
-  const grupos = ANILLOS.map(({ clave, modulo, r }, i) => {
-    const pct = anillos[clave].pct;
-    const arco = pct > 0
-      ? `<circle class="o-orbita-arco" cx="145" cy="145" r="${r}" fill="none" stroke="url(#o-orbita-${clave})" stroke-width="${GROSOR_ANILLO}" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${(100 - pct).toFixed(2)}"></circle>`
-      : '';
-    return `
-      <span class="o-orbita-capa o-mod-${modulo}" data-anillo="${i + 1}" data-pct="${pct > 0 ? pct.toFixed(2) : 0}">
-        <svg viewBox="0 0 290 290" focusable="false">
-          <linearGradient id="o-orbita-${clave}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--o-mod)"></stop><stop offset="1" style="stop-color: var(--o-mod-2)"></stop></linearGradient>
-          <circle class="o-orbita-pista" cx="145" cy="145" r="${r}" fill="none" stroke-width="${GROSOR_ANILLO}"></circle>
-          ${arco}
-        </svg>
-      </span>`;
+  const datos = ANILLOS.map(({ clave, modulo }, i) => {
+    const pct = anillos[clave].pct || 0;
+    return `<span class="o-orbita-dato o-mod-${modulo}" data-anillo="${i + 1}" data-pct="${pct > 0 ? pct.toFixed(2) : 0}"></span>`;
   }).join('');
+  const conValor = ANILLOS.filter(({ clave }) => (anillos[clave].pct || 0) > 0);
+  const lider = conValor.length
+    ? conValor.reduce((m, x) => (anillos[x.clave].pct > anillos[m.clave].pct ? x : m)).modulo
+    : '';
+  const progreso = ANILLOS.map(({ clave, nombre }) => {
+    const pct = anillos[clave].pct;
+    return `${nombre} ${pct === null ? 'sin meta hoy' : `${Math.round(pct)} %`}`;
+  }).join(', ');
   const etiqueta = puntaje === null
-    ? 'Todavía no hay metas para hoy. Ver tu semana en Laboratorio'
-    : `Puntaje del día: ${puntaje}. Ver tu semana en Laboratorio`;
+    ? `Todavía no hay metas para hoy. ${progreso}. Ver tu semana en Laboratorio`
+    : `Puntaje del día: ${puntaje}. ${progreso}. Ver tu semana en Laboratorio`;
+  const resplandor = ANILLOS.map(({ modulo }) => `<span class="o-mod-${modulo}" data-modulo="${modulo}"></span>`).join('');
   return `
-    <button type="button" id="hoy-orbita" class="o-orbita" aria-label="${etiqueta}" data-puntaje="${puntaje === null ? '' : puntaje}">
-      <span class="o-orbita-anillos" aria-hidden="true">${grupos}</span>
+    <button type="button" id="hoy-orbita" class="o-orbita" aria-label="${etiqueta}" data-puntaje="${puntaje === null ? '' : puntaje}" data-lider="${lider}">
+      <span class="o-orbita-datos" hidden>${datos}</span>
+      <canvas class="o-orbita-lienzo o-orbita-lienzo--atras" aria-hidden="true"></canvas>
+      <span class="o-orbita-resplandor" aria-hidden="true">${resplandor}</span>
+      <span class="o-orbita-vineta" aria-hidden="true"></span>
       <span class="o-orbita-centro" aria-hidden="true">
         <span class="o-orbita-puntaje">${puntaje === null ? '—' : puntaje}</span>
         <span class="o-rotulo">Día</span>
       </span>
+      <canvas class="o-orbita-lienzo o-orbita-lienzo--frente" aria-hidden="true"></canvas>
     </button>`;
 }
 

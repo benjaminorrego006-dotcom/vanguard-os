@@ -31,8 +31,8 @@ export function leerToken(token, el = raiz()) {
 }
 
 // Una curva cubic-bezier(...) de un token, como función de 0..1 → 0..1, para
-// animar en JS (los números que cuentan) con la misma curva que el CSS.
-function curvaDeToken(token) {
+// animar en JS (los números que cuentan, la órbita) con la misma curva que el CSS.
+export function curvaDeToken(token) {
   const m = /cubic-bezier\(([^)]+)\)/.exec(leerToken(token));
   if (!m) return (t) => t;
   const [x1, y1, x2, y2] = m[1].split(',').map(Number);

@@ -55,16 +55,44 @@
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .o-orbita:focus-visible { outline: none; box-shadow: var(--o-focus); }
-/* Una capa por anillo, apiladas (components/orbita-animada.js las inclina y las gira
-   en 3D con transform; la perspectiva es del contenedor). El puntaje va aparte. */
-.o-orbita-anillos { grid-area: 1 / 1; display: grid; width: 100%; height: 100%; perspective: var(--o-orbita-perspectiva); pointer-events: none; }
-.o-orbita-capa { grid-area: 1 / 1; display: block; width: 100%; height: 100%; }
-.o-orbita-capa[data-anillo="1"] { --giro-inclina: var(--o-giro-1); --giro-dur: var(--o-dur-giro-1); --giro-dir: 1; }
-.o-orbita-capa[data-anillo="2"] { --giro-inclina: var(--o-giro-2); --giro-dur: var(--o-dur-giro-2); --giro-dir: -1; }
-.o-orbita-capa[data-anillo="3"] { --giro-inclina: var(--o-giro-3); --giro-dur: var(--o-dur-giro-3); --giro-dir: 1; }
-.o-orbita-capa[data-anillo="4"] { --giro-inclina: var(--o-giro-4); --giro-dur: var(--o-dur-giro-4); --giro-dir: -1; }
-.o-orbita-capa svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
-.o-orbita-pista { stroke: var(--o-surface-1); }
+/* Giroscopio de cometas (components/orbita-animada.js): dos lienzos con el
+   número entre ellos. Los lienzos desbordan el botón (--o-orbita-desborde) para
+   que la perspectiva y los halos no se corten. Sin CSS 3D. */
+.o-orbita > * { grid-area: 1 / 1; }
+.o-orbita-lienzo {
+  position: absolute; pointer-events: none;
+  inset: calc(var(--o-orbita-desborde) * -100%);
+  width: calc(100% * (1 + 2 * var(--o-orbita-desborde))); height: calc(100% * (1 + 2 * var(--o-orbita-desborde)));
+}
+.o-orbita-lienzo--atras { filter: var(--o-orbita-fondo-filtro); }
+/* Resplandor que respira detrás del número, con el color del módulo líder:
+   uno por módulo, y solo el líder visible (cambia con un fundido). */
+.o-orbita-resplandor {
+  position: relative; width: var(--o-orbita-resplandor); aspect-ratio: 1; pointer-events: none;
+  animation: o-orbita-respira var(--o-dur-respira) var(--o-ease-in-out) infinite alternate;
+}
+.o-orbita-resplandor > span {
+  position: absolute; inset: 0; border-radius: var(--o-radius-circle); opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--o-mod) var(--o-orbita-resplandor-op), transparent), transparent);
+  transition: opacity var(--o-dur-orbita-lider) var(--o-ease-in-out);
+}
+.o-orbita[data-lider="habitos"] .o-orbita-resplandor > [data-modulo="habitos"],
+.o-orbita[data-lider="plan"] .o-orbita-resplandor > [data-modulo="plan"],
+.o-orbita[data-lider="entreno"] .o-orbita-resplandor > [data-modulo="entreno"],
+.o-orbita[data-lider="finanzas"] .o-orbita-resplandor > [data-modulo="finanzas"] { opacity: 1; }
+@keyframes o-orbita-respira {
+  from { transform: scale(var(--o-respira-min)); }
+  to { transform: scale(var(--o-respira-max)); }
+}
+/* Viñeta oscura sutil detrás del número (no tapa la órbita). */
+.o-orbita-vineta {
+  position: relative; width: var(--o-orbita-vineta-lado); aspect-ratio: 1; border-radius: var(--o-radius-circle); pointer-events: none;
+  background: radial-gradient(closest-side, var(--o-orbita-vineta), transparent var(--o-orbita-vineta-fin));
+}
+html[data-tema="gris"] .o-orbita-resplandor { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .o-orbita-resplandor { animation: none; }
+}
 /* Día completo: ondas desde el anillo exterior y partículas (se quitan al terminar). */
 .o-orbita-fiesta { position: absolute; inset: 0; pointer-events: none; }
 .o-orbita-onda { position: absolute; inset: 0; border-radius: var(--o-radius-circle); border: var(--o-hairline) solid var(--o-text); opacity: 0; }
@@ -74,11 +102,16 @@
 }
 html[data-tema="gris"] .o-orbita-onda { border-color: var(--o-text-3); }
 html[data-tema="gris"] .o-orbita-chispa { background: var(--o-text-3); }
-.o-orbita-centro { grid-area: 1 / 1; display: grid; justify-items: center; gap: var(--o-sp-1); position: relative; }
+.o-orbita-centro { display: grid; justify-items: center; gap: var(--o-sp-1); position: relative; pointer-events: none; }
 .o-orbita-puntaje {
-  font-family: var(--o-font); font-size: var(--o-fs-display); font-weight: var(--o-fw-black);
+  font-family: var(--o-font); font-size: var(--o-fs-orbita-num); font-weight: var(--o-fw-black);
   letter-spacing: var(--o-ls-display); line-height: var(--o-lh-tight);
   background: var(--o-grad-titulo); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: var(--o-orbita-sombra-num);
+}
+.o-orbita-centro .o-rotulo {
+  font-size: var(--o-fs-orbita-rotulo); font-weight: var(--o-fw-bold); color: var(--o-text);
+  filter: var(--o-orbita-sombra-num);
 }
 .o-orbita-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--o-sp-2); }
 .o-orbita-chips .o-chip { justify-content: flex-start; color: var(--o-text); }

@@ -119,15 +119,26 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
         resultados.push({ viewport: vp.nombre, tema, pantalla: 'control: el detector ve 3 de 3 residuos puestos a propósito', animados: control.animados, residuos: [] });
 
         await revisar('Hoy (al cargar)');
-        // Órbita (A1): tras la apertura los 4 anillos giran; el puntaje no.
-        await page.waitForFunction(() => document.querySelectorAll('#hoy-orbita .o-orbita-capa').length === 4 && [...document.querySelectorAll('#hoy-orbita .o-orbita-capa')].every((c) => c.getAnimations().some((a) => a.effect.getComputedTiming().iterations === Infinity)), null, { timeout: 10000 });
-        const giro = await page.evaluate(() => ({ puntajeQuieto: getComputedStyle(document.querySelector('.o-orbita-centro')).transform === 'none' && document.querySelector('.o-orbita-centro').getAnimations().length === 0, sinPuntoEnCero: [...document.querySelectorAll('#hoy-orbita .o-orbita-capa')].filter((c) => c.dataset.pct === '0').every((c) => !c.querySelector('.o-orbita-arco')) }));
-        if (!giro.puntajeQuieto || !giro.sinPuntoEnCero) throw new Error('órbita: ' + JSON.stringify(giro));
-        resultados.push({ viewport: vp.nombre, tema, pantalla: 'Hoy › órbita: 4 anillos girando, puntaje de frente, sin punto en 0', animados: 4, residuos: [] });
-        // Tocar con el puntero: se aplana y entra a Laboratorio, sin residuos al volver.
+        // Órbita (A1, cometas en canvas): tras la apertura gira inclinada; el puntaje queda quieto
+        // y un anillo en 0 no tiene cola.
+        await page.waitForFunction(() => { const d = document.getElementById('hoy-orbita')?.orbitaDepuracion?.(); return d && d.girando && d.F > 0.99; }, null, { timeout: 10000 });
+        const giro = await page.evaluate(() => {
+          const d = document.getElementById('hoy-orbita').orbitaDepuracion();
+          const c = document.querySelector('.o-orbita-centro');
+          return { puntajeQuieto: getComputedStyle(c).transform === 'none' && c.getAnimations().length === 0, sinColaEnCero: d.anillos.filter((a) => a.meta === 0).every((a) => a.p === 0), corriendo: d.corriendo };
+        });
+        if (!giro.puntajeQuieto || !giro.sinColaEnCero || !giro.corriendo) throw new Error('órbita: ' + JSON.stringify(giro));
+        resultados.push({ viewport: vp.nombre, tema, pantalla: 'Hoy › órbita: gira inclinada, puntaje de frente, sin cola en 0', animados: 4, residuos: [] });
+        // Tocar con el puntero: F baja a 0, cada φ vuelve arriba y entra a Laboratorio, sin residuos.
+        await page.evaluate(() => { window.__orbitaTocada = document.getElementById('hoy-orbita'); });
         await page.locator('#hoy-orbita').click();
         await page.waitForFunction(() => window.appRouter.currentView === 'laboratorio');
-        await revisar('Hoy › órbita tocada → Laboratorio');
+        // La vista ya pintada (su entrada arranca después de render()).
+        await page.waitForFunction(() => /o-entrar/.test(document.getElementById('view-root').style.animation || ''), null, { timeout: 10000 }).catch(() => {});
+        const aplanado = await page.evaluate(() => JSON.parse(window.__orbitaTocada.dataset.aplanado || 'null'));
+        const arriba = aplanado && aplanado.F < 0.001 && aplanado.phis.every((f) => Math.min(Math.abs(f), Math.abs(Math.abs(f) - 2 * Math.PI)) < 0.01);
+        if (!arriba) throw new Error('aplana y entra: ' + JSON.stringify(aplanado));
+        await revisar('Hoy › órbita tocada (aplana, φ arriba) → Laboratorio');
         await page.goBack();
         await page.waitForFunction(() => window.appRouter.currentView === 'dashboard');
         await page.waitForSelector('#hoy-orbita', { state: 'visible' });
@@ -148,15 +159,18 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
           await revisar('Hoy › hoja Agenda del día (cerrada con atrás)');
         } else {
           resultados.push({ viewport: vp.nombre, tema, pantalla: 'Hoy › hoja Agenda del día: no aplica (agenda fija)', animados: 0, residuos: [] });
-          // Actualización (A1): marcar un hábito en la agenda fija anima solo el arco de Hábitos.
+          // Actualización (A1): marcar un hábito en la agenda fija anima solo la cola de Hábitos,
+          // con su destello, y el giro sigue donde iba (no vuelve a la apertura).
           const check = page.locator('.agenda-check[data-tipo="habito"]').first();
           if (await check.count()) {
-            await page.evaluate(() => { window.__arcos = []; const o = Element.prototype.animate; window.__origAnim = o; Element.prototype.animate = function (k, op) { if (this.classList?.contains('o-orbita-arco')) window.__arcos.push(this.closest('.o-orbita-capa').dataset.anillo); return o.call(this, k, op); }; });
+            // Primero, la órbita girando inclinada (después de la apertura).
+            await page.waitForFunction(() => { const d = document.getElementById('hoy-orbita')?.orbitaDepuracion?.(); return d && d.girando && d.F > 0.99; }, null, { timeout: 10000 });
+            await page.evaluate(() => { window.__orbitaAntes = document.getElementById('hoy-orbita'); });
             await check.click();
-            await page.waitForFunction(() => window.__arcos.length > 0, null, { timeout: 5000 });
-            const arcos = await page.evaluate(() => { Element.prototype.animate = window.__origAnim; return window.__arcos; });
-            if (arcos.some((a) => a !== '1')) throw new Error('actualización: se animaron arcos que no cambiaron ' + JSON.stringify(arcos));
-            await revisar('Hoy › marcar hábito (solo el arco de Hábitos)');
+            await page.waitForFunction(() => { const b = document.getElementById('hoy-orbita'); return b && b !== window.__orbitaAntes && b.orbitaDepuracion; }, null, { timeout: 5000 });
+            const act = await page.evaluate(() => { const d = document.getElementById('hoy-orbita').orbitaDepuracion(); return { animados: d.animados, F: d.F, girando: d.girando, destello: d.anillos[0].destello }; });
+            if (JSON.stringify(act.animados) !== '[1]' || act.F < 0.99 || !act.girando || !(act.destello > 0)) throw new Error('actualización: ' + JSON.stringify(act));
+            await revisar('Hoy › marcar hábito (solo la cola de Hábitos)');
           }
         }
       } finally {
@@ -185,11 +199,15 @@ export async function probarDiaCompleto(browser, base) {
     const r = await page.evaluate(async () => {
       const { montarOrbitaAnimada } = await import('./js/components/orbita-animada.js');
       localStorage.removeItem('vg-hoy-dia-completo');
-      const armar = () => { const b = document.createElement('button'); b.className = 'o-orbita'; b.dataset.puntaje = '100'; b.style.width = '260px'; b.innerHTML = [1, 2, 3, 4].map((n) => `<span class="o-orbita-capa" data-anillo="${n}" data-pct="100"><svg viewBox="0 0 290 290"></svg></span>`).join(''); document.body.appendChild(b); return b; };
+      const armar = () => { const b = document.createElement('button'); b.className = 'o-orbita'; b.dataset.puntaje = '100'; b.style.cssText = 'position: fixed; top: 0; left: 0; width: 260px; z-index: 9999'; b.innerHTML = `<span hidden>${['habitos', 'plan', 'entreno', 'finanzas'].map((m, i) => `<span class="o-orbita-dato o-mod-${m}" data-anillo="${i + 1}" data-pct="100"></span>`).join('')}</span><canvas class="o-orbita-lienzo o-orbita-lienzo--atras"></canvas><span class="o-orbita-centro"><span class="o-orbita-puntaje">100</span></span><canvas class="o-orbita-lienzo o-orbita-lienzo--frente"></canvas>`; document.body.appendChild(b); return b; };
       const b1 = armar(); const c1 = montarOrbitaAnimada(b1, { modo: 'actualizacion', previa: { pcts: [100, 100, 100, 100], puntaje: 100 } });
       await new Promise((ok) => setTimeout(ok, 1000));
       const fiesta = b1.querySelector('.o-orbita-fiesta');
       const hubo = { ondas: fiesta ? fiesta.querySelectorAll('.o-orbita-onda').length : 0, chispas: fiesta ? fiesta.querySelectorAll('.o-orbita-chispa').length : 0 };
+      // El giro va ×3 durante la celebración: velocidad medida con el reloj del motor.
+      const d0 = b1.orbitaDepuracion(); await new Promise((ok) => setTimeout(ok, 200)); const d1 = b1.orbitaDepuracion();
+      const a0 = d0.anillos[0];
+      hubo.rapidez = Math.round(((d1.anillos[0].phi - a0.phi) / (d1.t - d0.t)) / (a0.dir * 2 * Math.PI / a0.periodo) * 10) / 10;
       await new Promise((ok) => setTimeout(ok, 1500));
       const quitada = !b1.querySelector('.o-orbita-fiesta');
       c1.detener(); b1.remove();
@@ -199,8 +217,154 @@ export async function probarDiaCompleto(browser, base) {
       c2.detener(); b2.remove();
       return { ...hubo, quitada, segunda };
     });
-    const ok = r.ondas === 2 && r.chispas === 20 && r.quitada && !r.segunda && !errores.length;
+    const ok = r.ondas === 2 && r.chispas === 20 && r.rapidez >= 2.5 && r.quitada && !r.segunda && !errores.length;
     return { ok, ...r, errores };
+  } finally {
+    await context.close();
+  }
+}
+
+// Órbita de cometas (A1), con movimiento normal, en color y sobrio a 390 px:
+//  (1) se dibuja en los dos lienzos (detrás y delante del número);
+//  (2) los planos cambian con el tiempo y la velocidad de giro no varía (Δφ/Δt
+//      igual a 2π/periodo en cada tramo, con el reloj del propio motor);
+//  (3) durante una vuelta completa del anillo más lento, ningún píxel del lienzo
+//      delantero dentro del 62 % de la zona de lectura pasa de ~15 % de opacidad.
+// Además: comparación de contraste del número y «DÍA» contra el fondo más claro que
+// dejan pasar los cometas (lienzo trasero + lo que queda del delantero).
+export async function probarOrbitaCometas(browser, base, { temas = ['color', 'gris'] } = {}) {
+  const salida = {};
+  for (const tema of temas) {
+    const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 390, height: 844 }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+    await context.route(/supabase\.co/, (r) => r.abort());
+    await context.clock.install({ time: AHORA_FOTO });
+    const page = await context.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    try {
+      await prepararEscenario(page, base);
+      await page.evaluate((t) => { localStorage.setItem('vg-tema', t); location.hash = 'dashboard'; }, tema);
+      await page.reload();
+      await page.waitForSelector('#hoy-orbita', { state: 'visible' });
+      await page.waitForFunction(() => { const d = document.getElementById('hoy-orbita')?.orbitaDepuracion?.(); return d && d.girando && d.F > 0.99; }, null, { timeout: 10000 });
+      // (1) píxeles en los dos lienzos
+      const pinta = await page.evaluate(() => [...document.querySelectorAll('#hoy-orbita .o-orbita-lienzo')].map((cv) => {
+        const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 8) n++;
+        return n;
+      }));
+      // (2) y (3): muestras durante una vuelta del anillo más lento
+      const r = await page.evaluate(async () => {
+        const b = document.getElementById('hoy-orbita');
+        const frente = b.querySelector('.o-orbita-lienzo--frente');
+        const ctx = frente.getContext('2d');
+        const d0 = b.orbitaDepuracion();
+        const vuelta = Math.max(...d0.anillos.map((a) => a.periodo));
+        const muestras = [];
+        let maxLectura = 0;
+        const t0 = performance.now();
+        while (performance.now() - t0 < vuelta + 300) {
+          await new Promise((ok) => requestAnimationFrame(() => ok()));
+          const d = b.orbitaDepuracion();
+          muestras.push({ t: d.t, anillos: d.anillos.map((a) => ({ phi: a.phi, x: a.plano.x, y: a.plano.y })) });
+          // zona de lectura en píxeles del lienzo
+          const L = d.lectura;
+          const dpr = L.dpr;
+          const rx = L.r * L.pleno * dpr; const ry = rx * L.achate;
+          const cx = L.cx * dpr; const cy = L.cy * dpr;
+          const img = ctx.getImageData(Math.floor(cx - rx), Math.floor(cy - ry), Math.ceil(2 * rx), Math.ceil(2 * ry));
+          for (let y = 0; y < img.height; y++) {
+            for (let x = 0; x < img.width; x++) {
+              const dx = (x + Math.floor(cx - rx) + 0.5 - cx) / rx; const dy = (y + Math.floor(cy - ry) + 0.5 - cy) / ry;
+              if (dx * dx + dy * dy > 1) continue;
+              const a = img.data[(y * img.width + x) * 4 + 3];
+              if (a > maxLectura) maxLectura = a;
+            }
+          }
+          await new Promise((ok) => setTimeout(ok, 120));
+        }
+        // velocidad por tramos de ~1 s
+        const desvios = [];
+        let cambiosPlano = 0;
+        for (let i = 1; i < muestras.length; i++) {
+          const m0 = muestras[i - 1]; const m1 = muestras[i];
+          const dt = m1.t - m0.t;
+          if (dt <= 0) continue;
+          d0.anillos.forEach((a, k) => {
+            const esperada = (a.dir * 2 * Math.PI) / a.periodo;
+            desvios.push(Math.abs((m1.anillos[k].phi - m0.anillos[k].phi) / dt / esperada - 1));
+          });
+        }
+        const primero = muestras[0]; const ultimo = muestras[muestras.length - 1];
+        primero.anillos.forEach((a, k) => { if (Math.abs(ultimo.anillos[k].x - a.x) > 5 || Math.abs(ultimo.anillos[k].y - a.y) > 5) cambiosPlano++; });
+        return { muestras: muestras.length, desvioMax: Math.max(...desvios), cambiosPlano, maxLectura };
+      });
+      // Contraste AA del número y «DÍA» con los cometas pasando: con el reloj detenido, en 24
+      // momentos de una vuelta se captura la zona con el texto y sin él (mismo cuadro). Texto =
+      // percentil 90 de luminancia de los píxeles que el texto aclara; fondo = percentil 95 del
+      // resto de la captura con texto (incluye su sombra). Se informa el peor momento.
+      await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 50));
+      const lum = (r, g, b) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const pixeles = async (buf) => page.evaluate(async (b64) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+        const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+        return Array.from(c.getImageData(0, 0, cv.width, cv.height).data);
+      }, buf.toString('base64'));
+      const contraste = { numero: 99, rotulo: 99 };
+      for (let k = 0; k < 24; k++) {
+        await page.clock.runFor(380);
+        for (const [clave, sel] of [['numero', '.o-orbita-puntaje'], ['rotulo', '.o-orbita-centro .o-rotulo']]) {
+          const clip = await page.locator(`#hoy-orbita ${sel}`).boundingBox();
+          const conTexto = await pixeles(await page.screenshot({ clip }));
+          await page.evaluate((s2) => { document.querySelector(`#hoy-orbita ${s2}`).style.visibility = 'hidden'; }, sel);
+          const sinTexto = await pixeles(await page.screenshot({ clip }));
+          await page.evaluate((s2) => { document.querySelector(`#hoy-orbita ${s2}`).style.visibility = ''; }, sel);
+          // Texto: píxeles que el texto aclara. Fondo: lo que se ve alrededor en la misma
+          // captura (con la sombra del texto, que es parte del diseño), es decir los píxeles
+          // que el texto no aclara.
+          const lt = []; const lf = [];
+          for (let i = 0; i < conTexto.length; i += 4) {
+            const a = lum(conTexto[i], conTexto[i + 1], conTexto[i + 2]);
+            const b = lum(sinTexto[i], sinTexto[i + 1], sinTexto[i + 2]);
+            if (a - b > 0.1) lt.push(a); else if (a <= b + 0.02) lf.push(a);
+          }
+          if (!lt.length) continue;
+          lt.sort((x, y) => x - y); lf.sort((x, y) => x - y);
+          const texto = lt[Math.floor(lt.length * 0.9)];
+          const fondo = lf[Math.floor(lf.length * 0.95)];
+          const q = Math.max(texto + 0.05, fondo + 0.05) / Math.min(texto + 0.05, fondo + 0.05);
+          contraste[clave] = Math.min(contraste[clave], Math.round(q * 100) / 100);
+        }
+      }
+      salida[tema] = { pinta, ...r, contraste, errores };
+    } finally {
+      await context.close();
+    }
+  }
+  return salida;
+}
+
+// Fluidez del giro con la CPU 4 veces más lenta (CDP): cuadros de más de 34 ms en 6 s de giro.
+export async function probarRendimientoOrbita(browser, base) {
+  const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+  await context.route(/supabase\.co/, (r) => r.abort());
+  const page = await context.newPage();
+  try {
+    await prepararEscenario(page, base);
+    await page.evaluate(() => { location.hash = 'dashboard'; });
+    await page.reload();
+    await page.waitForSelector('#hoy-orbita', { state: 'visible' });
+    await page.waitForFunction(() => { const d = document.getElementById('hoy-orbita')?.orbitaDepuracion?.(); return d && d.girando && d.F > 0.99; }, null, { timeout: 15000 });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const r = await page.evaluate(() => new Promise((ok) => {
+      const tiempos = []; let antes = 0; const t0 = performance.now();
+      const paso = (t) => { if (antes) tiempos.push(t - antes); antes = t; if (t - t0 < 6000) requestAnimationFrame(paso); else ok({ cuadros: tiempos.length, largos: tiempos.filter((x) => x > 34).length, peor: Math.round(Math.max(...tiempos)) }); };
+      requestAnimationFrame(paso);
+    }));
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    return r;
   } finally {
     await context.close();
   }

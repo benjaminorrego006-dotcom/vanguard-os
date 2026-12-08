@@ -443,17 +443,40 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-pop: 1.06;        /* escala al cerrar un anillo */
   --o-stagger: 40ms;    /* desfase entre elementos de una entrada escalonada (js/utils/animar.js) */
   --o-dur-cuenta: 600ms; /* un número que cuenta hasta su valor (js/utils/animar.js) */
-  /* Órbita de Hoy (js/components/orbita-animada.js) */
-  --o-dur-anillo: 700ms;        /* un arco que se llena */
+  --o-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* ida y vuelta (planos de la órbita, respiración) */
+  /* Órbita de Hoy: giroscopio de cometas (js/components/orbita-animada.js).
+     Las medidas sin unidad van sobre la órbita de referencia (--o-orbita-base)
+     y se escalan a --o-orbita. */
+  --o-orbita-base: 290;
+  --o-orbita-r-1: 132; --o-orbita-r-2: 107; --o-orbita-r-3: 85; --o-orbita-r-4: 64; /* de afuera hacia adentro */
+  --o-orbita-incl-1: 68 0;    /* plano inicial: rotateX rotateY (grados) · exterior */
+  --o-orbita-incl-2: 0 62;    /* segundo */
+  --o-orbita-incl-3: -55 30;  /* tercero */
+  --o-orbita-incl-4: 20 -48;  /* interior */
+  --o-dur-giro-1: 9s; --o-dur-giro-2: 7s; --o-dur-giro-3: 11s; --o-dur-giro-4: 8s; /* una vuelta (2.º y 4.º al revés) */
+  --o-orbita-perspectiva: 900;
+  --o-orbita-desborde: 0.18;  /* los lienzos desbordan el botón (perspectiva y halos) */
+  --o-orbita-lectura: 0.85;   /* opacidad que se quita al frente del número */
+  --o-orbita-lectura-r: 64; --o-orbita-lectura-achate: 0.78; --o-orbita-lectura-baja: 2; --o-orbita-lectura-pleno: 0.62;
+  --o-orbita-fondo-filtro: blur(0.7px) brightness(0.92); /* profundidad de campo del lienzo trasero */
+  --o-orbita-cola-profunda: #342882; /* final de la cola: 55 % color del módulo + 45 % este */
+  --o-orbita-riel: rgba(255, 255, 255, 0.07);
+  --o-orbita-vineta: rgba(8, 6, 20, 0.6); --o-orbita-vineta-fin: 70%; --o-orbita-vineta-lado: 52%;
+  --o-orbita-sombra-num: drop-shadow(0 1px 6px rgba(8, 6, 20, 0.9));
+  --o-orbita-resplandor: 46%; --o-orbita-resplandor-op: 28%;
+  --o-respira-min: 0.92; --o-respira-max: 1.04; --o-dur-respira: 4.5s; /* ida o vuelta: ciclo de 9 s */
+  --o-dur-orbita-lider: 1.2s;   /* el resplandor pasa al nuevo líder */
+  --o-fs-orbita-num: 2.5rem;    /* 40 · ~70 % del display */
+  --o-fs-orbita-rotulo: 0.6875rem; /* 11 */
+  --o-dur-orbita-cola: 1.3s;    /* apertura: las colas crecen desde 0 */
+  --o-dur-orbita-inclinar: 900ms; /* de plano a inclinado */
+  --o-dur-orbita-destello: 700ms; /* la cabeza crece y brilla al avanzar */
+  --o-dur-orbita-polvo: 1s;
+  --o-dur-plano-min: 2.6s; --o-dur-plano-max: 4.2s;             /* cambio de plano */
+  --o-dur-plano-espera-min: 1.5s; --o-dur-plano-espera-max: 5.5s; /* entre un cambio y el siguiente */
+  --o-dur-anillo: 700ms;        /* una cola que cambia de valor (actualización) */
   --o-anillo-desfase: 90ms;     /* entre un anillo y el siguiente (de afuera hacia adentro) */
   --o-pop-num: 1.12;            /* rebote del puntaje al cambiar */
-  --o-orbita-perspectiva: 900px;
-  --o-dur-giro-espera: 1.5s;    /* tras la apertura, antes de empezar a girar */
-  --o-dur-giro-inclinar: 1.2s;  /* de plano a inclinado */
-  --o-giro-1: rotateX(68deg);                 --o-dur-giro-1: 18s; /* exterior */
-  --o-giro-2: rotateY(62deg);                 --o-dur-giro-2: 14s; /* segundo (sentido contrario) */
-  --o-giro-3: rotateX(-55deg) rotateY(30deg); --o-dur-giro-3: 22s; /* tercero */
-  --o-giro-4: rotateY(-48deg) rotateX(20deg); --o-dur-giro-4: 16s; /* interior (sentido contrario) */
   --o-dur-celebra: 900ms;       /* ondas y partículas del día completo */
   --o-celebra-acelera: 3;       /* el giro va 3 veces más rápido… */
   --o-dur-celebra-giro: 2s;     /* …durante este tiempo */
@@ -470,6 +493,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
     --o-press: 1; --o-pop: 1;
     --o-stagger: 0ms; --o-dur-cuenta: 0ms;
     --o-dur-anillo: 0ms; --o-anillo-desfase: 0ms; --o-pop-num: 1; --o-dur-celebra: 0ms; --o-celebra-acelera: 1;
+    --o-dur-orbita-cola: 0ms; --o-dur-orbita-inclinar: 0ms; --o-dur-orbita-lider: 0ms; --o-respira-min: 1; --o-respira-max: 1;
   }
 }
 

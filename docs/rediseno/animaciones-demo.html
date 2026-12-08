@@ -287,8 +287,7 @@ footer { max-width: 1180px; margin: 0 auto; padding: 0 var(--o-sp-5) var(--o-sp-
 
 /* ===== Plan aprobado A1–A6 (valores definitivos; la intensidad no aplica) ===== */
 :root {
-  --o-press: 0.96; --o-pop-num: 1.12; --o-orbita-perspectiva: 900px;
-  --o-giro-1: rotateX(68deg); --o-giro-2: rotateY(62deg); --o-giro-3: rotateX(-55deg) rotateY(30deg); --o-giro-4: rotateY(-48deg) rotateX(20deg);
+  --o-press: 0.96; --o-pop-num: 1.12;
   --o-alert: #FF5A6A; --o-alert-t: #FF8A95;
 }
 html[data-reducido] { --o-press: 1; --o-pop-num: 1; }
@@ -298,16 +297,48 @@ html[data-reducido] { --o-press: 1; --o-pop-num: 1; }
 .separador p { margin: 0; color: var(--o-text-2); }
 
 /* 09 Giroscopio */
-.giro { position: relative; width: 240px; aspect-ratio: 1; display: grid; place-items: center; margin: 0 auto; cursor: pointer; background: none; border: 0; border-radius: 50%; }
-.giro .capas { grid-area: 1/1; width: 100%; height: 100%; display: grid; perspective: var(--o-orbita-perspectiva); pointer-events: none; }
-.giro .capa { grid-area: 1/1; width: 100%; height: 100%; }
-.giro svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
-.giro .pista { stroke: rgba(255,255,255,0.08); }
-.giro .centro { grid-area: 1/1; font-size: 3rem; font-weight: 700; position: relative; }
-.giro .fiesta { position: absolute; inset: 0; pointer-events: none; }
-.giro .onda { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--o-text); opacity: 0; }
-.giro .chispa { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; opacity: 0; }
-html[data-tema="gris"] .giro .chispa { background: var(--o-text-3) !important; }
+/* Copia de css/variables.css y css/hoy.css (órbita de cometas); el componente es el real:
+   js/components/orbita-animada.js. Usa el movimiento reducido del sistema, no el interruptor de arriba. */
+:root {
+  --o-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); --o-dur-3: 240ms; --o-dur-4: 320ms; --o-dur-cuenta: 600ms;
+  --o-pop: 1.06; --o-radius-circle: 50%; --o-hairline: 1px; --o-sp-1: 4px;
+  --o-orbita-base: 290;
+  --o-orbita-r-1: 132; --o-orbita-r-2: 107; --o-orbita-r-3: 85; --o-orbita-r-4: 64;
+  --o-orbita-incl-1: 68 0; --o-orbita-incl-2: 0 62; --o-orbita-incl-3: -55 30; --o-orbita-incl-4: 20 -48;
+  --o-dur-giro-1: 9s; --o-dur-giro-2: 7s; --o-dur-giro-3: 11s; --o-dur-giro-4: 8s;
+  --o-orbita-perspectiva: 900; --o-orbita-desborde: 0.18;
+  --o-orbita-lectura: 0.85; --o-orbita-lectura-r: 64; --o-orbita-lectura-achate: 0.78; --o-orbita-lectura-baja: 2; --o-orbita-lectura-pleno: 0.62;
+  --o-orbita-fondo-filtro: blur(0.7px) brightness(0.92);
+  --o-orbita-cola-profunda: #342882; --o-orbita-riel: rgba(255, 255, 255, 0.07);
+  --o-orbita-vineta: rgba(8, 6, 20, 0.6); --o-orbita-vineta-fin: 70%; --o-orbita-vineta-lado: 52%;
+  --o-orbita-sombra-num: drop-shadow(0 1px 6px rgba(8, 6, 20, 0.9));
+  --o-orbita-resplandor: 46%; --o-orbita-resplandor-op: 28%;
+  --o-respira-min: 0.92; --o-respira-max: 1.04; --o-dur-respira: 4.5s; --o-dur-orbita-lider: 1.2s;
+  --o-fs-orbita-num: 2.5rem; --o-fs-orbita-rotulo: 0.6875rem;
+  --o-dur-orbita-cola: 1.3s; --o-dur-orbita-inclinar: 900ms; --o-dur-orbita-destello: 700ms; --o-dur-orbita-polvo: 1s;
+  --o-dur-plano-min: 2.6s; --o-dur-plano-max: 4.2s; --o-dur-plano-espera-min: 1.5s; --o-dur-plano-espera-max: 5.5s;
+  --o-dur-anillo: 700ms; --o-anillo-desfase: 90ms;
+  --o-dur-celebra: 900ms; --o-celebra-acelera: 3; --o-dur-celebra-giro: 2s; --o-chispa: 8px;
+}
+.o-mod-habitos { --o-mod: var(--o-hab); } .o-mod-plan { --o-mod: var(--o-plan); } .o-mod-entreno { --o-mod: var(--o-ent); } .o-mod-finanzas { --o-mod: var(--o-fin); }
+.o-orbita { position: relative; display: grid; place-items: center; width: 260px; max-width: 100%; aspect-ratio: 1; margin: 0 auto; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--o-text); cursor: pointer; }
+.o-orbita > * { grid-area: 1 / 1; }
+.o-orbita-lienzo { position: absolute; pointer-events: none; inset: calc(var(--o-orbita-desborde) * -100%); width: calc(100% * (1 + 2 * var(--o-orbita-desborde))); height: calc(100% * (1 + 2 * var(--o-orbita-desborde))); }
+.o-orbita-lienzo--atras { filter: var(--o-orbita-fondo-filtro); }
+.o-orbita-resplandor { position: relative; width: var(--o-orbita-resplandor); aspect-ratio: 1; pointer-events: none; animation: o-orbita-respira var(--o-dur-respira) var(--o-ease-in-out) infinite alternate; }
+.o-orbita-resplandor > span { position: absolute; inset: 0; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--o-mod) var(--o-orbita-resplandor-op), transparent), transparent); transition: opacity var(--o-dur-orbita-lider) var(--o-ease-in-out); }
+.o-orbita[data-lider="habitos"] [data-modulo="habitos"], .o-orbita[data-lider="plan"] [data-modulo="plan"], .o-orbita[data-lider="entreno"] [data-modulo="entreno"], .o-orbita[data-lider="finanzas"] [data-modulo="finanzas"] { opacity: 1; }
+@keyframes o-orbita-respira { from { transform: scale(var(--o-respira-min)); } to { transform: scale(var(--o-respira-max)); } }
+.o-orbita-vineta { position: relative; width: var(--o-orbita-vineta-lado); aspect-ratio: 1; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--o-orbita-vineta), transparent var(--o-orbita-vineta-fin)); }
+html[data-tema="gris"] .o-orbita-resplandor { display: none; }
+@media (prefers-reduced-motion: reduce) { .o-orbita-resplandor { animation: none; } }
+.o-orbita-fiesta { position: absolute; inset: 0; pointer-events: none; }
+.o-orbita-onda { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--o-text); opacity: 0; }
+.o-orbita-chispa { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--o-mod); opacity: 0; }
+html[data-tema="gris"] .o-orbita-chispa { background: var(--o-text-3); }
+.o-orbita-centro { display: grid; justify-items: center; gap: 4px; position: relative; pointer-events: none; }
+.o-orbita-puntaje { font-size: var(--o-fs-orbita-num); font-weight: 800; line-height: 1; color: var(--o-text); filter: var(--o-orbita-sombra-num); }
+.o-orbita-rotulo { font-family: var(--o-font-num); font-size: var(--o-fs-orbita-rotulo); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--o-text); filter: var(--o-orbita-sombra-num); }
 
 /* 10 Presionar */
 .press { min-height: 56px; padding: 0 var(--o-sp-6); border: 0; border-radius: var(--o-radius-control); background: var(--o-grad-plan); color: var(--o-ink); font-weight: 700; cursor: pointer; transition: transform var(--o-dur-1) var(--o-ease-out); }
@@ -558,16 +589,20 @@ html[data-tema="gris"] .reloj { color: var(--o-text); }
   <div class="separador"><h2>Plan aprobado · A1 a A6</h2><p>Los valores ya son los definitivos (la intensidad sutil/marcada no aplica aquí). Respetan el modo sobrio y el movimiento reducido de arriba.</p></div>
 
   <section class="demo" id="d-giro">
-    <div class="demo-cab"><h2><small>09</small>Órbita · giroscopio 3D</h2><span class="badge-plan">A1</span></div>
-    <p class="donde">Hoy. Apertura (pistas de afuera hacia adentro, arcos con resorte, número desde 0); 1,5 s después cada anillo se inclina y gira sin parar. El número, siempre de frente. Se pausa si no se ve.</p>
+    <div class="demo-cab"><h2><small>09</small>Órbita · giroscopio de cometas</h2><span class="badge-plan">A1</span></div>
+    <p class="donde">Hoy. Cada anillo es un cometa dibujado en canvas con proyección 3D propia: la cola mide el progreso del módulo y la cabeza va adelante en el sentido de giro. Dos lienzos (detrás y delante del número); delante del número se quita el 85 % de la opacidad, así un cometa que cruza se ve pasar y el número se lee. Es el componente real de la app.</p>
     <dl class="ficha">
-      <dt>Giro</dt><dd>exterior rotateX 68° · 18 s · segundo rotateY 62° · 14 s ↺ · tercero −55°/30° · 22 s · interior −48°/20° · 16 s ↺</dd>
-      <dt>Tocar</dt><dd>vuelve a plano en 240 ms y entra a Laboratorio (aquí vuelve a girar)</dd>
-      <dt>Día completo</dt><dd>2 ondas, 20 partículas, giro ×3 por 2 s (una vez al día)</dd>
+      <dt>Apertura</dt><dd>plano: las colas crecen desde 0 (1,3 s) y el número cuenta; luego se inclina en 900 ms y empieza a girar</dd>
+      <dt>Giro</dt><dd>velocidad constante: 9 s · 7 s ↺ · 11 s · 8 s ↺; cada anillo cambia de plano al azar (2,6–4,2 s, pausas de 1,5–5,5 s) y precesa ±5–6°</dd>
+      <dt>Avance</dt><dd>solo la cola que cambió crece (resorte), con destello y más polvo; el número cuenta y rebota</dd>
+      <dt>Tocar</dt><dd>en 240 ms vuelve a plano y cada cola a partir de arriba; en la app entra a Laboratorio (aquí vuelve a abrir)</dd>
+      <dt>Día completo</dt><dd>2 ondas, 20 partículas, giro ×3 por 2 s (una vez al día por dispositivo)</dd>
+      <dt>Sobrio · reducido</dt><dd>sin halos, resplandores ni estrellas · un solo dibujo plano con las colas en su valor final</dd>
     </dl>
-    <div class="escenario"><button type="button" class="giro" id="giro" aria-label="Puntaje del día: 72"><span class="capas" id="giro-capas"></span><b class="centro o-num" id="giro-num">0</b></button></div>
+    <div class="escenario" id="giro-escenario"></div>
     <div class="acciones">
       <button type="button" class="btn" data-repetir2="giro">Repetir apertura</button>
+      <button type="button" class="btn" id="giro-avance">Avanzar Tareas</button>
       <button type="button" class="btn" id="giro-tocar">Tocar (aplana)</button>
       <button type="button" class="btn" id="giro-fiesta">Día completo</button>
     </div>
@@ -817,44 +852,8 @@ html[data-tema="gris"] .reloj { color: var(--o-text); }
   const esperar = (t) => new Promise((ok) => setTimeout(ok, t));
   const anim = (el, kf, op) => red() ? { finished: Promise.resolve(), cancel() {} } : el.animate(kf, op);
 
-  // 09 Giroscopio
-  const ANI = [{ r: 132, c: ['#FF4D8D', '#FF8A5C'], p: 80, g: '--o-giro-1', d: 18000, s: 1 }, { r: 112, c: ['#8F72FF', '#B79BFF'], p: 60, g: '--o-giro-2', d: 14000, s: -1 }, { r: 92, c: ['#19E3D2', '#2FA8FF'], p: 90, g: '--o-giro-3', d: 22000, s: 1 }, { r: 72, c: ['#FFC23D', '#FF8A1F'], p: 55, g: '--o-giro-4', d: 16000, s: -1 }];
-  const capasEl = document.getElementById('giro-capas'); const num = document.getElementById('giro-num'); const giroBtn = document.getElementById('giro');
-  capasEl.innerHTML = ANI.map((a, i) => `<span class="capa"><svg viewBox="0 0 290 290"><defs><linearGradient id="gg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.c[0]}"/><stop offset="1" stop-color="${a.c[1]}"/></linearGradient></defs><circle class="pista" cx="145" cy="145" r="${a.r}" fill="none" stroke-width="14"/><circle class="arco" cx="145" cy="145" r="${a.r}" fill="none" stroke="url(#gg${i})" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${100 - a.p}"/></svg></span>`).join('');
-  const capas = [...capasEl.children];
-  let giros = [], timers = [], rate = 1;
-  const parar = () => { timers.forEach(clearTimeout); timers = []; capas.forEach((c) => c.getAnimations().forEach((x) => x.cancel())); giros = []; };
-  function girar() {
-    if (red()) return;
-    capas.forEach((c, i) => { const a = ANI[i]; const inc = css(a.g);
-      const e = c.animate([{ transform: 'none' }, { transform: `${inc} rotateZ(0deg)` }], { duration: 1200, easing: OUT, fill: 'forwards' });
-      e.finished.then(() => { const g = c.animate([{ transform: `${inc} rotateZ(0deg)` }, { transform: `${inc} rotateZ(${a.s * 360}deg)` }], { duration: a.d, iterations: Infinity }); g.updatePlaybackRate(rate); e.cancel(); giros.push(g); }, () => {}); });
-  }
-  async function contar(el, desde, hasta, dur) { if (red()) { el.textContent = hasta; return; } const t0 = performance.now(); await new Promise((ok) => { const f = (t) => { const p = Math.min((t - t0) / dur, 1); el.textContent = Math.round(desde + (hasta - desde) * (1 - Math.pow(1 - p, 3))); p < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); }); }
-  function giro() {
-    parar();
-    capas.forEach((c, i) => { anim(c, [{ opacity: 0, transform: 'scale(0.82)' }], { duration: 240, easing: OUT, delay: i * 90, fill: 'backwards' }); anim(c.querySelector('.arco'), [{ strokeDashoffset: '100' }], { duration: 700, easing: SPRING, delay: 120 + i * 90, fill: 'backwards' }); });
-    contar(num, 0, 72, 700);
-    timers.push(setTimeout(girar, 120 + 3 * 90 + 700 + 1500));
-  }
-  function aplanar() {
-    if (!giros.length && !capas.some((c) => c.getAnimations().length)) return;
-    capas.forEach((c) => { const t = getComputedStyle(c).transform; c.getAnimations().forEach((x) => x.cancel()); anim(c, [{ transform: t }, { transform: 'none' }], { duration: 240, easing: OUT }); });
-    giros = []; timers.forEach(clearTimeout); timers = [setTimeout(girar, 1500)];
-  }
-  giroBtn.addEventListener('click', aplanar); document.getElementById('giro-tocar').addEventListener('click', aplanar);
-  document.getElementById('giro-fiesta').addEventListener('click', () => {
-    if (red()) return;
-    const f = document.createElement('span'); f.className = 'fiesta'; const cols = ['#FF4D8D', '#8F72FF', '#19E3D2', '#FFC23D'];
-    const ondas = [0, 1].map(() => Object.assign(document.createElement('span'), { className: 'onda' }));
-    const ch = Array.from({ length: 20 }, (_, i) => { const c = document.createElement('span'); c.className = 'chispa'; c.style.background = cols[i % 4]; return c; });
-    f.append(...ondas, ...ch); giroBtn.appendChild(f); const R = giroBtn.clientWidth / 2;
-    const as = [...ondas.map((o, i) => o.animate([{ opacity: 0.7, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.35)' }], { duration: 900, easing: OUT, delay: i * 180, fill: 'backwards' })),
-      ...ch.map((c, i) => { const a = i / 20 * Math.PI * 2, r = R * (i % 2 ? 1.15 : 0.95); return c.animate([{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px) scale(0.4)` }], { duration: 900, easing: OUT, delay: (i % 4) * 30, fill: 'backwards' }); })];
-    Promise.all(as.map((a) => a.finished)).then(() => f.remove());
-    rate = 3; giros.forEach((g) => g.updatePlaybackRate(3)); if (!giros.length) girar();
-    setTimeout(() => { rate = 1; giros.forEach((g) => g.updatePlaybackRate(1)); }, 2000);
-  });
+  // 09 Giroscopio de cometas: el componente real (módulo aparte, al final).
+  const giro = () => window.__giroMuestra && window.__giroMuestra('apertura');
 
   // 10 Presionar
   const press = async () => { const b = document.getElementById('press'); b.classList.add('apretado'); await esperar(160); b.classList.remove('apretado'); };
@@ -923,6 +922,41 @@ html[data-tema="gris"] .reloj { color: var(--o-text); }
   document.getElementById('repetir-todo').addEventListener('click', () => { giro(); press(); racha(); ola(); serie(); reloj(); record(); });
   requestAnimationFrame(() => { giro(); ola(); });
 })();
+</script>
+<script type="module">
+// 09: órbita de cometas con js/components/orbita-animada.js (el mismo de la app).
+import { montarOrbitaAnimada, leerEstadoOrbita } from '../../js/components/orbita-animada.js';
+const MODS = [['habitos', 'Hábitos'], ['plan', 'Tareas'], ['entreno', 'Entreno'], ['finanzas', 'Presupuesto']];
+let pcts = [80, 60, 90, 55];
+let ctrl = null;
+const escenario = document.getElementById('giro-escenario');
+function html(ps) {
+  const puntaje = Math.round(ps.reduce((a, b) => a + b, 0) / ps.length);
+  const lider = MODS[ps.indexOf(Math.max(...ps))][0];
+  return `<button type="button" class="o-orbita" aria-label="Puntaje del día: ${puntaje}. ${MODS.map(([, n], i) => `${n} ${ps[i]} %`).join(', ')}" data-puntaje="${puntaje}" data-lider="${lider}">
+    <span hidden>${MODS.map(([m], i) => `<span class="o-orbita-dato o-mod-${m}" data-pct="${ps[i]}"></span>`).join('')}</span>
+    <canvas class="o-orbita-lienzo o-orbita-lienzo--atras" aria-hidden="true"></canvas>
+    <span class="o-orbita-resplandor" aria-hidden="true">${MODS.map(([m]) => `<span class="o-mod-${m}" data-modulo="${m}"></span>`).join('')}</span>
+    <span class="o-orbita-vineta" aria-hidden="true"></span>
+    <span class="o-orbita-centro" aria-hidden="true"><span class="o-orbita-puntaje o-num">${puntaje}</span><span class="o-orbita-rotulo">Día</span></span>
+    <canvas class="o-orbita-lienzo o-orbita-lienzo--frente" aria-hidden="true"></canvas>
+  </button>`;
+}
+function montar(modo, ps) {
+  const boton = escenario.querySelector('.o-orbita');
+  const previa = boton ? { ...leerEstadoOrbita(boton), motor: ctrl?.instantanea() } : null;
+  if (ctrl) ctrl.detener();
+  escenario.innerHTML = html(ps);
+  const nuevo = escenario.querySelector('.o-orbita');
+  ctrl = montarOrbitaAnimada(nuevo, modo === 'apertura' ? { modo } : { modo, previa });
+  nuevo.addEventListener('click', tocar);
+}
+function tocar() { ctrl?.aplanarYEntrar(() => setTimeout(() => montar('apertura', pcts), 600)); }
+window.__giroMuestra = (modo) => { pcts = [80, 60, 90, 55]; if (ctrl) { ctrl.detener(); ctrl = null; } escenario.innerHTML = ''; montar(modo, pcts); };
+document.getElementById('giro-avance').addEventListener('click', () => { pcts = pcts.slice(); pcts[1] = pcts[1] >= 100 ? 40 : Math.min(100, pcts[1] + 20); montar('actualizacion', pcts); });
+document.getElementById('giro-tocar').addEventListener('click', tocar);
+document.getElementById('giro-fiesta').addEventListener('click', () => { localStorage.removeItem('vg-hoy-dia-completo'); pcts = [100, 100, 100, 100]; montar('actualizacion', pcts); });
+window.__giroMuestra('apertura');
 </script>
 </body>
 </html>
