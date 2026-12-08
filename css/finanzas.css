@@ -176,7 +176,7 @@
 
 /* Medidor (gastado contra disponible). */
 .o-fin-medidor { display: block; height: var(--o-sp-2); background: var(--o-surface-2); border-radius: var(--o-radius-check); overflow: hidden; }
-.o-fin-medidor i { display: block; height: 100%; background: var(--o-mod-grad); border-radius: inherit; }
+.o-fin-medidor i { display: block; height: 100%; background: var(--o-mod-grad); border-radius: inherit; transform-origin: left center; }
 .o-fin-medidor i.o-fin-medidor--aviso { background: var(--o-warn); }
 .o-fin-medidor i.o-fin-medidor--alerta { background: var(--o-alert); }
 .o-fin-medidor i.o-fin-medidor--ok { background: var(--o-ok); }

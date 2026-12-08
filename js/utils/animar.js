@@ -244,3 +244,29 @@ export function salirDeLado(el) {
   return terminada(anim);
 }
 export function cancelarSalida(el) { el?.getAnimations().forEach((a) => a.cancel()); }
+
+// --- Paso A5 (Finanzas) ----------------------------------------------------------------
+
+// Barra que se llena: parte de `desde` (fracción del ancho final, 0..1) y crece hasta su
+// ancho con scaleX (el elemento lleva transform-origin a la izquierda en su CSS).
+export function llenarBarra(el, desde, { retraso = 0 } = {}) {
+  if (!el || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-anillo');
+  if (!dur || !(desde < 1)) return Promise.resolve();
+  const anim = el.animate([{ transform: `scaleX(${Math.max(0, desde)})` }, { transform: 'none' }],
+    { duration: dur, easing: leerToken('--o-ease-out') || 'ease-out', delay: retraso, fill: 'backwards' });
+  return terminada(anim);
+}
+
+// Temblor suave (un límite que se pasa): de lado a lado --o-tiembla, en --o-dur-4.
+export function temblar(el, { retraso = 0 } = {}) {
+  if (!el || movimientoReducido()) return Promise.resolve();
+  const dur = leerMs('--o-dur-4');
+  const d = leerToken('--o-tiembla') || '0px';
+  if (!dur) return Promise.resolve();
+  const anim = el.animate([
+    { transform: 'none' }, { transform: `translateX(calc(${d} * -1))` }, { transform: `translateX(${d})` },
+    { transform: `translateX(calc(${d} * -0.5))` }, { transform: `translateX(calc(${d} * 0.5))` }, { transform: 'none' }
+  ], { duration: dur, easing: 'linear', delay: retraso });
+  return terminada(anim);
+}

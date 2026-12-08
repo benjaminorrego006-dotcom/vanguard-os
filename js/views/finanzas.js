@@ -43,6 +43,7 @@ import { proximaFechaRecurrente } from '../utils/recurrentes.js';
 import { oIcono, oVacio, oAnillo } from '../components/orbita.js';
 import { oListaDetalle, oListaDetalleCab, crearListaDetalle } from '../components/lista-detalle.js';
 import { guardiaVista } from '../core/vista-activa.js';
+import { contarNumero, llenarBarra, temblar, leerMs } from '../utils/animar.js';
 
 // --- Íconos -------------------------------------------------------------------
 const svg = (trazo, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"${extra}>${trazo}</svg>`;
@@ -262,7 +263,7 @@ function disponiblePorDiaHtml() {
       <span class="o-fila-ico">${ICO.reloj}</span>
       <div>
         <p class="o-rotulo">Disponible por día</p>
-        <p class="o-fin-pordia-texto">Puedes gastar <span class="o-num" id="fin-pordia">${formatCurrency(saldoDiario)}</span> hoy</p>
+        <p class="o-fin-pordia-texto">Puedes gastar <span class="o-num" id="fin-pordia" data-valor="${saldoDiario}">${formatCurrency(saldoDiario)}</span> hoy</p>
         <p class="o-fin-pordia-sub"><span class="o-num" id="fin-restantes">${formatCurrency(Math.max(0, b.remaining))}</span> restantes · <span class="o-num" id="fin-dias">${diasRestantes}</span> ${diasRestantes === 1 ? 'día' : 'días'} del mes</p>
       </div>
     </div>`;
@@ -904,6 +905,55 @@ async function repintar() {
   soltarGraficos();
   cuerpo.innerHTML = html;
   montarCuerpo();
+  animarSobres();
+}
+
+// --- Movimiento (animaciones A5) ----------------------------------------------
+// En cada repintado, la barra de cada sobre que gastó más que en el repintado anterior
+// se llena desde donde estaba y, si el sobre pasó a saldo negativo, la tarjeta tiembla
+// suave (el rojo con ícono y texto ya lo pinta la vista). Vale también para un gasto
+// que llega por sync. Al entrar, el balance y el disponible por día cuentan desde 0.
+let fotoSobres = null;
+function leerSobres() {
+  return new Map([...document.querySelectorAll('.o-fin-sobre[data-id]')].map(el => [el.dataset.id, {
+    pct: parseFloat(el.querySelector('.o-fin-medidor i')?.style.width) || 0,
+    alerta: !!el.querySelector('.o-fin-sobre-saldo.o-fin-alerta')
+  }]));
+}
+// Una escritura puede traer dos repintados seguidos (el propio y el aviso budget-updated):
+// si el segundo ya no ve cambios, reaplica los del primero dentro de VENTANA_SOBRES ms,
+// así el que queda en pantalla es el animado.
+const VENTANA_SOBRES = 500;
+let cambiosSobres = null;
+function animarSobres() {
+  const antes = fotoSobres;
+  fotoSobres = leerSobres();
+  if (!antes) return;
+  const lista = [];
+  fotoSobres.forEach((ahora, id) => {
+    const a = antes.get(id);
+    if (a && (ahora.pct > a.pct || (ahora.alerta && !a.alerta))) lista.push({ id, desde: a.pct, pct: ahora.pct, tiembla: ahora.alerta && !a.alerta });
+  });
+  if (!lista.length) {
+    if (cambiosSobres && performance.now() < cambiosSobres.hasta) aplicarCambiosSobres(cambiosSobres.lista);
+    return;
+  }
+  cambiosSobres = { lista, hasta: performance.now() + VENTANA_SOBRES };
+  aplicarCambiosSobres(lista);
+}
+function aplicarCambiosSobres(lista) {
+  for (const c of lista) {
+    const el = document.querySelector(`.o-fin-sobre[data-id="${CSS.escape(c.id)}"]`);
+    if (!el) continue;
+    if (c.pct > c.desde) llenarBarra(el.querySelector('.o-fin-medidor i'), c.desde / c.pct);
+    if (c.tiembla) temblar(el, { retraso: c.pct > c.desde ? leerMs('--o-dur-anillo') : 0 });
+  }
+}
+function contarAlEntrar() {
+  const balance = document.getElementById('fin-balance');
+  if (balance) contarNumero(balance, b.remaining, { desde: 0, formato: formatDisponible, accesible: false });
+  const pordia = document.getElementById('fin-pordia');
+  if (pordia) contarNumero(pordia, Number(pordia.dataset.valor) || 0, { desde: 0, formato: formatCurrency, accesible: false });
 }
 
 // 'budget-updated': lo dispara db.js en cada cambio (también los que llegan
@@ -952,6 +1002,8 @@ export function mountListeners() {
   ldMov.enganchar();
   ldRec.enganchar();
   montarCuerpo();
+  fotoSobres = leerSobres();
+  contarAlEntrar();
   if (gastoPedido) {
     gastoPedido = false;
     document.getElementById('gasto-modal')?.openForm();

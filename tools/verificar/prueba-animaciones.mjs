@@ -575,6 +575,69 @@ export async function probarPlan(browser, base) {
   return salida;
 }
 
+// A5 · Finanzas, con movimiento normal (390 color y 1440 sobrio): al entrar, el balance
+// cuenta desde 0 y termina en su cifra exacta; un gasto que pasa un sobre a negativo
+// (hoja de gasto, por la interfaz) llena su barra y la tarjeta tiembla, con el rojo
+// con ícono y texto. Al final: sin errores ni residuos.
+export async function probarFinanzas(browser, base) {
+  const salida = {};
+  for (const [vp, tema] of [[{ nombre: '390', width: 390, height: 844 }, 'color'], [{ nombre: '1440', width: 1440, height: 900 }, 'gris']]) {
+    const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
+    await context.route(/supabase\.co/, (r) => r.abort());
+    await context.clock.install({ time: AHORA_FOTO });
+    await context.addInitScript(registrarAnimados);
+    await context.addInitScript(() => {
+      window.__textos = [];
+      new MutationObserver(() => { const el = document.getElementById('fin-balance'); if (el) window.__textos.push(el.textContent); })
+        .observe(document, { childList: true, subtree: true, characterData: true });
+    });
+    const page = await context.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    try {
+      await prepararEscenario(page, base);
+      await page.evaluate((t) => { localStorage.setItem('vg-tema', t); location.hash = 'dashboard'; }, tema);
+      await page.reload();
+      await page.waitForSelector('#hoy-orbita');
+      await page.evaluate(() => { window.__textos = []; });
+      await page.locator('a.nav-item[data-view="finanzas"]').click();
+      await page.waitForSelector('#fin-balance');
+      await quietas(page);
+      await page.waitForTimeout(1500);
+      const cuenta = await page.evaluate(() => ({ distintos: new Set(window.__textos).size, final: document.getElementById('fin-balance').textContent, ultimo: window.__textos.at(-1) }));
+      // Sobres: un gasto grande en Salidas lo deja en negativo.
+      await page.locator('.fin-tab[data-tab="sobres"]').click();
+      await page.waitForSelector('.env-row');
+      await quietas(page);
+      // El primer sobre con saldo positivo: un gasto de su saldo + $1.000 lo deja negativo.
+      const nombre = await page.evaluate(() => [...document.querySelectorAll('.env-row')].find((e) => !e.querySelector('.o-fin-sobre-saldo.o-fin-alerta'))?.querySelector('.o-fin-sobre-nombre').textContent.trim());
+      const sobre = () => page.evaluate((n) => { const c = [...document.querySelectorAll('.env-row')].find((e) => e.querySelector('.o-fin-sobre-nombre')?.textContent.trim() === n); return c ? { id: c.dataset.id, saldo: Number(c.querySelector('.o-fin-sobre-saldo .o-num').textContent.replace(/[^\d-]/g, '')), alerta: !!c.querySelector('.o-fin-sobre-saldo.o-fin-alerta svg'), texto: c.querySelector('.o-fin-sobre-cifras')?.textContent.trim() } : null; }, nombre);
+      const antes = await sobre();
+      await page.evaluate(() => window.__animados.clear());
+      await page.locator('#btn-fab-gasto').click();
+      await page.waitForSelector('#gasto-modal.open');
+      await page.locator(`#gasto-chip-container .o-chip:text-is("${nombre}")`).click();
+      for (const v of String(antes.saldo + 1000)) await page.locator(`#gasto-modal .numpad-btn[data-val="${v}"]`).click();
+      await page.locator('#gasto-label').fill('Prueba A5');
+      await page.locator('#btn-submit-gasto').click();
+      await page.waitForFunction(() => !document.querySelector('#gasto-modal.open'), null, { timeout: 8000 });
+      await page.waitForFunction((n) => [...document.querySelectorAll('.env-row')].some((e) => e.querySelector('.o-fin-sobre-nombre')?.textContent.trim() === n && e.querySelector('.o-fin-sobre-saldo.o-fin-alerta')), nombre, { timeout: 8000 });
+      await page.waitForTimeout(100);
+      await quietas(page);
+      const despues = await sobre();
+      const mov = await page.evaluate((id) => ({
+        barra: [...window.__animados].some((el) => el.isConnected && el.matches(`.env-row[data-id="${id}"] .o-fin-medidor i`)),
+        tiembla: [...window.__animados].some((el) => el.isConnected && el.matches(`.env-row[data-id="${id}"]`))
+      }), antes.id);
+      const residuos = (await page.evaluate(buscarResiduos)).residuos;
+      salida[`${vp.nombre} ${tema}`] = { cuenta, antes, despues, mov, residuos, errores };
+    } finally {
+      await context.close();
+    }
+  }
+  return salida;
+}
+
 export async function probarAyudanteAnimar(browser, base) {
   const salida = {};
   for (const modo of ['no-preference', 'reduce']) {

@@ -33,7 +33,7 @@ import { probarCuenta } from './prueba-cuenta.mjs';
 import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
-import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan } from './prueba-animaciones.mjs';
+import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan, probarFinanzas } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -1952,6 +1952,17 @@ async function main() {
       afirmar(x.r1.salio && (x.r1.filasAntes < 2 || x.r1.flip >= 1), `${k}: Empezar ${JSON.stringify(x.r1)}`);
       afirmar(x.r2.check && x.r2.salio && x.r2.tachada, `${k}: marcar hecha ${JSON.stringify(x.r2)}`);
       afirmar(x.estado === 'done', `${k}: la tarea no quedó en Hecho`);
+      afirmar(x.residuos.length === 0, `${k}: residuos ${x.residuos.join(' | ')}`);
+    }
+  });
+
+  await prueba('Animaciones · A5 Finanzas: el balance cuenta al entrar y termina exacto; un gasto que deja un sobre en negativo llena su barra y la tarjeta tiembla (390 color, 1440 sobrio)', async () => {
+    const r = await probarFinanzas(browser, BASE);
+    for (const [k, x] of Object.entries(r)) {
+      afirmar(x.errores.length === 0, `${k}: error ${x.errores[0]}`);
+      afirmar(x.cuenta.distintos >= 3 && x.cuenta.final === x.cuenta.ultimo, `${k}: el balance no contó ${JSON.stringify(x.cuenta)}`);
+      afirmar(!x.antes.alerta && x.despues.alerta && x.despues.saldo < 0, `${k}: el sobre no pasó a negativo con ícono ${JSON.stringify(x.despues)}`);
+      afirmar(x.mov.barra && x.mov.tiembla, `${k}: ${JSON.stringify(x.mov)}`);
       afirmar(x.residuos.length === 0, `${k}: residuos ${x.residuos.join(' | ')}`);
     }
   });
