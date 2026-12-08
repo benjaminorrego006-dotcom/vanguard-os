@@ -94,6 +94,130 @@ que vence y un cobro recurrente.
 
 Sin hallazgos abiertos (`docs/PENDIENTES-CODE-REVIEW.md`).
 
+### Por decidir dónde encajan (7 dic 2026)
+
+Quedaron fuera del plan de mejoras de abajo. Hay que decidir si van antes,
+entre las fases o dentro de M6:
+
+- **Laboratorio (fase 10b): L0 hecho; L1 a L8 sin empezar.** Ver
+  `docs/rediseno/wip-l0.md`.
+  - L1 esqueleto
+  - L2 base de gráficos
+  - L3 Semana
+  - L4a/b/c Entreno
+  - L5 Finanzas
+  - L6 Tareas
+  - L7 Hábitos
+  - L8 cierre
+
+  Antes de L1 quedan dos arreglos a medias en la rama `wip-repintado-lab`
+  (commit WIP, con push):
+  1. El repintado de Laboratorio: la falla está demostrada y el arreglo está
+     escrito, pero sin verificar.
+  2. La foto `foto-laboratorio.mjs`: sin empezar.
+- **Ritual:** sigue en MK III. Está pendiente tu decisión: mantenerlo,
+  simplificarlo o eliminarlo, y su color. No se toca hasta que decidas.
+
+---
+
+## Plan de mejoras (7 dic 2026)
+
+Sale de revisar la app después de las animaciones A0–A6 (rama
+`animaciones`, ya publicada). Cada fase es un commit con su push y después
+una pausa para confirmar. Toda fase cierra con:
+- ESLint `no-undef`;
+- `CACHE_NAME` subido;
+- la suite;
+- `docs/CHANGELOG.md`.
+
+Los tiempos son aproximados y cuentan las pruebas.
+
+**Orden recomendado:** M1 → M2 → M3 (primera tanda, unas 4–6 h); luego M4
+y M5; M6 por partes; M7 cuando convenga. **Total:** unas 20–35 h.
+
+### M1 · Orden estable (30–45 min)
+**Objetivo:** que rutinas y tareas salgan en el mismo orden en todo
+dispositivo, y que las pruebas dejen de fallar al azar (Rutinas, Sesión
+activa y Laboratorio: «Push» → «Pull» y tareas cambiadas de lugar).
+
+1. Desempate en `sortByCreatedAt` (`js/core/db.js`): primero `createdAt`,
+   después `id`. Los datos de demostración crean varias rutinas en el mismo
+   milisegundo.
+2. El mismo desempate en el historial de tareas de Laboratorio.
+3. Revisar las fotos de referencia (`rutinas-antes.json`,
+   `sesion-antes.json`, `laboratorio-antes.json`). Si el orden nuevo las
+   cambia, rehacerlas y anotar por qué.
+
+**Listo cuando:** la suite da 89/89 dos veces seguidas.
+
+### M2 · Suite rápida (1–2 h)
+1. `verificar.mjs --rapida`: carga, las 5 acciones, crear/editar/borrar,
+   atrás y offline; solo 390 y sin las pruebas de animación.
+2. 3 o 4 pruebas de las acciones principales con movimiento activo (hojas,
+   cambio de vista, marcar). La suite corre con movimiento reducido y por
+   eso no vio el bug de las hojas debajo del dock (arreglado en
+   `5a9226c`).
+3. Anotar en `CLAUDE.md`: la rápida en cada tarea y la completa al cierre de
+   fase.
+
+**Listo cuando:** la rápida tarda menos de 3 minutos y la completa sigue en
+verde.
+
+### M3 · Editar un pago fijo (2–3 h)
+Es la idea «Editar un pago fijo» de la lista de abajo.
+
+1. `db.editarRecurrente()` emite el evento `recurrente_editado`.
+2. Su replay en `applyRemoteEvent` (`sync.js`) y su destino en el espejo
+   remoto.
+3. Botón «Editar» en el detalle del pago fijo: la hoja de `RecurringForm`,
+   precargada.
+4. El respaldo y la restauración lo incluyen.
+5. Prueba: crear, editar, revisar el detalle y el próximo cobro, y borrar,
+   en 390 y 1440, color y sobrio.
+
+**Listo cuando:** la edición se ve en el otro dispositivo después del sync
+y sobrevive a un respaldo restaurado.
+
+### M4 · Carga más liviana de Entreno (1–2 h)
+1. Los catálogos de ejercicios (unas 4.300 líneas) se cargan con `import()`
+   solo al entrar a Entreno o a la sesión.
+2. Siguen en el precaché, así que offline funciona igual.
+3. Medir la carga de Hoy antes y después.
+
+**Listo cuando:** Hoy carga sin los catálogos y Entreno funciona igual,
+también offline.
+
+### M5 · Separar `db.js` (3–5 h)
+1. Dividirlo en `db-habitos.js`, `db-tareas.js`, `db-finanzas.js`,
+   `db-entreno.js` y `db-comun.js`.
+2. `db.js` queda como fachada con el mismo objeto `db`: ninguna vista cambia
+   sus imports.
+3. Cambia la regla de `CLAUDE.md` sobre `idb.js`: los archivos nuevos lo
+   usan a través de `db-comun.js`. Hay que confirmar el cambio antes.
+
+**Listo cuando:** la suite completa queda igual, sin cambios de
+comportamiento.
+
+### M6 · Terminar Órbita (8–15 h, en sub-fases)
+- **M6a:** lista de rutinas y buscador de Entreno.
+- **M6b:** sesión activa (`rutina-session.js`).
+- **M6c:** mapa muscular y onboarding.
+- **M6d:** limpieza: borrar los estilos MK III de `components.css` y el
+  puente de tokens al final de `variables.css`.
+
+**Listo cuando:** ningún archivo usa `mk3-`; 44 px y contraste AA en todo,
+en color y sobrio.
+
+### M7 · Detalles (1–2 h)
+- El día completo de Hoy, sincronizado entre dispositivos (evento en el
+  log). Hoy se celebra una vez por dispositivo.
+- Ajustar la órbita de cometas después de usarla unos días.
+- Onboarding del nivel en Gym (TODO en `generador-rutina-form.js:83`),
+  cuando se defina cómo.
+
+### Lo que hace el usuario en paralelo
+- Recordatorios con uso real (ver «Pendiente» arriba).
+
 ---
 
 ## Ideas sin fase asignada
