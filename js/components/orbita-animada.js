@@ -125,6 +125,8 @@ function elegirPlano(propio, otros) {
 // leerEstadoOrbita() de antes del repintado y, si la había, la instantánea del motor).
 export function montarOrbitaAnimada(boton, { modo = 'apertura', previa = null } = {}) {
   const reducido = movimientoReducido();
+  // Con movimiento reducido el dibujo es uno solo y estático: siempre el mismo.
+  if (reducido) semilla = 0x5eed;
   const sobrio = document.documentElement.dataset.tema === 'gris';
   const estado = leerEstadoOrbita(boton) || { pcts: [], puntaje: null, lider: '' };
   const atras = boton?.querySelector('.o-orbita-lienzo--atras');

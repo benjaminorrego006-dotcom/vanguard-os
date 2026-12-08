@@ -91,6 +91,8 @@ export async function probarAnimaciones(browser, base, { viewports = VIEWPORTS_A
       page.on('pageerror', (e) => errores.push(`${donde()}: ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error' && !/supabase\.co/.test(m.text() + (m.location()?.url || ''))) errores.push(`${donde()}: ${m.text()}`); });
       const revisar = async (pantalla) => {
+        // La vista ya pintada: su entrada (o-entrar) arranca después de render().
+        await page.waitForFunction(() => /o-entrar/.test(document.getElementById('view-root')?.style.animation || ''), null, { timeout: 3000 }).catch(() => {});
         await quietas(page);
         const r = await page.evaluate(buscarResiduos);
         resultados.push({ viewport: vp.nombre, tema, pantalla, ...r });
