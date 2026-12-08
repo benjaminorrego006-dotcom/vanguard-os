@@ -271,7 +271,10 @@ body:has(.modal-overlay.open) #toast-container {
    se funde (--o-vista-sale, --o-ease-in) y la nueva sube y aparece
    (--o-vista-entra, --o-ease-out); hacia atrás, baja. Sin la API o con
    movimiento reducido no hay animación. */
-#view-root { view-transition-name: vista; }
+/* Solo mientras dura el cambio de vista (app.js pone data-dir antes de empezarlo y lo
+   quita al terminar): view-transition-name crea un contexto de apilamiento y, fijo,
+   dejaría las hojas de la vista (z --o-z-sheet) debajo del dock. */
+html[data-dir] #view-root { view-transition-name: vista; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(vista) { animation-duration: var(--o-vista-entra); }
 ::view-transition-old(vista) { animation: o-vista-sale var(--o-vista-sale) var(--o-ease-in) both; }
