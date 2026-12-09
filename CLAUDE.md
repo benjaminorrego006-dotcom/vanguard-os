@@ -1,9 +1,11 @@
 # Vanguard OS — reglas del proyecto
 
 PWA offline-first (vanilla JS, ES Modules, sin bundlers) publicada en GitHub
-Pages desde la rama `worktree-dashboard-mk3`. Estas reglas aplican a toda
-sesión; el estado del trabajo está en `docs/PLAN.md` y el historial en
-`docs/CHANGELOG.md`. Si algo de acá contradice el código, avisar antes de
+Pages desde la rama `worktree-dashboard-mk3` (así lo configura Pages). El
+trabajo del rediseño se hace y se sube en `rediseno-orbita`; llega a Pages
+solo cuando esa rama se fusiona en `worktree-dashboard-mk3`. Estas reglas
+aplican a toda sesión; el estado del trabajo está en `docs/PLAN.md` y el
+historial en `docs/CHANGELOG.md`. Si algo de acá contradice el código, avisar antes de
 cambiar cualquiera de los dos.
 
 ## Flujo de trabajo
