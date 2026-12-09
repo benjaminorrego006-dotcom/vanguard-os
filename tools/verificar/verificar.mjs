@@ -35,6 +35,7 @@ import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
 import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan, probarFinanzas, probarEntreno } from './prueba-animaciones.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
+import { comprobarInstalabilidad } from './instalabilidad.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
@@ -328,6 +329,11 @@ async function main() {
   await prueba('Carga limpia (onboarding y Hoy)', async () => {
     await page.goto(BASE + 'index.html');
     await page.locator(SEL.saltarOnboarding).click({ timeout: 15000 });
+    // Igual que prepararEscenario (foto-finanzas.mjs): el modal se quita tras
+    // guardar que la bienvenida terminó y Hoy ya pintó, para que ese cierre
+    // no pise el cambio de hash de la prueba siguiente.
+    await page.waitForSelector('#onboarding-inicial-modal', { state: 'detached' });
+    await page.waitForSelector('#hoy-orbita', { state: 'visible' });
     await page.waitForSelector(SEL.vistaTitulo);
     const ok = await page.evaluate(async () => { await navigator.serviceWorker.ready; return true; });
     afirmar(ok, 'el service worker no quedó listo');
@@ -2698,6 +2704,15 @@ async function main() {
     await page.waitForSelector(SEL.vistaTitulo, { state: 'visible', timeout: 15000 });
     await capturar(page, 'offline-390.png');
     await context.setOffline(false);
+  });
+
+  // ---------- Instalación como PWA (requisitos estáticos) ----------
+  // Manifest, íconos 192/512/maskable con su tamaño real, service worker
+  // activo y los 143 archivos de PRECACHE_URLS respondiendo 200. No mide la
+  // decisión de Chrome (Playwright no la evalúa); ver instalabilidad.mjs.
+  await prueba('Instalación · manifest, íconos, service worker y precaché cumplen los requisitos de la PWA', async () => {
+    const { problemas } = await comprobarInstalabilidad(browser, BASE);
+    if (problemas.length) throw new Error(problemas.join(' | '));
   });
 
   // ---------- Componentes Órbita (muestra fuera de la app) ----------

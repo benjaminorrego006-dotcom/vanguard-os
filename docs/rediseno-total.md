@@ -7,6 +7,8 @@
 > **Obligatorio antes de fusionar `rediseno-orbita` con `worktree-dashboard-mk3`:** prueba con los datos reales del usuario. Cargar su respaldo (sin copiarlo al repo ni subirlo a git) en un perfil de navegador aislado con `supabase.co` bloqueado, primero en `worktree-dashboard-mk3` y luego en `rediseno-orbita`, y comparar en una tabla las cifras de Finanzas, las rachas de Hábitos y las tareas pendientes. Pendiente desde el 24-11-2026: el respaldo no estaba en la ruta indicada.
 >
 > **Resuelto el 7-12-2026:** el usuario no tiene datos reales en la app, así que esta prueba **no aplica**. La condición de fusión queda cubierta por la suite completa de `verificar.mjs` con datos de demostración (`fase-10a`: 78/78 pruebas OK y 0 errores de consola).
+>
+> **Publicado el 28-11-2026:** el rediseño ya está en GitHub Pages, aunque faltan fases (la 10 y la limpieza final). `rediseno-orbita` (`0bc0406`, `CACHE_NAME` v369; sin `wip-herramientas`) se fusionó con `worktree-dashboard-mk3` por avance rápido, sin conflictos y sin forzar el push; Pages publicaba v341. Se descartó la prueba con los datos reales del usuario que figuraba como obligatoria antes de fusionar: el usuario no tiene datos reales que proteger en la app publicada. Lo que se publique de aquí en adelante en `worktree-dashboard-mk3` llega a Pages.
 
 Fecha: 23-11-2026
 Concepto elegido: **C · Órbita** (el día como un juego: anillos por módulo y misiones de a una)
@@ -599,3 +601,20 @@ En cada fase: `CACHE_NAME` se incrementa, los archivos nuevos van a `PRECACHE_UR
 ### Cuenta: los campos de acceso sin `<form>` y con `autocomplete` de contraseña existente al crear cuenta (anotado el 6-12-2026) — mejora para después de la Fase 10
 - **Qué mejorar:** envolver el correo y la contraseña de Configuración › Cuenta (`js/components/auth-section.js`) en un `<form>` y usar `autocomplete="new-password"` cuando se crea una cuenta. Hoy los campos están sueltos (sin `<form>` ni `name`) y la contraseña lleva siempre `autocomplete="current-password"`, también al crear cuenta; el gestor de contraseñas sigue reconociéndolos por `type` y `autocomplete`, pero no ofrece guardar la contraseña con la misma fiabilidad ni sugiere una nueva.
 - **Por qué no se hizo en la 10a:** cambia el comportamiento (Enter enviaría el formulario, el botón que lo envía, el `autocomplete` según el botón que se toque), y la fase es solo de interfaz. La prueba de Cuenta (`prueba-cuenta.mjs`) hoy afirma los atributos actuales y habrá que actualizarla.
+
+### Orden de las metas con la misma fecha de creación (anotado el 27-11-2026)
+- **Qué pasa:** `db.getGoals` ordena solo por `createdAt` (`sortByCreatedAt`, sin desempate). El store `goals` está indexado por `id` (un UUID al azar), así que `getAll` devuelve las metas en orden de id, y dos metas con la misma marca salen en un orden que no tiene que ver con cuándo se crearon. Puede cambiar de un dispositivo a otro (cada uno guarda las suyas) o tras reconstruir desde el log. `sortByCreatedAt` también ordena los sobres y los recurrentes, con el mismo problema.
+- **¿Le pasa a datos reales?** Poco: hace falta crear dos metas en el mismo milisegundo, o importar datos con la misma marca. Apareció en la foto de la 9c, que creaba tres metas seguidas con el reloj simulado (`fase-9f-2`). La foto ya les pone marcas distintas.
+- **Propuesta:** en `sortByCreatedAt`, desempatar por un campo estable. El `id` no sirve para el orden de creación, así que lo que corresponde es el `ts` del evento de creación (`meta_creada`, `sobre_creado`…) o, en su defecto, el `id` solo para que el orden sea el mismo en todos lados. Con la foto de cifras antes y después.
+- **No se toca durante el rediseño:** es un cambio de la app, fuera del alcance de las fases de interfaz.
+
+### Decisión pendiente: Ritual matutino (anotado el 28-11-2026)
+- **Decisión pendiente:** evaluar quitar el Ritual matutino de la app. Antes de hacerlo, revisar dónde aparece (Perfil, misión en Hoy, rutas, recordatorios, Laboratorio) y si sus eventos cuentan para la racha global. No borrar datos ni eventos del log, solo la interfaz.
+- **Mientras no se decida:** el Ritual no se rediseña ni se quita en la Fase 10. La Fase 10 sigue con Laboratorio y Configuración.
+- **Lo que ya existe:** la foto de antes del Ritual (`tools/verificar/foto-ritual.mjs` y `ritual-antes.json`, de la 10a empezada en `8ee3dba`) queda sin uso hasta que se decida.
+
+### Chrome del celular dice «No se puede instalar esta app» (anotado el 28-11-2026, sin causa encontrada)
+- **Qué se comprobó contra la URL publicada (v369), todo bien:** `<link rel="manifest">` en `index.html`; `manifest.json` 200 con `name`, `short_name`, `start_url` y `scope` relativos a `/vanguard-os/`, `display: standalone` e `id`; los tres íconos (192, 512 y maskable) en 200 y con el tamaño que declaran; el service worker se registra y queda activo; y los 143 archivos de `PRECACHE_URLS` responden 200. `manifest.json` y los íconos no cambiaron desde v341.
+- **Lo que no se pudo medir:** la decisión de Chrome. Ni Chromium ni Google Chrome lanzados por Playwright la evalúan (`getInstallabilityErrors` da `no-manifest` y `beforeinstallprompt` no se dispara), y la v341, que sí se instalaba, falla igual. Sin corrección ni cambio en la app ni en `CACHE_NAME`, porque no hay causa que corregir.
+- **Qué falta:** el error real, desde el propio teléfono. Con el celular por USB y la depuración activada, `chrome://inspect` › Application › Manifest muestra el motivo exacto. En el celular, `chrome://webapks` muestra si quedó una instalación vieja con el mismo `id`; también ayuda ver si «Vanguard OS» ya figura instalada (en ese caso Chrome ofrece «Abrir» y no «Instalar») y probar tras borrar los datos del sitio.
+- **Herramienta:** `tools/verificar/instalabilidad.mjs` comprueba los requisitos estáticos de arriba y está en `verificar.mjs` como «Instalación · …». No sustituye a Chrome.
