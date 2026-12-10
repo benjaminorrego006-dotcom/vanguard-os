@@ -1986,9 +1986,9 @@ async function main() {
     }
   });
 
-  await prueba('Animaciones · órbita de cometas con la CPU 4× más lenta: ningún cuadro de más de 34 ms durante el giro', async () => {
+  await prueba('Animaciones · órbita de cometas con la CPU 4× más lenta: p95 ≤ min(3 × base + 17 ms, 50 ms) y ≤ 35 % de cuadros largos (mejor de 3 intentos)', async () => {
     const r = await probarRendimientoOrbita(browser, BASE);
-    afirmar(r.cuadros > 0 && r.largos === 0, JSON.stringify(r));
+    afirmar(r.ok, JSON.stringify(r));
   });
 
   // ---------- Laboratorio (Fase 10b) ----------

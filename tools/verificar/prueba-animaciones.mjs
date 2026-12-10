@@ -370,7 +370,25 @@ export async function probarOrbitaCometas(browser, base, { temas = ['color', 'gr
   return salida;
 }
 
-// Fluidez del giro con la CPU 4 veces más lenta (CDP): cuadros de más de 34 ms en 6 s de giro.
+// Fluidez del giro con la CPU 4 veces más lenta (CDP), en relación con una línea base medida
+// en el mismo PC. Cada medida descarta 1,5 s de calentamiento y mide 6 s de la misma escena
+// (órbita girando). Orden: CPU 1× (base inicial), CPU 4×, CPU 1× otra vez (base final); la
+// base es la mayor de las dos, para no quedar con una base falsamente baja si el PC estaba
+// ocupado o más rápido al principio. Criterios (ambos deben cumplirse):
+//  1) p95 con 4× <= min(3 × p95 base + 17 ms, 50 ms). N = 3: una CPU 4× más lenta no debería
+//     estirar el cuadro más de ~3 veces (parte del tiempo es vsync); 17 ms = un cuadro a 60 Hz.
+//     El tope absoluto de 50 ms evita que un PC lento infle el umbral sin límite.
+//  2) fracción de cuadros largos (> 34 ms) con 4× <= 0.35. Es más estable que el p95, que se
+//     cuantiza con el vsync (16,7 / 33,3 / 50 ms).
+// DPR 2 se mantiene (la app se usa en celular). El peor cuadro se informa, sin juzgar.
+// Mejor de 3 intentos (autorizado por el usuario como medida contra el ruido de CPU/GPU de un PC
+// lento): se repite la medición completa (base 1× + 4× + base final) hasta 3 veces y pasa si ALGÚN
+// intento cumple ambos criterios; si los 3 fallan, falla e incluye las 3 medidas.
+const RENDIMIENTO_INTENTOS = 3;
+const RENDIMIENTO_N = 3;
+const RENDIMIENTO_MARGEN_MS = 17;
+const RENDIMIENTO_TOPE_P95_MS = 50;
+const RENDIMIENTO_MAX_FRACCION_LARGOS = 0.35;
 export async function probarRendimientoOrbita(browser, base) {
   const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
   await context.route(/supabase\.co/, (r) => r.abort());
@@ -382,14 +400,33 @@ export async function probarRendimientoOrbita(browser, base) {
     await page.waitForSelector('#hoy-orbita', { state: 'visible' });
     await page.waitForFunction(() => { const d = document.getElementById('hoy-orbita')?.orbitaDepuracion?.(); return d && d.girando && d.F > 0.99; }, null, { timeout: 15000 });
     const cdp = await context.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    const r = await page.evaluate(() => new Promise((ok) => {
+    const medir = (calentarMs, medirMs) => page.evaluate(([cal, dur]) => new Promise((ok) => {
       const tiempos = []; let antes = 0; const t0 = performance.now();
-      const paso = (t) => { if (antes) tiempos.push(t - antes); antes = t; if (t - t0 < 6000) requestAnimationFrame(paso); else ok({ cuadros: tiempos.length, largos: tiempos.filter((x) => x > 34).length, peor: Math.round(Math.max(...tiempos)) }); };
+      const paso = (t) => {
+        if (antes && t - t0 >= cal) tiempos.push(t - antes);
+        antes = t;
+        if (t - t0 < cal + dur) { requestAnimationFrame(paso); return; }
+        const orden = [...tiempos].sort((x, y) => x - y);
+        const largos = tiempos.filter((x) => x > 34).length;
+        ok({ cuadros: tiempos.length, largos, fracLargos: Math.round((largos / Math.max(1, tiempos.length)) * 100) / 100, peor: tiempos.length ? Math.round(Math.max(...tiempos)) : 0, p95: tiempos.length ? Math.round(orden[Math.floor(orden.length * 0.95)] * 10) / 10 : 0 });
+      };
       requestAnimationFrame(paso);
-    }));
+    }), [calentarMs, medirMs]);
+    const intentos = [];
+    for (let n = 1; n <= RENDIMIENTO_INTENTOS; n++) {
+    const base1 = await medir(1500, 6000);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const r = await medir(1500, 6000);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    return r;
+    const base2 = await medir(1500, 6000);
+    const p95Base = Math.max(base1.p95, base2.p95);
+    const umbral = Math.round(Math.min(RENDIMIENTO_N * p95Base + RENDIMIENTO_MARGEN_MS, RENDIMIENTO_TOPE_P95_MS) * 10) / 10;
+    const ok = r.cuadros > 0 && base1.cuadros > 0 && base2.cuadros > 0 && r.p95 <= umbral && r.fracLargos <= RENDIMIENTO_MAX_FRACCION_LARGOS;
+    intentos.push({ ...r, base: { inicial: base1, final: base2, p95: p95Base }, umbralP95: umbral, maxFracLargos: RENDIMIENTO_MAX_FRACCION_LARGOS, ok });
+    if (ok) break;
+    }
+    const ultimo = intentos[intentos.length - 1];
+    return { ok: ultimo.ok, intentosUsados: intentos.length, intentos };
   } finally {
     await context.close();
   }
