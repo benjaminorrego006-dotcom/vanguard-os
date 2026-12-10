@@ -676,21 +676,31 @@ export async function probarEntreno(browser, base) {
       await page.reload();
       await page.waitForSelector('#hoy-orbita');
       // --- Sesión de Gym: serie de récord ---
-      await iniciar('gym');
+      // Se elige una rutina gym con al menos un ejercicio con PR (si no, esRecord da false).
+      const rutinaConPR = await page.evaluate(async () => {
+        const { db } = await import('/js/core/db.js');
+        const prs = await db.getPRs();
+        const r = (await db.getRutinas()).find((x) => x.categoria === 'gym' && (x.ejercicios || []).some((e) => prs[(e.nombre || '').toLowerCase().trim()]));
+        return r ? r.nombre : null;
+      });
+      if (!rutinaConPR) throw new Error('ninguna rutina gym tiene un ejercicio con PR');
+      await iniciar('gym', rutinaConPR);
       await page.waitForSelector('#btn-finalizar-sesion');
       await quietas(page);
-      // Un ejercicio que ya tiene récord (así 500 kg lo supera): se elige en el riel.
-      const idx = await page.evaluate(async () => {
+      // Un ejercicio que ya tiene récord se elige en el riel. La serie usa su pesoMax real
+      // (db.getPRs) + 1 kg: esRecord exige peso > pesoMax, así que un peso fijo podría no bastar.
+      const { idx, pesoRecord } = await page.evaluate(async () => {
         const { db } = await import('/js/core/db.js');
         const prs = await db.getPRs();
         const b = [...document.querySelectorAll('.ejercicio-sesion-block')].find((x) => prs[(x.dataset.ejNombre || '').toLowerCase().trim()]);
-        return b ? b.dataset.ejIdx : null;
+        return b ? { idx: b.dataset.ejIdx, pesoRecord: prs[(b.dataset.ejNombre || '').toLowerCase().trim()].pesoMax + 1 } : { idx: null, pesoRecord: null };
       });
-      if (idx !== null) { await page.locator(`.sesion-tab[data-ej-idx="${idx}"]`).click(); await quietas(page); }
+      if (idx === null) throw new Error('sin ejercicio con PR en la rutina elegida');
+      await page.locator(`.sesion-tab[data-ej-idx="${idx}"]`).click(); await quietas(page);
       // La primera serie de trabajo (no de calentamiento) del ejercicio a la vista.
       const iFila = await page.evaluate(() => [...document.querySelectorAll('.ejercicio-sesion-block:not([hidden]) .serie-row')].findIndex((r) => r.querySelector('.serie-tipo').value !== 'calentamiento'));
       const fila = page.locator('.ejercicio-sesion-block:not([hidden]) .serie-row').nth(iFila);
-      await fila.locator('.serie-peso').fill('500');
+      await fila.locator('.serie-peso').fill(String(pesoRecord));
       await fila.locator('.serie-reps').fill('10');
       const t0 = await page.evaluate(() => Date.now());
       await page.clock.pauseAt(t0 + 500);
