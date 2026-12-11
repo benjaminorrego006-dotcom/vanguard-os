@@ -282,6 +282,9 @@ textarea.o-input { min-height: calc(var(--o-touch) * 2); padding: var(--o-sp-3) 
 .o-mision .o-rotulo { color: var(--o-mod-t, var(--o-text-2)); }
 .o-mision-titulo { margin: var(--o-sp-1) 0 0; font-size: var(--o-fs-lg); font-weight: var(--o-fw-bold); letter-spacing: var(--o-ls-title); line-height: var(--o-lh-snug); }
 .o-mision-detalle { margin: var(--o-sp-1) 0 0; font-size: var(--o-fs-sm); color: var(--o-text-2); }
+.o-mision-racha { display: inline-flex; align-items: baseline; gap: var(--o-sp-1); margin: var(--o-sp-2) 0 0; padding: var(--o-sp-1) var(--o-sp-2); border-radius: var(--o-radius-chip); background: var(--o-mod-soft); color: var(--o-mod-t, var(--o-text-2)); font-size: var(--o-fs-xs); font-weight: var(--o-fw-semibold); }
+.o-mision-racha-n { font-family: var(--o-font-num); font-size: var(--o-fs-sm); font-weight: var(--o-fw-bold); }
+.o-mision-racha--cero { background: transparent; color: var(--o-text-2); }
 .o-mision-pie { display: flex; align-items: center; gap: var(--o-sp-3); }
 .o-mision-pista { flex: 1; min-width: 0; font-family: var(--o-font-num); font-size: var(--o-fs-xs); color: var(--o-text-2); }
 .o-mision.o-arrastrando { animation: none; transition: none; }

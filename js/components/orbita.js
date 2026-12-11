@@ -84,13 +84,17 @@ export function oVacio({ icono = 'vacio', titulo = '', texto = '', accion = '', 
 // accion: si no es 'hecho', el botón principal no completa la misión (sin
 // animación de salida) y montarMazo llama a alAccion(accion, id); p. ej.
 // un hábito con cantidad abre su hoja de progreso.
-export function oMision({ id, modulo = '', rotulo = '', titulo = '', detalle = '', pista = '', hecho = 'Hecho', accion = 'hecho' } = {}) {
+// racha: entero >= 0 muestra «N día(s) seguido(s)»; null/undefined, nada.
+export function oMision({ id, modulo = '', rotulo = '', titulo = '', detalle = '', pista = '', hecho = 'Hecho', accion = 'hecho', racha = null } = {}) {
+  const nRacha = Number.isFinite(racha) && racha >= 0 ? Math.floor(racha) : null;
+  const textoRacha = nRacha === 1 ? 'día seguido' : 'días seguidos';
   return `
     <article class="o-mision${modulo ? ` o-mod-${escapeHtml(modulo)}` : ''}" data-mision-id="${escapeHtml(id)}" aria-roledescription="misión">
       <div>
         ${rotulo ? `<p class="o-rotulo">${escapeHtml(rotulo)}</p>` : ''}
         <h3 class="o-mision-titulo">${escapeHtml(titulo)}</h3>
         ${detalle ? `<p class="o-mision-detalle">${escapeHtml(detalle)}</p>` : ''}
+        ${nRacha === null ? '' : `<p class="o-mision-racha${nRacha === 0 ? ' o-mision-racha--cero' : ''}"><span class="o-mision-racha-n">${nRacha}</span> <span>${textoRacha}</span></p>`}
       </div>
       <div class="o-mision-pie">
         <span class="o-mision-pista">${escapeHtml(pista)}</span>

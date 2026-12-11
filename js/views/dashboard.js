@@ -192,7 +192,9 @@ async function misionContextual({ hayDatosReales, diasDesdeBackup, sincronizadoR
   if (new Date().getHours() < 12 && !ocultaHoy('ritual')) {
     const p = await db.getProgresoRitual(hoy);
     if (!p.completo) {
+      const { actual: racha } = await db.getRachaRitual();
       return mision({
+        racha,
         tipo: 'ritual', modulo: 'plan', etiqueta: 'Ritual de hoy',
         titulo: 'Tu ritual está pendiente',
         detalle: `${p.hechos} de ${p.total} campos completados. Empieza el día con intención.`,
