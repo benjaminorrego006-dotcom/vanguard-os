@@ -18,6 +18,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+
+// PC lento: la bienvenida tarda hasta ~25 s en aparecer.
+const TIEMPO_PREPARACION = 45000;
 import { ir, servir, compararFotos } from './foto-finanzas.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -134,7 +137,9 @@ const filaRitual = (page, fecha) => page.evaluate(async (f) => {
 async function abrirRitual(page, ui) {
   await page.evaluate(() => { location.hash = 'dashboard/ritual'; });
   await page.waitForFunction(() => window.appRouter.currentView === 'ritual'
-    && /o-entrar/.test(document.getElementById('view-root').style.animation));
+    && window.appRouter.pintadaSeq != null
+    && document.querySelectorAll('#view-root .ritual-campo').length > 0
+    && document.querySelectorAll('#view-root .ritual-energia').length > 0);
   await page.waitForSelector(ui.campo('mision'));
 }
 
@@ -167,7 +172,7 @@ export async function tomarFotoRitual(browser, base, { ui = UI_ORBITA, capturas 
   try {
     paso('escenario');
     await page.goto(base + 'index.html');
-    await page.locator('button:has-text("Saltar")').click({ timeout: 15000 });
+    await page.locator('button:has-text("Saltar")').click({ timeout: TIEMPO_PREPARACION });
     // Mismo mecanismo que prepararEscenario (foto-finanzas.mjs).
     await page.waitForSelector('#onboarding-inicial-modal', { state: 'detached' });
     await page.waitForSelector('#hoy-orbita', { state: 'visible' });

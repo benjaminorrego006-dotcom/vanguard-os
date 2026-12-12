@@ -63,10 +63,13 @@ const hayDatosDemo = async () => {
   return (await db.getEnvelopes()).length > 0;
 };
 
+// PC lento: la bienvenida tarda hasta ~25 s en aparecer.
+const TIEMPO_PREPARACION = 45000;
+
 export async function prepararEscenario(page, base) {
   await paso('abrir la app', () => page.goto(base + 'index.html'));
   await paso('saltar la bienvenida', async () => {
-    await page.locator('button:has-text("Saltar")').click({ timeout: 15000 });
+    await page.locator('button:has-text("Saltar")').click({ timeout: TIEMPO_PREPARACION });
     // El modal se quita 300 ms después de guardar que la bienvenida terminó:
     // esperarlo evita que ese cierre llegue en medio de lo que sigue.
     await page.waitForSelector('#onboarding-inicial-modal', { state: 'detached' });
