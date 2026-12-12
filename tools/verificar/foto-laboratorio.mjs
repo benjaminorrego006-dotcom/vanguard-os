@@ -210,7 +210,7 @@ async function recorrer(page, ui, estado) {
   foto.semana.vuelta = await foto1(page, ui);
   foto.semana.alModulo = {};
   for (const m of ['entreno', 'finanzas', 'tareas', 'habitos']) {
-    await accion(page, () => page.locator(`.semana-bloque[data-modulo="${m}"]`).click());
+    await accion(page, () => page.locator(`.o-lab-semana-bloque[data-modulo="${m}"], .semana-bloque[data-modulo="${m}"]`).click());
     await page.waitForSelector(`.o-lab-modulos .o-chip[data-modulo="${m}"][aria-pressed="true"]`);
     foto.semana.alModulo[m] = { selector: await page.evaluate(ui.selector), pestanas: await page.evaluate(ui.pestanas) };
     await elegirModulo(page, 'semana');

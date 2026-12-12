@@ -42,6 +42,41 @@
 }
 .o-vista .o-lab-rotulo .o-num { font-family: var(--o-font-num); color: var(--o-mod-t, var(--o-text)); }
 
+/* --- Semana (lab-semana.js): navegación, bloques por módulo --- */
+.o-vista .o-lab-semana-cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--o-sp-3); }
+.o-vista .o-lab-semana-flecha {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  min-width: var(--o-touch); min-height: var(--o-touch); padding: 0;
+  background: var(--o-surface-1); color: var(--o-text); border: 1px solid var(--o-line);
+  border-radius: var(--o-radius-control); font: inherit; font-size: var(--o-fs-lg); cursor: pointer;
+}
+.o-vista .o-lab-semana-flecha:disabled { opacity: .4; cursor: default; }
+.o-vista .o-lab-semana-rango { display: grid; justify-items: center; gap: var(--o-sp-1); min-width: 0; text-align: center; }
+.o-vista .o-lab-semana-fechas { font-weight: var(--o-fw-bold); color: var(--o-text); }
+.o-vista .o-lab-semana-bloques { display: grid; gap: var(--o-sp-3); min-width: 0; }
+.o-vista .o-lab-semana-bloque {
+  display: grid; gap: var(--o-sp-1); width: 100%; box-sizing: border-box; min-width: 0; text-align: left;
+  font: inherit; position: relative; padding-left: calc(var(--o-sp-4) + var(--o-sp-1));
+}
+/* Marca interna (no borde): no se deforma con el radio 18/4 de la tarjeta. */
+.o-vista .o-lab-semana-bloque::before {
+  content: ''; position: absolute; left: var(--o-sp-2); top: var(--o-sp-3); bottom: var(--o-sp-3);
+  width: var(--o-sp-1); border-radius: var(--o-radius-check); background: var(--o-mod, var(--o-line-strong));
+}
+.o-vista button.o-lab-semana-bloque { min-height: var(--o-touch); cursor: pointer; }
+.o-vista button.o-lab-semana-bloque:focus-visible,
+.o-vista .o-lab-semana-flecha:focus-visible { outline: none; box-shadow: var(--o-focus); }
+.o-vista .o-lab-semana-titulo { color: var(--o-mod-t, var(--o-text)); font-size: var(--o-fs-base); }
+.o-vista .o-lab-semana-linea .o-num { color: var(--o-text); }
+.o-vista .o-lab-semana-dato { white-space: nowrap; }
+.o-vista .o-lab-semana-sec { color: var(--o-text-2); }
+@media (min-width: 768px) {
+  .o-vista .o-lab-semana-bloques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Modo sobrio: sin color de módulo en títulos ni marca. */
+html[data-tema="gris"] .o-vista .o-lab-semana-titulo { color: var(--o-text); }
+html[data-tema="gris"] .o-vista .o-lab-semana-bloque::before { background: var(--o-line-strong); }
+
 /* --- Movimiento reducido: sin transiciones propias --- */
 @media (prefers-reduced-motion: reduce) {
   .o-vista .o-lab * { transition-duration: var(--o-dur-1); }
