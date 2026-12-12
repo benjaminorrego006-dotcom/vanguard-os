@@ -78,8 +78,9 @@ export function opcionesBaseLab(el) {
 // puede llevar <span class="o-num">; si solo hay texto, pasar `resumen`.
 export function marcoGrafico({ id, etiqueta, resumen = '', resumenHtml = '', alto = 220 }) {
   const cuerpo = resumenHtml || escHtml(resumen);
-  // L2b: pasar a clase .o-lab-grafico
-  return `<div class="o-lab-grafico" style="position:relative;height:${Number(alto) || 220}px">` +
+  // Altura como número validado (entero 120-600) en la variable --alto; el resto va en CSS.
+  const h = Math.min(600, Math.max(120, Math.round(Number(alto)) || 220));
+  return `<div class="o-lab-grafico" style="--alto:${h}px">` +
     `<canvas id="${escHtml(id)}" role="img" aria-label="${escHtml(etiqueta)}"></canvas></div>` +
     (cuerpo ? `<p class="o-lab-resumen">${cuerpo}</p>` : '');
 }

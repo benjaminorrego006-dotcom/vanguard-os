@@ -27,6 +27,21 @@
 .o-vista .o-lab-resumen { margin: 0; color: var(--o-text-2); font-size: var(--o-fs-sm); }
 .o-vista .o-lab-resumen .o-num { color: var(--o-text); }
 
+/* --- Marco del gráfico: panel tipo tarjeta; la altura total llega en --alto --- */
+.o-vista .o-lab-grafico {
+  position: relative; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
+  height: var(--alto, 220px); padding: var(--o-sp-3); overflow: hidden;
+  background: var(--o-surface-1); border: 1px solid var(--o-line); border-radius: var(--o-radius-card);
+}
+.o-vista .o-lab-grafico canvas { display: block; width: 100% !important; max-width: 100%; }
+
+/* --- Rótulo del gráfico: título en Sora, cifras en Geist Mono --- */
+.o-vista .o-lab-rotulo {
+  margin: 0; color: var(--o-text); font-family: var(--o-font); font-size: var(--o-fs-base);
+  font-weight: var(--o-fw-bold); line-height: var(--o-lh-snug);
+}
+.o-vista .o-lab-rotulo .o-num { font-family: var(--o-font-num); color: var(--o-mod-t, var(--o-text)); }
+
 /* --- Movimiento reducido: sin transiciones propias --- */
 @media (prefers-reduced-motion: reduce) {
   .o-vista .o-lab * { transition-duration: var(--o-dur-1); }
