@@ -34,6 +34,7 @@ import { probarPin } from './prueba-pin.mjs';
 import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
 import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan, probarFinanzas, probarEntreno } from './prueba-animaciones.mjs';
+import { probarRepintadoLab } from './prueba-lab-repintado.mjs';
 import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 import { comprobarInstalabilidad } from './instalabilidad.mjs';
 
@@ -2002,6 +2003,14 @@ async function main() {
     afirmar(!c.enHoy.chartJs && c.enHoy.peticiones === 0 && !c.enSemana.chartJs && c.enSemana.peticiones === 0 && c.trasUnGrafico.chartJs && c.trasUnGrafico.peticiones === 1 && c.alFinal.peticiones === 1, `carga diferida de Chart.js: ${JSON.stringify(c)}`);
     const difs = compararFotos(JSON.parse(fs.readFileSync(ARCHIVO_ANTES_LABORATORIO, 'utf8')), despues);
     afirmar(difs.length === 0, `${difs.length} diferencias: ${difs.slice(0, 3).join(' | ')}`);
+  });
+
+  await prueba('Laboratorio · dos toques seguidos (módulo o pestaña) dejan la pantalla del último, con sus gráficos', async () => {
+    // CPU ×6: el repintado del primer toque puede terminar después del segundo; solo debe aplicarse el último.
+    const r = await probarRepintadoLab(browser, BASE, { capturas: path.join(SALIDA, 'lab-repintado') });
+    afirmar(r.errores.length === 0, `errores de consola: ${r.errores[0]}`);
+    const m = r.mezcladas[0];
+    afirmar(!m, m && `${r.mezcladas.length} de ${r.intentos.length} pares con la pantalla mezclada; ${m.par}: ${m.fallas.join(' · ')} (traza: ${m.traza.join(' | ')})`);
   });
 
   // ---------- Entreno (Órbita, Fase 9a) ----------
