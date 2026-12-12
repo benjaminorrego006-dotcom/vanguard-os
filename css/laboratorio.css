@@ -1,0 +1,33 @@
+/* =====================================================================
+   LABORATORIO (Órbita, Fase 10b · L1) — js/views/laboratorio.js
+   ---------------------------------------------------------------------
+   Esqueleto: una columna centrada y angosta (como Configuración), cabecera
+   .o-mod-cab, selector de módulo con chips (.o-chips/.o-chip) y pestañas
+   .o-tabs. El color lo da el módulo elegido: el contenedor .o-lab lleva
+   .o-mod-entreno, .o-mod-finanzas, .o-mod-plan (Tareas), .o-mod-habitos
+   (coral) u .o-mod-notas (Semana, neutro). Aquí solo lo propio de
+   Laboratorio, con tokens --o-*. Las reglas .lab-* y .semana-* siguen
+   vivas hasta la limpieza final.
+   ===================================================================== */
+
+.o-vista .o-lab { max-width: var(--o-content-narrow); margin-inline: auto; min-width: 0; }
+.o-vista .o-lab > .o-mod-cab { margin-bottom: var(--o-sp-4); }
+
+/* --- Selector de módulo (chips) y pestañas del módulo --- */
+.o-vista .o-lab-modulos { margin-bottom: var(--o-sp-3); padding-bottom: var(--o-sp-1); }
+.o-vista .o-lab-modulos .o-chip { min-height: var(--o-touch); }
+.o-vista .o-lab > .o-tabs { margin-bottom: var(--o-sp-4); }
+.o-vista .o-lab .o-tab { min-height: var(--o-touch); }
+
+/* --- Panel de la pestaña activa: se apila en una columna --- */
+.o-vista .o-lab-panel { display: grid; gap: var(--o-sp-4); min-width: 0; }
+.o-vista .o-lab-panel > * { min-width: 0; }
+
+/* --- Resumen en texto de un gráfico (reemplaza la tabla plegable) --- */
+.o-vista .o-lab-resumen { margin: 0; color: var(--o-text-2); font-size: var(--o-fs-sm); }
+.o-vista .o-lab-resumen .o-num { color: var(--o-text); }
+
+/* --- Movimiento reducido: sin transiciones propias --- */
+@media (prefers-reduced-motion: reduce) {
+  .o-vista .o-lab * { transition-duration: var(--o-dur-1); }
+}
