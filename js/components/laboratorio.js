@@ -17,18 +17,16 @@ import * as LabTareas from './lab-tareas.js';
 import * as LabHabitos from './lab-habitos.js';
 import * as LabSemana from './lab-semana.js';
 
-// accent / accentSoft: tokens de css/variables.css (acento del módulo y su
-// fondo tenue) para el botón seleccionado del selector.
 const MODULOS = {
-  // Revisión semanal: cruza todos los módulos, así que va neutra y primero.
-  semana: { label: 'Semana', accent: 'var(--text-primary)', accentSoft: 'var(--surface-2)', mod: LabSemana },
-  entreno: { label: 'Entreno', accent: 'var(--cy)', accentSoft: 'var(--cyb)', mod: LabEntreno },
-  finanzas: { label: 'Finanzas', accent: 'var(--am)', accentSoft: 'var(--amb)', mod: LabFinanzas },
-  tareas: { label: 'Tareas', accent: 'var(--vi)', accentSoft: 'var(--vib)', mod: LabTareas },
-  // Mismo acento que Tareas (--vi): Hábitos ya comparte ese scope MK III
-  // en el resto de la app, así que no inventa un color de módulo propio.
-  habitos: { label: 'Hábitos', accent: 'var(--vi)', accentSoft: 'var(--vib)', mod: LabHabitos }
+  // Revisión semanal: cruza todos los módulos, así que va primero.
+  semana: { label: 'Semana', mod: LabSemana },
+  entreno: { label: 'Entreno', mod: LabEntreno },
+  finanzas: { label: 'Finanzas', mod: LabFinanzas },
+  tareas: { label: 'Tareas', mod: LabTareas },
+  habitos: { label: 'Hábitos', mod: LabHabitos }
 };
+// Clase de módulo Órbita por módulo del Laboratorio (Semana = neutro).
+const CLASE_MOD = { semana: 'o-mod-notas', entreno: 'o-mod-entreno', finanzas: 'o-mod-finanzas', tareas: 'o-mod-plan', habitos: 'o-mod-habitos' };
 const ORDEN_MODULOS = ['semana', 'entreno', 'finanzas', 'tareas', 'habitos'];
 
 let activeModulo = 'semana';
@@ -67,12 +65,12 @@ export function cleanupLaboratorio() {
 
 function renderSelectorModulo(modulo) {
   return `
-    <div class="lab-modulos" role="group" aria-label="Módulos del Laboratorio">
+    <div class="o-chips o-lab-modulos" role="group" aria-label="Módulos del Laboratorio">
       ${ORDEN_MODULOS.map(m => {
         const meta = MODULOS[m];
         const active = m === modulo;
         return `
-          <button type="button" class="lab-modulo-btn" data-modulo="${m}" aria-pressed="${active}" style="--lab-acento: ${meta.accent}; --lab-acento-suave: ${meta.accentSoft};">${meta.label}</button>
+          <button type="button" class="o-chip" data-modulo="${m}" aria-pressed="${active}">${meta.label}</button>
         `;
       }).join('')}
     </div>
@@ -91,16 +89,16 @@ export async function renderLaboratorio() {
 
   const contentHtml = await modActual.mod.renderTab(tab);
 
-  // .lab-mk3: tarjetas con chaflán MK III (css/layout.css).
+  // La clase de módulo (color Órbita) va en la raíz y se renueva en cada repintado.
   return `
-    <div class="lab-mk3">
+    <div class="o-lab ${CLASE_MOD[modulo]}">
       ${renderSelectorModulo(modulo)}
-      ${modActual.mod.sinPestanas ? '' : `<div style="display: flex; gap: 6px; background: var(--surface-1); border: 1px solid var(--surface-border); padding: 5px; margin-bottom: 22px; overflow-x: auto;">
+      ${modActual.mod.sinPestanas ? '' : `<div class="o-tabs" role="tablist" aria-label="Secciones de ${modActual.label}">
         ${tabs.map(t => `
-          <button type="button" class="lab-tab" data-tab="${t.id}" style="flex: 1; padding: 9px 6px; border: none; cursor: pointer; font-size: 12.5px; font-weight: 700; white-space: nowrap; background: ${tab === t.id ? modActual.accent : 'transparent'}; color: ${tab === t.id ? 'var(--bg-base)' : 'var(--text-secondary)'};">${t.label}</button>
+          <button type="button" role="tab" id="lab-tab-${t.id}" class="o-tab lab-tab" data-tab="${t.id}" aria-selected="${tab === t.id}" aria-controls="lab-tab-content">${t.label}</button>
         `).join('')}
       </div>`}
-      <div id="lab-tab-content">${contentHtml}</div>
+      <div id="lab-tab-content" class="o-lab-panel" role="tabpanel"${modActual.mod.sinPestanas ? '' : ` aria-labelledby="lab-tab-${tab}"`}>${contentHtml}</div>
       ${renderGoalForm()}
     </div>
   `;
@@ -112,7 +110,7 @@ export async function renderLaboratorio() {
 export function initLaboratorioListeners(refresh) {
   // Si la fila hace scroll (pantallas angostas), el botón seleccionado queda
   // a la vista sin mover la página (solo el scroll horizontal de la fila).
-  const seleccionado = document.querySelector('.lab-modulo-btn[aria-pressed="true"]');
+  const seleccionado = document.querySelector('.o-lab-modulos .o-chip[aria-pressed="true"]');
   const fila = seleccionado?.parentElement;
   if (fila && fila.scrollWidth > fila.clientWidth) {
     const izq = seleccionado.offsetLeft;
@@ -121,7 +119,7 @@ export function initLaboratorioListeners(refresh) {
   }
 
 
-  document.querySelectorAll('.lab-modulo-btn').forEach(btn => {
+  document.querySelectorAll('.o-lab-modulos .o-chip[data-modulo]').forEach(btn => {
     btn.addEventListener('click', () => {
       const modulo = btn.getAttribute('data-modulo');
       if (modulo === activeModulo) return;

@@ -317,7 +317,7 @@ html[data-dir="atras"]::view-transition-new(vista) { animation-name: o-vista-ent
 /* Laboratorio: las tarjetas (.card, incluidas las metas de goal-card.js)
    con el radio de tarjeta de Órbita. Algunas traen un radio inline: el
    !important le gana. Los círculos y anillos no son .card. */
-.lab-mk3 .card {
+.o-lab .card {
   border-radius: var(--o-radius-card) !important;
 }
 

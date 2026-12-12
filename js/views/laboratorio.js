@@ -10,10 +10,14 @@ import { guardiaVista } from '../core/vista-activa.js';
 export async function render() {
   entrarLaboratorio(); // "Semana" por defecto al entrar (salvo un deep-link)
   return `
-    <div style="padding: 20px 20px 0 20px; font-family: var(--font-body);"><!-- el aire final lo da #view-root (la barra inferior va en el flujo) -->
-      <div style="margin-bottom: 20px;">
-        <h1 style="font-size: 30px; font-weight: 800; margin: 0; color: var(--text-primary); letter-spacing: -0.5px;">Laboratorio</h1>
-        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Gráficos y tendencias de tus módulos, todos juntos.</div>
+    <div class="o-vista"><!-- el aire final lo da #view-root (la barra inferior va en el flujo) -->
+      <div class="o-lab o-mod-notas">
+        <header class="o-mod-cab">
+          <div>
+            <h1 class="o-mod-titulo">Laboratorio</h1>
+            <p class="o-mod-sub">Gráficos y tendencias de tus módulos, todos juntos.</p>
+          </div>
+        </header>
       </div>
       <div id="lab-full-content">${await renderLaboratorio()}</div>
     </div>

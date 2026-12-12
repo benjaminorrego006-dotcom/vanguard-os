@@ -50,11 +50,11 @@ function leerPantalla() {
   const marcasEntreno = { desglose: '#lab-entreno-desglose-metrica', ejercicios: '#lab-entreno-ejercicio-select', metas: '#btn-lab-entreno-nueva-meta', records: '.btn-lab-records-grupo' };
   const contenidoPestana = Object.keys(marcasEntreno).filter((t) => c && c.querySelector(marcasEntreno[t]));
   const pestanas = [...document.querySelectorAll('.lab-tab')];
-  // En MK III la pestaña activa es la que no tiene el relleno transparente.
-  const activa = pestanas.find((b) => !/background:\s*transparent/.test(b.getAttribute('style') || ''));
+  // Órbita: aria-selected="true". MK III: la activa no tiene el relleno transparente.
+  const activa = pestanas.find((b) => b.hasAttribute('aria-selected') ? b.getAttribute('aria-selected') === 'true' : !/background:\s*transparent/.test(b.getAttribute('style') || ''));
   const lienzos = c ? [...c.querySelectorAll('canvas')] : [];
   return {
-    moduloMarcado: document.querySelector('.lab-modulo-btn[aria-pressed="true"]')?.dataset.modulo ?? null,
+    moduloMarcado: document.querySelector('.o-lab-modulos .o-chip[aria-pressed="true"]')?.dataset.modulo ?? null,
     pestanas: pestanas.map((b) => b.dataset.tab),
     pestanaMarcada: activa?.dataset.tab ?? null,
     contenido,
@@ -91,9 +91,9 @@ function problemas(p, esperadoModulo, esperadaPestana) {
 }
 
 async function elegirModuloLento(page, m) {
-  if (await page.locator(`.lab-modulo-btn[data-modulo="${m}"][aria-pressed="true"]`).count()) return;
-  await page.locator(`.lab-modulo-btn[data-modulo="${m}"]`).click();
-  await page.waitForSelector(`.lab-modulo-btn[data-modulo="${m}"][aria-pressed="true"]`);
+  if (await page.locator(`.o-lab-modulos .o-chip[data-modulo="${m}"][aria-pressed="true"]`).count()) return;
+  await page.locator(`.o-lab-modulos .o-chip[data-modulo="${m}"]`).click();
+  await page.waitForSelector(`.o-lab-modulos .o-chip[data-modulo="${m}"][aria-pressed="true"]`);
   await asentada(page);
 }
 
@@ -107,13 +107,13 @@ export async function probarRepintadoLab(browser, base, { capturas = null, cpu =
     window.__traza = [];
     const t0 = () => Math.round(performance.now());
     document.addEventListener('click', (e) => {
-      const b = e.target.closest?.('.lab-modulo-btn, .lab-tab');
+      const b = e.target.closest?.('.o-lab-modulos .o-chip, .lab-tab');
       window.__traza.push(`${t0()} clic en ${b ? (b.dataset.modulo ? 'módulo ' + b.dataset.modulo : 'pestaña ' + b.dataset.tab) : (e.target.tagName + '.' + e.target.className)}`);
     }, true);
     new MutationObserver((ms) => {
       if (!ms.some((m) => m.target.id === 'lab-full-content' && m.addedNodes.length)) return;
-      const mod = document.querySelector('.lab-modulo-btn[aria-pressed="true"]')?.dataset.modulo;
-      const tab = [...document.querySelectorAll('.lab-tab')].find((b) => !/background:\s*transparent/.test(b.getAttribute('style') || ''))?.dataset.tab;
+      const mod = document.querySelector('.o-lab-modulos .o-chip[aria-pressed="true"]')?.dataset.modulo;
+      const tab = [...document.querySelectorAll('.lab-tab')].find((b) => b.hasAttribute('aria-selected') ? b.getAttribute('aria-selected') === 'true' : !/background:\s*transparent/.test(b.getAttribute('style') || ''))?.dataset.tab;
       window.__traza.push(`${t0()} repintado: ${mod}${tab ? ' › ' + tab : ''}`);
     }).observe(document, { childList: true, subtree: true });
   });
@@ -145,8 +145,8 @@ export async function probarRepintadoLab(browser, base, { capturas = null, cpu =
       const [desde, primero, segundo] = par;
       await elegirModuloLento(page, desde);
       await page.evaluate(() => { window.__traza = []; });
-      await page.locator(`.lab-modulo-btn[data-modulo="${primero}"]`).click();
-      await page.locator(`.lab-modulo-btn[data-modulo="${segundo}"]`).click();
+      await page.locator(`.o-lab-modulos .o-chip[data-modulo="${primero}"]`).click();
+      await page.locator(`.o-lab-modulos .o-chip[data-modulo="${segundo}"]`).click();
       await asentada(page);
       await registrar('módulo', par, segundo, null);
     }

@@ -52,7 +52,14 @@ export const UI_MK3 = {
   // La pestaña activa en MK III se distingue por su relleno (sin atributo): la inactiva es transparente.
   pestanas: () => [...document.querySelectorAll('.lab-tab')].map((b) => ({ tab: b.dataset.tab, texto: b.textContent.trim(), activa: !/background:\s*transparent/.test(b.getAttribute('style') || '') }))
 };
-export const UI_ORBITA = UI_MK3;
+// Órbita: selector `.o-lab-modulos .o-chip[data-modulo]` (activo aria-pressed) y pestañas
+// `.o-lab > .o-tabs .o-tab[data-tab]` (activa aria-selected="true"). El título sigue en el h1.
+export const UI_ORBITA = {
+  nombre: 'orbita',
+  cabecera: UI_MK3.cabecera,
+  selector: () => [...document.querySelectorAll('.o-lab-modulos .o-chip[data-modulo]')].map((b) => ({ modulo: b.dataset.modulo, texto: b.textContent.trim(), activo: b.getAttribute('aria-pressed') === 'true' })),
+  pestanas: () => [...document.querySelectorAll('.o-lab > .o-tabs .o-tab[data-tab]')].map((b) => ({ tab: b.dataset.tab, texto: b.textContent.trim(), activa: b.getAttribute('aria-selected') === 'true' }))
+};
 
 // El contenido de una pestaña, igual antes y después: textos, controles, ids y gráficos.
 function leerContenido(selector) {
@@ -153,18 +160,18 @@ async function accion(page, hacer) {
 }
 
 async function elegirModulo(page, m) {
-  if (await page.locator(`.lab-modulo-btn[data-modulo="${m}"][aria-pressed="true"]`).count()) { await quieto(page); return; }
-  await accion(page, () => page.locator(`.lab-modulo-btn[data-modulo="${m}"]`).click());
-  await page.waitForSelector(`.lab-modulo-btn[data-modulo="${m}"][aria-pressed="true"]`);
+  if (await page.locator(`.o-lab-modulos .o-chip[data-modulo="${m}"][aria-pressed="true"]`).count()) { await quieto(page); return; }
+  await accion(page, () => page.locator(`.o-lab-modulos .o-chip[data-modulo="${m}"]`).click());
+  await page.waitForSelector(`.o-lab-modulos .o-chip[data-modulo="${m}"][aria-pressed="true"]`);
 }
 
 async function elegirTab(page, t) {
-  // La pestaña activa en MK III es la que no tiene el relleno transparente.
-  const activa = await page.evaluate((x) => { const b = document.querySelector(`.lab-tab[data-tab="${x}"]`); return !!b && !/background:\s*transparent/.test(b.getAttribute('style') || ''); }, t);
+  // Órbita: aria-selected="true". MK III (foto «antes»): la activa no tiene el relleno transparente.
+  const activa = await page.evaluate((x) => { const b = document.querySelector(`.lab-tab[data-tab="${x}"]`); if (!b) return false; if (b.hasAttribute('aria-selected')) return b.getAttribute('aria-selected') === 'true'; return !/background:\s*transparent/.test(b.getAttribute('style') || ''); }, t);
   if (activa) { await quieto(page); return; }
   try { await accion(page, () => page.locator(`.lab-tab[data-tab="${t}"]`).click({ timeout: 10000 })); }
   catch (e) {
-    const hay = await page.evaluate(() => ({ modulo: document.querySelector('.lab-modulo-btn[aria-pressed="true"]')?.dataset.modulo, pestanas: [...document.querySelectorAll('.lab-tab')].map((x) => x.dataset.tab) }));
+    const hay = await page.evaluate(() => ({ modulo: document.querySelector('.o-lab-modulos .o-chip[aria-pressed="true"]')?.dataset.modulo, pestanas: [...document.querySelectorAll('.lab-tab')].map((x) => x.dataset.tab) }));
     throw new Error(`pestaña «${t}» sin cambiar el contenido; módulo ${hay.modulo}, pestañas ${JSON.stringify(hay.pestanas)} (${String(e.message).split('\n')[0]})`);
   }
 }
@@ -204,7 +211,7 @@ async function recorrer(page, ui, estado) {
   foto.semana.alModulo = {};
   for (const m of ['entreno', 'finanzas', 'tareas', 'habitos']) {
     await accion(page, () => page.locator(`.semana-bloque[data-modulo="${m}"]`).click());
-    await page.waitForSelector(`.lab-modulo-btn[data-modulo="${m}"][aria-pressed="true"]`);
+    await page.waitForSelector(`.o-lab-modulos .o-chip[data-modulo="${m}"][aria-pressed="true"]`);
     foto.semana.alModulo[m] = { selector: await page.evaluate(ui.selector), pestanas: await page.evaluate(ui.pestanas) };
     await elegirModulo(page, 'semana');
     await quieto(page);
@@ -352,7 +359,7 @@ export async function tomarFotoLaboratorio(browser, base, { ui = UI_ORBITA } = {
       await page.screenshot({ path: path.join(dir, 'fallo.png'), fullPage: true, timeout: 5000 });
       const estado = await page.evaluate(() => ({
         hash: location.hash,
-        modulo: document.querySelector('.lab-modulo-btn[aria-pressed="true"]')?.dataset.modulo,
+        modulo: document.querySelector('.o-lab-modulos .o-chip[aria-pressed="true"]')?.dataset.modulo,
         pestanas: [...document.querySelectorAll('.lab-tab')].map((b) => b.dataset.tab),
         html: document.getElementById('lab-tab-content')?.innerHTML.slice(0, 4000)
       }));
