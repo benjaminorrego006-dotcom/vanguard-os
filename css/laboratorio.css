@@ -77,6 +77,28 @@
 html[data-tema="gris"] .o-vista .o-lab-semana-titulo { color: var(--o-text); }
 html[data-tema="gris"] .o-vista .o-lab-semana-bloque::before { background: var(--o-line-strong); }
 
+/* --- Entreno › Desglose (lab-entreno.js) --- */
+.o-vista .o-lab-entreno-desglose { display: grid; gap: var(--o-sp-4); min-width: 0; }
+.o-vista .o-lab-entreno-desglose > * { min-width: 0; }
+.o-vista .o-lab-entreno-periodos .o-chip { flex: 1 1 auto; justify-content: center; min-height: var(--o-touch); }
+.o-vista .o-lab-entreno-fechas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--o-sp-3); }
+/* Modo sobrio: orbita.css (.o-card .o-rotulo) los pinta con el acento -t del módulo. */
+html[data-tema="gris"] .o-lab .o-card .o-rotulo { color: var(--o-text-2); }
+.o-vista .o-lab-entreno-leyenda { list-style: none; margin: var(--o-sp-3) 0 0; padding: 0; display: grid; gap: var(--o-sp-1); }
+.o-vista .o-lab-entreno-leyenda-fila { display: flex; align-items: center; gap: var(--o-sp-2); min-height: var(--o-sp-6); font-size: var(--o-fs-sm); }
+.o-vista .o-lab-entreno-leyenda-marca { width: var(--o-sp-2); height: var(--o-sp-2); border-radius: var(--o-radius-check); background: var(--tono, var(--o-mod)); flex-shrink: 0; }
+.o-vista .o-lab-entreno-leyenda-nombre { flex: 1; min-width: 0; color: var(--o-text); font-weight: var(--o-fw-semibold); overflow-wrap: anywhere; }
+.o-vista .o-lab-entreno-leyenda-pct { color: var(--o-text-2); }
+.o-vista .o-lab-entreno-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--o-sp-3); }
+.o-vista .o-lab-entreno-dato { display: grid; gap: var(--o-sp-1); text-align: center; }
+.o-vista .o-lab-entreno-dato-valor { font-size: var(--o-fs-xl); font-weight: var(--o-fw-bold); color: var(--o-mod-t, var(--o-text)); }
+.o-vista .o-lab-entreno-peso { display: flex; align-items: baseline; justify-content: space-between; gap: var(--o-sp-3); }
+.o-vista .o-lab-entreno-peso-valor { text-align: right; font-weight: var(--o-fw-bold); color: var(--o-text); font-size: var(--o-fs-md); }
+html[data-tema="gris"] .o-vista .o-lab-entreno-dato-valor { color: var(--o-text); }
+@media (min-width: 768px) {
+  .o-vista .o-lab-entreno-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* --- Movimiento reducido: sin transiciones propias --- */
 @media (prefers-reduced-motion: reduce) {
   .o-vista .o-lab * { transition-duration: var(--o-dur-1); }

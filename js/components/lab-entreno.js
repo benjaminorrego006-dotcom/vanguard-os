@@ -4,6 +4,7 @@
 // muscular, progreso por Ejercicio, Metas y Récords.
 import { db } from '../core/db.js';
 import { ensureChartJs, appPalette, baseChartOptions, chartFontFamily, cssVar, hdPixelRatio, lineValueLabelsPlugin, verticalGradient } from '../utils/charts.js';
+import { marcoGrafico, cifraResumen, crearGraficoLab, destruirGraficoLab, opcionesBaseLab } from './lab-grafico.js';
 import { renderGoalCard, formatGoalValue } from './goal-card.js';
 import { openGoalForm, openGoalContribute } from './goal-form.js';
 import { EmptyState, ConfirmDialog } from '../utils/states.js';
@@ -34,25 +35,24 @@ let lastEjercicioHistorial = [];
 
 let recordsGrupoFiltro = 'todos';
 
-let donutChartInstance = null;
 let ejercicioChartInstance = null;
 
 export function cleanup() {
-  if (donutChartInstance) { donutChartInstance.destroy(); donutChartInstance = null; }
+  destruirGraficoLab('lab-entreno-donut');
   if (ejercicioChartInstance) { ejercicioChartInstance.destroy(); ejercicioChartInstance = null; }
 }
 
 // Variaciones del acento cian, de más saturado a más apagado, para
 // distinguir los grupos musculares en la dona sin salirse de la paleta.
 function getCyanShades() {
-  const base = [cssVar('--cy'), cssVar('--cy2'), cssVar('--cy3'), cssVar('--cyb')];
+  const base = [cssVar('--o-ent'), cssVar('--o-ent-2'), cssVar('--o-info'), cssVar('--o-text-2')];
   return [...base, ...base.map(c => c + 'AA')];
 }
 
 const resumenCardHtml = (label, value) => `
-  <div class="card" style="padding: 16px; text-align: center;">
-    <div class="num" style="font-size: 20px; font-weight: 800; color: var(--text-primary);">${value}</div>
-    <div style="font-size: 10.5px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 4px;">${label}</div>
+  <div class="o-card o-lab-entreno-dato">
+    <div class="o-num o-lab-entreno-dato-valor">${value}</div>
+    <div class="o-rotulo">${label}</div>
   </div>`;
 
 function rangoFechasPeriodo() {
@@ -93,12 +93,12 @@ export async function tieneDatos() {
 function filaPesoHtml(medidas) {
   const v = variacionPesoMes(medidas);
   const cuerpo = v
-    ? `<span class="num">${formatNumero(v.ultimo)}</span> kg · ${textoDelta(v.delta)}${v.delta === 0 ? '' : ' kg'} en ${escapeHtml(v.mes)}`
+    ? `<span class="o-num">${formatNumero(v.ultimo)}</span> kg · ${textoDelta(v.delta)}${v.delta === 0 ? '' : ' kg'} en ${escapeHtml(v.mes)}`
     : `Sin registros de peso en ${escapeHtml(formatMes(new Date()))}.`;
   return `
-      <div class="card lab-peso" style="padding: 14px 16px; margin-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
-        <span style="font-size: 10.5px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">Peso</span>
-        <span class="lab-peso-valor" style="font-size: 14px; font-weight: 700; color: var(--text-primary); text-align: right;">${cuerpo}</span>
+      <div class="o-card o-lab-entreno-peso lab-peso">
+        <span class="o-rotulo">Peso</span>
+        <span class="o-lab-entreno-peso-valor lab-peso-valor">${cuerpo}</span>
       </div>`;
 }
 
@@ -116,52 +116,58 @@ async function renderDesglose() {
   const totalMetrica = entries.reduce((sum, e) => sum + e.valor, 0);
 
   const leyendaHtml = entries.map(e => `
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="width: 10px; height: 10px; background: ${e.color}; flex-shrink: 0;"></span>
-        <span style="font-size: 12.5px; color: var(--text-primary); font-weight: 600;">${e.label}</span>
-      </div>
-      <span style="font-size: 12.5px; color: var(--text-secondary); font-weight: 700;">${totalMetrica > 0 ? Math.round(e.valor / totalMetrica * 100) : 0}%</span>
-    </div>`).join('');
+    <li class="o-lab-entreno-leyenda-fila">
+      <span class="o-lab-entreno-leyenda-marca"${/^#[0-9a-f]{6}$/i.test(e.color) ? ` style="--tono: ${e.color};"` : ''} aria-hidden="true"></span>
+      <span class="o-lab-entreno-leyenda-nombre">${e.label}</span>
+      <span class="o-num o-lab-entreno-leyenda-pct">${totalMetrica > 0 ? Math.round(e.valor / totalMetrica * 100) : 0}%</span>
+    </li>`).join('');
 
+  // El canvas conserva su id (lab-entreno-donut): initDesgloseChart lo busca por id.
   const donutSection = entries.length === 0
     ? EmptyState('Sin datos en este período', 'Registra una sesión para ver tu distribución por grupo muscular.')
-    : `<div style="height: 200px;"><canvas id="lab-entreno-donut"></canvas></div>
-       <div style="margin-top: 14px;">${leyendaHtml}</div>`;
+    : `${marcoGrafico({
+        id: 'lab-entreno-donut',
+        etiqueta: `Desglose de entrenamiento por ${metricLabel.toLowerCase()} y grupo muscular`,
+        resumenHtml: entries.map(e => `${escapeHtml(e.label)} ${cifraResumen(formatNumero(e.valor))} (${cifraResumen(`${totalMetrica > 0 ? Math.round(e.valor / totalMetrica * 100) : 0}%`)})`).join(', '),
+        alto: 192
+      })}
+       <ul class="o-lab-entreno-leyenda" aria-hidden="true">${leyendaHtml}</ul>`;
+
+  const PERIODOS = [{ v: 'semana', l: 'Semana' }, { v: 'mes', l: 'Mes' }, { v: 'personalizado', l: 'Personalizado' }];
 
   return `
-    <div>
-      <select id="lab-entreno-desglose-metrica" style="width: 100%; background: var(--surface-1); border: 1px solid var(--surface-border); color: var(--text-primary); padding: 10px 12px; font-size: 16px; font-weight: 600; margin-bottom: 12px;">
-        <option value="series" ${desgloseMetrica === 'series' ? 'selected' : ''}>Series por grupo muscular</option>
-        <option value="volumen" ${desgloseMetrica === 'volumen' ? 'selected' : ''}>Volumen por grupo muscular</option>
-        <option value="reps" ${desgloseMetrica === 'reps' ? 'selected' : ''}>Repeticiones totales</option>
-      </select>
+    <div class="o-lab-entreno-desglose">
+      <div class="o-campo">
+        <select id="lab-entreno-desglose-metrica" class="o-input" aria-label="Métrica del desglose">
+          <option value="series" ${desgloseMetrica === 'series' ? 'selected' : ''}>Series por grupo muscular</option>
+          <option value="volumen" ${desgloseMetrica === 'volumen' ? 'selected' : ''}>Volumen por grupo muscular</option>
+          <option value="reps" ${desgloseMetrica === 'reps' ? 'selected' : ''}>Repeticiones totales</option>
+        </select>
+      </div>
 
-      <div style="display: flex; gap: 8px; margin-bottom: ${desglosePeriodo === 'personalizado' ? '14px' : '18px'};">
-        ${['semana', 'mes', 'personalizado'].map(p => `
-          <button type="button" class="btn-lab-entreno-periodo" data-periodo="${p}" style="flex: 1; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid ${desglosePeriodo === p ? 'var(--cy)' : 'var(--surface-border)'}; background: ${desglosePeriodo === p ? 'var(--cy)' : 'transparent'}; color: ${desglosePeriodo === p ? 'var(--bg-base)' : 'var(--text-secondary)'};">${p === 'semana' ? 'Semana' : p === 'mes' ? 'Mes' : 'Personalizado'}</button>
-        `).join('')}
+      <div class="o-chips o-lab-entreno-periodos" role="group" aria-label="Período">
+        ${PERIODOS.map(p => `<button type="button" class="o-chip btn-lab-entreno-periodo" data-periodo="${p.v}" aria-pressed="${desglosePeriodo === p.v}">${p.l}</button>`).join('')}
       </div>
 
       ${desglosePeriodo === 'personalizado' ? `
-        <div style="display: flex; gap: 10px; margin-bottom: 18px;">
-          <div class="input-group" style="flex: 1; margin-bottom: 0;">
-            <label for="lab-entreno-fecha-inicio" style="font-size: 11px;">Desde</label>
-            <input type="date" id="lab-entreno-fecha-inicio" value="${desgloseFechaInicio || ''}">
+        <div class="o-lab-entreno-fechas">
+          <div class="o-campo">
+            <label for="lab-entreno-fecha-inicio">Desde</label>
+            <input type="date" id="lab-entreno-fecha-inicio" class="o-input" value="${desgloseFechaInicio || ''}">
           </div>
-          <div class="input-group" style="flex: 1; margin-bottom: 0;">
-            <label for="lab-entreno-fecha-fin" style="font-size: 11px;">Hasta</label>
-            <input type="date" id="lab-entreno-fecha-fin" value="${desgloseFechaFin || ''}">
+          <div class="o-campo">
+            <label for="lab-entreno-fecha-fin">Hasta</label>
+            <input type="date" id="lab-entreno-fecha-fin" class="o-input" value="${desgloseFechaFin || ''}">
           </div>
         </div>
       ` : ''}
 
-      <div class="card" style="padding: 18px 20px; margin-bottom: 20px;">
-        <h3 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 14px 0;">${metricLabel} por grupo muscular</h3>
+      <section class="o-card">
+        <div class="o-card-cab"><h3 class="o-card-titulo">${metricLabel} por grupo muscular</h3></div>
         ${donutSection}
-      </div>
+      </section>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="o-lab-entreno-datos">
         ${resumenCardHtml('Entrenamientos', formatNumero(data.entrenamientos))}
         ${resumenCardHtml('Series totales', formatNumero(data.seriesTotales))}
         ${resumenCardHtml('Repeticiones totales', formatNumero(data.repsTotales))}
@@ -175,11 +181,7 @@ async function renderDesglose() {
 async function initDesgloseChart() {
   const canvas = document.getElementById('lab-entreno-donut');
   if (!canvas || lastDesgloseEntries.length === 0) return;
-  const Chart = await ensureChartJs();
-  const opts = baseChartOptions();
-
-  if (donutChartInstance) donutChartInstance.destroy();
-  donutChartInstance = new Chart(canvas, {
+  await crearGraficoLab('lab-entreno-donut', {
     type: 'doughnut',
     data: {
       labels: lastDesgloseEntries.map(e => e.label),
@@ -191,12 +193,11 @@ async function initDesgloseChart() {
       }]
     },
     options: {
-      ...opts,
       devicePixelRatio: hdPixelRatio(),
       cutout: '68%',
+      scales: null,
       plugins: {
-        ...opts.plugins,
-        tooltip: { ...opts.plugins.tooltip, callbacks: { label: (ctx) => `${ctx.label}: ${formatNumero(ctx.parsed)}` } }
+        tooltip: { ...opcionesBaseLab(canvas).plugins.tooltip, callbacks: { label: (ctx) => `${ctx.label}: ${formatNumero(ctx.parsed)}` } }
       }
     }
   });
