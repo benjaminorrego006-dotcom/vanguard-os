@@ -1107,8 +1107,33 @@ const resumenSemanaMemo = memoize(async function resumenSemana(lunesKey, hoyKey)
 // getAll() devuelve las filas ordenadas por su keyPath (un uuid), no por
 // orden de inserción, así que hace falta este sort explícito para no
 // alterar el orden en que las listas se mostraban antes.
-function sortByCreatedAt(arr) {
-  return [...arr].sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+// Con la misma fecha desempata por `tsPorId` (ts del evento de creación, si se
+// pasa) y, como último recurso, por id, para que el orden sea el mismo en
+// todos los renders y dispositivos.
+function sortByCreatedAt(arr, tsPorId) {
+  return [...arr].sort((a, b) => {
+    const d = new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+    if (d) return d;
+    if (tsPorId) {
+      const t = (tsPorId.get(a.id) || 0) - (tsPorId.get(b.id) || 0);
+      if (t) return t;
+    }
+    return String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0;
+  });
+}
+
+// ts del evento de creación (el más antiguo) por entidad, para desempatar.
+// Solo se lee el log si de verdad hay dos elementos con la misma fecha.
+async function tsCreacionPorId(arr, tipo) {
+  const vistas = new Set();
+  const hayEmpate = arr.some(x => { const k = x.createdAt || 0; const r = vistas.has(k); vistas.add(k); return r; });
+  if (!hayEmpate) return null;
+  const mapa = new Map();
+  for (const e of await idb.getAll('events')) {
+    if (e.tipo !== tipo || !e.entidadId) continue;
+    if (!mapa.has(e.entidadId) || e.ts < mapa.get(e.entidadId)) mapa.set(e.entidadId, e.ts);
+  }
+  return mapa;
 }
 
 // --- Migración desde localStorage ---------------------------------------
@@ -1763,7 +1788,8 @@ export const db = {
   // Mismo store de siempre ('goals') — el nombre queda por compatibilidad
   // conceptual con datos ya guardados, pero ya no es solo de ahorro.
   async getGoals(dominio) {
-    const goals = sortByCreatedAt(await idbGetArray('goals'));
+    const goalsRaw = await idbGetArray('goals');
+    const goals = sortByCreatedAt(goalsRaw, await tsCreacionPorId(goalsRaw, 'meta_creada'));
     // Metas automáticas (Entreno, tipo 'sesiones'): el progreso se DERIVA de
     // las sesiones reales, no de un total guardado, así da lo mismo en otro
     // dispositivo, al reconstruir desde el log o con eventos antiguos.
