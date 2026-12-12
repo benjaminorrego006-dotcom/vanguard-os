@@ -145,6 +145,7 @@ export function montarOrbitaAnimada(boton, { modo = 'apertura', previa = null } 
   const num = (t) => parseFloat(leerDe(raiz, t));
   const base = num('--o-orbita-base') || 290;
   const lectura = num('--o-orbita-lectura') || 0;
+  const lecturaAtras = num('--o-orbita-lectura-atras') || 0;
   const lecturaR = num('--o-orbita-lectura-r') || 0;
   const lecturaAchate = num('--o-orbita-lectura-achate') || 1;
   const lecturaBaja = num('--o-orbita-lectura-baja') || 0;
@@ -397,21 +398,26 @@ export function montarOrbitaAnimada(boton, { modo = 'apertura', previa = null } 
   }
 
   // Zona de lectura: al lienzo delantero se le quita opacidad alrededor del número.
+  // También al lienzo de atrás (los cometas que pasan detrás del rótulo), con su
+  // propio valor: así la cabeza no baja el contraste del texto.
   function restarLectura() {
-    const { ctxF, k } = lienzo;
-    if (!lectura || !lecturaR) return;
+    const { ctxF, ctxA, k } = lienzo;
+    if (!lecturaR) return;
     const r = lecturaR * k;
-    ctxF.save();
-    ctxF.globalCompositeOperation = 'destination-out';
-    ctxF.translate(lienzo.c, lienzo.c + lecturaBaja * k);
-    ctxF.scale(1, lecturaAchate);
-    const g = ctxF.createRadialGradient(0, 0, 0, 0, 0, r);
-    g.addColorStop(0, `rgba(0,0,0,${lectura})`);
-    g.addColorStop(lecturaPleno, `rgba(0,0,0,${lectura})`);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctxF.fillStyle = g;
-    ctxF.beginPath(); ctxF.arc(0, 0, r, 0, TAU); ctxF.fill();
-    ctxF.restore();
+    for (const [ctx, fuerza] of [[ctxF, lectura], [ctxA, lecturaAtras]]) {
+      if (!fuerza) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.translate(lienzo.c, lienzo.c + lecturaBaja * k);
+      ctx.scale(1, lecturaAchate);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, `rgba(0,0,0,${fuerza})`);
+      g.addColorStop(lecturaPleno, `rgba(0,0,0,${fuerza})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
   }
 
   function dibujar(dt) {

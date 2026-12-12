@@ -458,6 +458,7 @@ html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
   --o-orbita-perspectiva: 900;
   --o-orbita-desborde: 0.18;  /* los lienzos desbordan el botón (perspectiva y halos) */
   --o-orbita-lectura: 0.85;   /* opacidad que se quita al frente del número */
+  --o-orbita-lectura-atras: 0.8; /* ídem en el lienzo de atrás (cometas detrás del rótulo) */
   --o-orbita-lectura-r: 64; --o-orbita-lectura-achate: 0.78; --o-orbita-lectura-baja: 2; --o-orbita-lectura-pleno: 0.62;
   --o-orbita-fondo-filtro: blur(0.7px) brightness(0.92); /* profundidad de campo del lienzo trasero */
   --o-orbita-cola-profunda: #342882; /* final de la cola: 55 % color del módulo + 45 % este */
