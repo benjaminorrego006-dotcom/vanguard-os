@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vanguard-os-v394';
+const CACHE_NAME = 'vanguard-os-v395';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -143,6 +143,7 @@ const PRECACHE_URLS = [
   './js/components/goal-form.js',
   './js/components/onboarding-inicial.js',
   './js/components/laboratorio.js',
+  './js/components/lab-grafico.js',
   './js/components/lab-entreno.js',
   './js/components/lab-finanzas.js',
   './js/components/lab-tareas.js',
