@@ -3,7 +3,8 @@
 // de vuelta, se recuperan acá. Desglose por estado, Tendencia semanal,
 // Racha de días con al menos una tarea completada, e Historial.
 import { db } from '../core/db.js';
-import { renderDonutChart, renderDonutLegend, destroyAllDonuts } from './donut-chart.js';
+import { marcoGrafico, cifraResumen, crearGraficoLab, destruirGraficoLab, opcionesBaseLab, tokenGrafico, tonosSegmentos } from './lab-grafico.js';
+import { hdPixelRatio } from '../utils/charts.js';
 import { EmptyState } from '../utils/states.js';
 import { formatFechaLarga, formatFechaCorta, fechaLocalDe } from '../utils/fecha.js';
 import { escapeHtml } from '../utils/escape.js';
@@ -19,7 +20,7 @@ let lastTareasDonutEntries = [];
 let tareasHistorialOrden = 'desc'; // 'desc' | 'asc'
 
 export function cleanup() {
-  destroyAllDonuts();
+  destruirGraficoLab('lab-tar-donut');
 }
 
 // Sin ninguna tarea creada, la sección entera se resuelve como "sin
@@ -29,127 +30,188 @@ export async function tieneDatos() {
   return tasks.length > 0;
 }
 
+const plural = (n, uno, varios) => (n === 1 ? uno : varios);
+
+// Fila con barra de progreso: el ancho es el único estilo inline.
+const filaBarraHtml = ({ lunes, valor, max, rotuloBarra, etiquetaAria, texto, claseFila }) => {
+  const pct = Math.round((valor / max) * 100);
+  return `
+    <li class="o-lab-tar-puntos-fila ${claseFila}" data-lunes="${lunes}">
+      <span class="o-num lab-puntos-sem">${escapeHtml(formatFechaCorta(fechaLocalDe(lunes)))}</span>
+      <span class="o-lab-tar-barra"><span class="o-lab-tar-barra-relleno" role="progressbar" aria-label="${escapeHtml(`${rotuloBarra} del ${formatFechaCorta(fechaLocalDe(lunes))}`)}" aria-valuetext="${escapeHtml(etiquetaAria)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" style="width: ${pct}%;"></span></span>
+      <span class="o-num lab-puntos-val" aria-hidden="true">${texto}</span>
+    </li>`;
+};
+
 async function renderDesglose() {
   const tasks = await db.getTasks();
   const counts = { todo: 0, 'in-progress': 0, done: 0 };
   tasks.forEach(t => { if (counts[t.status] !== undefined) counts[t.status]++; });
 
+  // idx: posición en tonosSegmentos, que initDesgloseChart resuelve con el canvas montado.
   const entries = [
-    { label: 'Completadas', valor: counts.done, color: 'var(--vi)' },
-    { label: 'En curso', valor: counts['in-progress'], color: 'var(--vib)' },
-    { label: 'Pendientes', valor: counts.todo, color: 'var(--vid)' }
+    { label: 'Completadas', valor: counts.done, idx: 0 },
+    { label: 'En curso', valor: counts['in-progress'], idx: 1 },
+    { label: 'Pendientes', valor: counts.todo, idx: 2 }
   ].filter(e => e.valor > 0);
   lastTareasDonutEntries = entries;
 
+  const leyendaHtml = entries.map(e => `
+    <li class="o-lab-tar-leyenda-fila">
+      <span class="o-lab-tar-leyenda-marca" aria-hidden="true"></span>
+      <span class="o-lab-tar-leyenda-nombre">${e.label}</span>
+      <span class="o-num o-lab-tar-leyenda-pct">${formatNumero(e.valor)}</span>
+    </li>`).join('');
+
   const donutSection = entries.length === 0
     ? EmptyState('Sin tareas todavía', 'Crea tu primera tarea para ver el desglose.')
-    : `<div style="height: 200px;"><canvas id="lab-tar-donut"></canvas></div><div style="margin-top: 14px;">${renderDonutLegend(entries)}</div>`;
+    : `${marcoGrafico({
+        id: 'lab-tar-donut',
+        etiqueta: 'Tareas por estado: completadas, en curso y pendientes',
+        resumenHtml: entries.map(e => `${escapeHtml(e.label)} ${cifraResumen(formatNumero(e.valor))}`).join(', '),
+        alto: 192
+      })}
+       <ul class="o-lab-tar-leyenda" aria-hidden="true">${leyendaHtml}</ul>`;
 
   // Últimas 8 semanas: tareas y puntos completados (peso por dificultad).
   const semanas = await db.getPuntosTareasPorSemana(8);
   const maxPuntos = Math.max(1, ...semanas.map(s => s.puntos));
   const actual = semanas[semanas.length - 1];
   const semanasHtml = `
-      <div class="card lab-puntos" style="padding: 18px; margin-bottom: 20px;">
-        <h3 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px 0;">Puntos completados · 8 semanas</h3>
-        <p style="margin: 0 0 14px 0; font-size: 12.5px; color: var(--text-secondary);">Esta semana: <span class="num">${formatNumero(actual.tareas)}</span> ${actual.tareas === 1 ? 'tarea' : 'tareas'} · <span class="num">${formatNumero(actual.puntos)}</span> ${actual.puntos === 1 ? 'punto' : 'puntos'} (fácil 1, media 2, difícil 3)</p>
+      <section class="o-card o-lab-tar-puntos lab-puntos">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Puntos completados · 8 semanas</h3></div>
+        <p class="o-rotulo">Esta semana: <span class="o-num">${formatNumero(actual.tareas)}</span> ${plural(actual.tareas, 'tarea', 'tareas')} · <span class="o-num">${formatNumero(actual.puntos)}</span> ${plural(actual.puntos, 'punto', 'puntos')} (fácil 1, media 2, difícil 3)</p>
         <ul class="lab-puntos-lista">
-          ${semanas.map(s => `
-            <li class="lab-puntos-fila" data-lunes="${s.lunes}">
-              <span class="lab-puntos-sem num">${escapeHtml(formatFechaCorta(fechaLocalDe(s.lunes)))}</span>
-              <span class="lab-puntos-barra" aria-hidden="true"><span style="width: ${Math.round((s.puntos / maxPuntos) * 100)}%;"></span></span>
-              <span class="lab-puntos-val num" aria-label="${s.tareas} ${s.tareas === 1 ? 'tarea' : 'tareas'}, ${s.puntos} ${s.puntos === 1 ? 'punto' : 'puntos'}">${formatNumero(s.tareas)} · ${formatNumero(s.puntos)} pts</span>
-            </li>`).join('')}
+          ${semanas.map(s => filaBarraHtml({
+            lunes: s.lunes,
+            valor: s.puntos,
+            max: maxPuntos,
+            claseFila: 'lab-puntos-fila',
+            rotuloBarra: 'Puntos de la semana',
+            etiquetaAria: `${s.tareas} ${plural(s.tareas, 'tarea', 'tareas')}, ${s.puntos} ${plural(s.puntos, 'punto', 'puntos')}`,
+            texto: `${formatNumero(s.tareas)} · ${formatNumero(s.puntos)} pts`
+          })).join('')}
         </ul>
-      </div>`;
+      </section>`;
 
   // Foco (F4): minutos por semana (últimas 8) y la tarea con más foco del mes.
   const [focoSemanas, focoMes] = await Promise.all([db.getFocoPorSemana(8), db.getTareaConMasFocoMes()]);
   const maxMin = Math.max(1, ...focoSemanas.map(s => s.minutos));
   const focoActual = focoSemanas[focoSemanas.length - 1];
-  const focos = (n) => (n === 1 ? 'foco' : 'focos');
+  const focos = (n) => plural(n, 'foco', 'focos');
   const focoHtml = `
-      <div class="card lab-foco" style="padding: 18px; margin-bottom: 20px;">
-        <h3 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px 0;">Minutos de foco · 8 semanas</h3>
-        <p style="margin: 0 0 6px 0; font-size: 12.5px; color: var(--text-secondary);">Esta semana: <span class="num">${formatNumero(focoActual.focos)}</span> ${focos(focoActual.focos)} · <span class="num">${formatNumero(focoActual.minutos)}</span> min</p>
-        <p class="lab-foco-mes" style="margin: 0 0 14px 0; font-size: 12.5px; color: var(--text-secondary);">${focoMes
-          ? `Más foco este mes: <span style="color: var(--text-primary); font-weight: 700;">${escapeHtml(focoMes.titulo)}</span>${focoMes.eliminada && focoMes.titulo !== 'Tarea eliminada' ? ' (eliminada)' : ''} · <span class="num">${formatNumero(focoMes.minutos)}</span> min (<span class="num">${formatNumero(focoMes.focos)}</span> ${focos(focoMes.focos)})`
+      <section class="o-card o-lab-tar-puntos lab-foco">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Minutos de foco · 8 semanas</h3></div>
+        <p class="o-rotulo">Esta semana: <span class="o-num">${formatNumero(focoActual.focos)}</span> ${focos(focoActual.focos)} · <span class="o-num">${formatNumero(focoActual.minutos)}</span> min</p>
+        <p class="o-rotulo lab-foco-mes">${focoMes
+          ? `Más foco este mes: <strong>${escapeHtml(focoMes.titulo)}</strong>${focoMes.eliminada && focoMes.titulo !== 'Tarea eliminada' ? ' (eliminada)' : ''} · <span class="o-num">${formatNumero(focoMes.minutos)}</span> min (<span class="o-num">${formatNumero(focoMes.focos)}</span> ${focos(focoMes.focos)})`
           : 'Sin focos este mes.'}</p>
         <ul class="lab-puntos-lista">
-          ${focoSemanas.map(s => `
-            <li class="lab-foco-fila" data-lunes="${s.lunes}">
-              <span class="lab-puntos-sem num">${escapeHtml(formatFechaCorta(fechaLocalDe(s.lunes)))}</span>
-              <span class="lab-puntos-barra" aria-hidden="true"><span style="width: ${Math.round((s.minutos / maxMin) * 100)}%;"></span></span>
-              <span class="lab-puntos-val num" aria-label="${s.focos} ${focos(s.focos)}, ${s.minutos} min">${formatNumero(s.minutos)} min</span>
-            </li>`).join('')}
+          ${focoSemanas.map(s => filaBarraHtml({
+            lunes: s.lunes,
+            valor: s.minutos,
+            max: maxMin,
+            claseFila: 'lab-foco-fila',
+            rotuloBarra: 'Minutos de foco de la semana',
+            etiquetaAria: `${s.focos} ${focos(s.focos)}, ${s.minutos} min`,
+            texto: `${formatNumero(s.minutos)} min`
+          })).join('')}
         </ul>
-      </div>`;
+      </section>`;
 
   const tasa = await db.getTasaCumplimientoTareas();
   const tasaHtml = tasa.tasa === null
-    ? `<div style="font-size: 12.5px; color: var(--text-secondary);">Todavía no hay tareas completadas con fecha límite para medir la tasa de cumplimiento.</div>`
-    : `<div style="display: flex; align-items: baseline; gap: 8px;"><span style="font-size: 28px; font-weight: 800; color: var(--text-primary);">${tasa.tasa}%</span><span style="font-size: 12px; color: var(--text-secondary);">a tiempo (${tasa.aTiempo} de ${tasa.total})</span></div>`;
+    ? `<p class="o-rotulo">Todavía no hay tareas completadas con fecha límite para medir la tasa de cumplimiento.</p>`
+    : `<p class="o-lab-tar-tasa"><span class="o-num o-lab-tar-tasa-valor">${tasa.tasa}%</span> <span class="o-rotulo">a tiempo (<span class="o-num">${formatNumero(tasa.aTiempo)}</span> de <span class="o-num">${formatNumero(tasa.total)}</span>)</span></p>`;
 
   return `
-    <div>
+    <div class="o-lab-tar-desglose">
       ${semanasHtml}
       ${focoHtml}
-      <div class="card" style="padding: 18px 20px; margin-bottom: 20px;">
-        <h3 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 14px 0;">Estado actual</h3>
+      <section class="o-card">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Estado actual</h3></div>
         ${donutSection}
-      </div>
-      <div class="card" style="padding: 18px;">
-        <h3 style="font-size: 14px; font-weight: 600; margin: 0 0 12px 0; color: var(--text-primary);">Tasa de cumplimiento</h3>
+      </section>
+      <section class="o-card">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Tasa de cumplimiento</h3></div>
         ${tasaHtml}
-      </div>
+      </section>
     </div>
   `;
 }
 
 async function initDesgloseChart() {
-  if (lastTareasDonutEntries.length === 0) return;
-  await renderDonutChart('lab-tar-donut', lastTareasDonutEntries);
+  const canvas = document.getElementById('lab-tar-donut');
+  if (!canvas || lastTareasDonutEntries.length === 0) return;
+  // Colores leídos con el canvas montado; se recalculan en cada creación del gráfico.
+  const tonos = tonosSegmentos(canvas, 3);
+  const colores = lastTareasDonutEntries.map(e => tonos[e.idx]);
+  const marcas = canvas.closest('.o-card')?.querySelectorAll('.o-lab-tar-leyenda-marca') || [];
+  marcas.forEach((m, i) => { if (colores[i]) m.style.setProperty('--tono', colores[i]); });
+  await crearGraficoLab('lab-tar-donut', {
+    type: 'doughnut',
+    data: {
+      labels: lastTareasDonutEntries.map(e => e.label),
+      datasets: [{
+        data: lastTareasDonutEntries.map(e => e.valor),
+        backgroundColor: colores,
+        borderColor: tokenGrafico('--o-bg', canvas),
+        borderWidth: 2,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      devicePixelRatio: hdPixelRatio(),
+      cutout: '68%',
+      scales: null,
+      plugins: {
+        tooltip: { ...opcionesBaseLab(canvas).plugins.tooltip, callbacks: { label: (ctx) => `${ctx.label}: ${formatNumero(ctx.parsed)}` } }
+      }
+    }
+  });
 }
 
 async function renderRacha() {
   const racha = await db.getRachaTareas();
   return `
-    <div class="card" style="padding: 28px 24px; text-align: center;">
-      <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 10px;">Racha actual</div>
-      <div class="num" style="font-size: 48px; font-weight: 800; color: var(--text-primary);">${racha.actual}</div>
-      <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">día${racha.actual === 1 ? '' : 's'} seguido${racha.actual === 1 ? '' : 's'} con al menos una tarea completada</div>
-      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--surface-border);">
-        <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 6px;">Mejor histórica</div>
-        <div class="num" style="font-size: 22px; font-weight: 800; color: var(--text-primary);">${racha.mejor} día${racha.mejor === 1 ? '' : 's'}</div>
+    <section class="o-card o-lab-tar-racha">
+      <div class="o-rotulo">Racha actual</div>
+      <div class="o-num o-lab-tar-racha-valor">${racha.actual}</div>
+      <div class="o-lab-tar-racha-nota">${plural(racha.actual, 'día seguido', 'días seguidos')} con al menos una tarea completada</div>
+      <div class="o-lab-tar-racha-mejor">
+        <div class="o-rotulo">Mejor histórica</div>
+        <div class="o-num o-lab-tar-racha-mejor-valor">${racha.mejor} ${plural(racha.mejor, 'día', 'días')}</div>
       </div>
-    </div>
+    </section>
   `;
 }
 
 async function renderHistorial() {
   const tasks = await db.getTasks();
   const completadas = tasks.filter(t => t.status === 'done' && t.completedAt);
+  // completedAt es un timestamp ISO: se ordena por instante, no por clave de día.
+  const instante = (t) => Date.parse(t.completedAt);
   completadas.sort((a, b) => tareasHistorialOrden === 'desc'
-    ? new Date(b.completedAt) - new Date(a.completedAt)
-    : new Date(a.completedAt) - new Date(b.completedAt));
+    ? instante(b) - instante(a)
+    : instante(a) - instante(b));
 
   if (completadas.length === 0) {
-    return `<div>${EmptyState('Sin tareas completadas todavía', 'Cuando termines tareas, van a aparecer acá.')}</div>`;
+    return `<div class="o-lab-tar-historial-vacio">${EmptyState('Sin tareas completadas todavía', 'Cuando termines tareas, van a aparecer acá.')}</div>`;
   }
 
   const rowsHtml = completadas.map(t => `
-    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--surface-border);">
-      <span style="font-size: 13.5px; color: var(--text-primary); font-weight: 600;">${escapeHtml(t.title)}</span>
-      <span style="font-size: 11.5px; color: var(--text-secondary); flex-shrink: 0; margin-left: 12px;">${formatFechaLarga(new Date(t.completedAt))}</span>
-    </div>
+    <li class="o-lab-tar-historial-fila">
+      <span class="o-lab-tar-historial-titulo">${escapeHtml(t.title)}</span>
+      <span class="o-num o-lab-tar-historial-fecha">${escapeHtml(formatFechaLarga(t.completedAt))}</span>
+    </li>
   `).join('');
 
   return `
-    <div>
-      <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
-        <button type="button" id="btn-lab-tareas-historial-orden" style="background: transparent; border: 1px solid var(--surface-border); color: var(--text-secondary); padding: 6px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer;">${tareasHistorialOrden === 'desc' ? 'Más reciente primero' : 'Más antigua primero'}</button>
+    <div class="o-lab-tar-historial">
+      <div class="o-lab-tar-historial-barra">
+        <button type="button" id="btn-lab-tareas-historial-orden" class="o-btn o-btn--secundario">${tareasHistorialOrden === 'desc' ? 'Más reciente primero' : 'Más antigua primero'}</button>
       </div>
-      <div class="card" style="padding: 4px 18px;">${rowsHtml}</div>
+      <ul class="o-card o-lab-tar-historial-lista">${rowsHtml}</ul>
     </div>
   `;
 }

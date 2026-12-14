@@ -156,6 +156,48 @@ html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-hito-estado--ok { color:
   .o-lab.o-mod-finanzas .o-lab-fin-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* --- Tareas › Desglose, Racha e Historial (lab-tareas.js) --- */
+.o-lab.o-mod-plan .o-lab-tar-desglose { display: grid; gap: var(--o-sp-4); min-width: 0; }
+.o-lab.o-mod-plan .o-lab-tar-desglose > * { min-width: 0; }
+.o-lab.o-mod-plan .o-lab-tar-puntos > .o-rotulo { margin: 0 0 var(--o-sp-3); overflow-wrap: anywhere; }
+.o-lab.o-mod-plan .o-lab-tar-puntos .lab-foco-mes { margin-top: calc(var(--o-sp-2) * -1); }
+.o-lab.o-mod-plan .o-lab-tar-puntos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--o-sp-2); }
+.o-lab.o-mod-plan .o-lab-tar-puntos-fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--o-sp-3); min-width: 0; font-size: var(--o-fs-sm); }
+.o-lab.o-mod-plan .o-lab-tar-puntos-fila > .o-num { color: var(--o-text-2); white-space: nowrap; }
+.o-lab.o-mod-plan .o-lab-tar-puntos-fila > .o-num:last-child { color: var(--o-text); font-weight: var(--o-fw-bold); text-align: right; }
+.o-lab.o-mod-plan .o-lab-tar-barra { display: block; height: var(--o-sp-2); border-radius: var(--o-radius-check); background: var(--o-surface-2); overflow: hidden; min-width: 0; }
+.o-lab.o-mod-plan .o-lab-tar-barra-relleno { display: block; height: 100%; border-radius: var(--o-radius-check); background: var(--o-mod-grad); transition: width var(--o-dur-3) var(--o-ease-out, ease-out); }
+.o-lab.o-mod-plan .o-lab-tar-tasa { margin: 0; display: flex; align-items: baseline; gap: var(--o-sp-2); flex-wrap: wrap; }
+.o-lab.o-mod-plan .o-lab-tar-tasa-valor { font-family: var(--o-font-num); font-size: var(--o-fs-xl); font-weight: var(--o-fw-bold); color: var(--o-mod-t); }
+.o-lab.o-mod-plan .o-lab-tar-leyenda { list-style: none; margin: var(--o-sp-3) 0 0; padding: 0; display: grid; gap: var(--o-sp-1); }
+.o-lab.o-mod-plan .o-lab-tar-leyenda-fila { display: flex; align-items: center; gap: var(--o-sp-2); min-height: var(--o-sp-6); font-size: var(--o-fs-sm); }
+.o-lab.o-mod-plan .o-lab-tar-leyenda-marca { width: var(--o-sp-2); height: var(--o-sp-2); border-radius: var(--o-radius-check); background: var(--tono, var(--o-mod)); flex-shrink: 0; }
+.o-lab.o-mod-plan .o-lab-tar-leyenda-nombre { flex: 1; min-width: 0; color: var(--o-text); font-weight: var(--o-fw-semibold); overflow-wrap: anywhere; }
+.o-lab.o-mod-plan .o-lab-tar-leyenda-pct { color: var(--o-text-2); font-family: var(--o-font-num); }
+.o-lab.o-mod-plan .o-lab-tar-racha { display: grid; gap: var(--o-sp-1); min-width: 0; text-align: center; }
+.o-lab.o-mod-plan .o-lab-tar-racha > .o-rotulo { margin: 0; }
+.o-lab.o-mod-plan .o-lab-tar-racha-valor { font-family: var(--o-font-num); font-size: var(--o-fs-display); font-weight: var(--o-fw-black); line-height: 1; color: var(--o-mod-t); }
+.o-lab.o-mod-plan .o-lab-tar-racha-nota { color: var(--o-text-2); font-size: var(--o-fs-sm); overflow-wrap: anywhere; }
+.o-lab.o-mod-plan .o-lab-tar-racha-mejor { display: grid; gap: var(--o-sp-1); margin-top: var(--o-sp-3); padding-top: var(--o-sp-3); border-top: 1px solid var(--o-line); }
+.o-lab.o-mod-plan .o-lab-tar-racha-mejor > .o-rotulo { margin: 0; }
+.o-lab.o-mod-plan .o-lab-tar-racha-mejor-valor { font-family: var(--o-font-num); font-size: var(--o-fs-lg); font-weight: var(--o-fw-bold); color: var(--o-text); }
+.o-lab.o-mod-plan .o-lab-tar-historial { display: grid; gap: var(--o-sp-3); min-width: 0; }
+.o-lab.o-mod-plan .o-lab-tar-historial-barra { display: flex; justify-content: flex-end; }
+.o-lab.o-mod-plan .o-lab-tar-historial-lista { list-style: none; margin: 0; display: grid; gap: 0; min-width: 0; }
+.o-lab.o-mod-plan .o-lab-tar-historial-fila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--o-sp-1); padding: var(--o-sp-3) 0; min-width: 0; border-top: 1px solid var(--o-line); }
+.o-lab.o-mod-plan .o-lab-tar-historial-fila:first-child { border-top: 0; }
+.o-lab.o-mod-plan .o-lab-tar-historial-titulo { color: var(--o-text); font-weight: var(--o-fw-semibold); font-size: var(--o-fs-base); overflow-wrap: anywhere; }
+.o-lab.o-mod-plan .o-lab-tar-historial-fecha { color: var(--o-text-2); font-size: var(--o-fs-sm); }
+.o-lab.o-mod-plan .o-lab-tar-historial-vacio { min-width: 0; }
+/* Modo sobrio: barras y cifras en neutros; las marcas de leyenda conservan su --tono. */
+html[data-tema="gris"] .o-lab.o-mod-plan .o-lab-tar-barra-relleno { background: var(--o-text-2); }
+html[data-tema="gris"] .o-lab.o-mod-plan .o-lab-tar-tasa-valor,
+html[data-tema="gris"] .o-lab.o-mod-plan .o-lab-tar-racha-valor { color: var(--o-text); }
+@media (min-width: 768px) {
+  .o-lab.o-mod-plan .o-lab-tar-historial-fila { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--o-sp-3); }
+  .o-lab.o-mod-plan .o-lab-tar-historial-fecha { flex-shrink: 0; white-space: nowrap; }
+}
+
 /* --- Metas (goal-card): tarjeta al estilo de sobre de Finanzas --- */
 .o-lab .o-lab-meta { display: grid; gap: var(--o-sp-2); min-width: 0; }
 .o-lab .o-lab-meta-cab { display: flex; align-items: center; gap: var(--o-sp-2); min-width: 0; }
