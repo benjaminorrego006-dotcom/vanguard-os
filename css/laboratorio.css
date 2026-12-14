@@ -95,6 +95,27 @@ html[data-tema="gris"] .o-lab .o-card .o-rotulo { color: var(--o-text-2); }
 .o-vista .o-lab-entreno-peso { display: flex; align-items: baseline; justify-content: space-between; gap: var(--o-sp-3); }
 .o-vista .o-lab-entreno-peso-valor { text-align: right; font-weight: var(--o-fw-bold); color: var(--o-text); font-size: var(--o-fs-md); }
 html[data-tema="gris"] .o-vista .o-lab-entreno-dato-valor { color: var(--o-text); }
+/* Entreno › Ejercicios y Récords */
+.o-vista .o-lab-entreno-ejercicios,
+.o-vista .o-lab-entreno-records { display: grid; gap: var(--o-sp-4); min-width: 0; }
+.o-vista .o-lab-entreno-ejercicios > *,
+.o-vista .o-lab-entreno-records > * { min-width: 0; }
+.o-vista .o-lab-entreno-ej-modos { margin-bottom: var(--o-sp-3); }
+.o-vista .o-lab-entreno-ej-grafico { position: relative; }
+.o-vista .o-lab-entreno-ej-vacio { margin: 0; display: grid; place-items: center; min-height: calc(var(--o-sp-10) * 2); padding: 0 var(--o-sp-4); text-align: center; color: var(--o-text-2); font-size: var(--o-fs-sm); }
+.o-vista .o-lab-entreno-pr-grupo { display: grid; gap: var(--o-sp-2); min-width: 0; }
+.o-vista .o-lab-entreno-pr-grupo > .o-rotulo { margin: 0; }
+.o-vista .o-lab-entreno-pr-lista { display: grid; gap: var(--o-sp-3); }
+.o-vista .o-lab-entreno-pr { display: flex; align-items: center; justify-content: space-between; gap: var(--o-sp-3); min-height: var(--o-touch); }
+.o-vista .o-lab-entreno-pr-texto { min-width: 0; }
+.o-vista .o-lab-entreno-pr-nombre { color: var(--o-text); font-weight: var(--o-fw-bold); font-size: var(--o-fs-base); overflow-wrap: anywhere; }
+.o-vista .o-lab-entreno-pr-fecha { margin-top: var(--o-sp-1); color: var(--o-text-2); font-size: var(--o-fs-sm); }
+.o-vista .o-lab-entreno-pr-acciones { display: flex; align-items: center; gap: var(--o-sp-2); flex-shrink: 0; }
+.o-vista .o-lab-entreno-pr-valor { color: var(--o-text); font-weight: var(--o-fw-bold); white-space: nowrap; }
+/* Favorito: el estado se lee por el relleno de la estrella (y aria-pressed), no por color. */
+.o-vista .o-lab-entreno-fav { color: var(--o-text-2); }
+.o-vista .o-lab-entreno-fav[aria-pressed="true"] { color: var(--o-warn-t); }
+html[data-tema="gris"] .o-vista .o-lab-entreno-fav[aria-pressed="true"] { color: var(--o-text); }
 @media (min-width: 768px) {
   .o-vista .o-lab-entreno-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

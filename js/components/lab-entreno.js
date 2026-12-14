@@ -3,8 +3,8 @@
 // completa. Mismo comportamiento que tenían ahí: Desglose por grupo
 // muscular, progreso por Ejercicio, Metas y Récords.
 import { db } from '../core/db.js';
-import { ensureChartJs, appPalette, baseChartOptions, chartFontFamily, cssVar, hdPixelRatio, lineValueLabelsPlugin, verticalGradient } from '../utils/charts.js';
-import { marcoGrafico, cifraResumen, crearGraficoLab, destruirGraficoLab, opcionesBaseLab } from './lab-grafico.js';
+import { cssVar, hdPixelRatio, lineValueLabelsPlugin, verticalGradient } from '../utils/charts.js';
+import { marcoGrafico, cifraResumen, crearGraficoLab, destruirGraficoLab, opcionesBaseLab, paletaLab } from './lab-grafico.js';
 import { renderGoalCard, formatGoalValue } from './goal-card.js';
 import { openGoalForm, openGoalContribute } from './goal-form.js';
 import { EmptyState, ConfirmDialog } from '../utils/states.js';
@@ -35,11 +35,9 @@ let lastEjercicioHistorial = [];
 
 let recordsGrupoFiltro = 'todos';
 
-let ejercicioChartInstance = null;
-
 export function cleanup() {
   destruirGraficoLab('lab-entreno-donut');
-  if (ejercicioChartInstance) { ejercicioChartInstance.destroy(); ejercicioChartInstance = null; }
+  destruirGraficoLab('lab-entreno-ejercicio');
 }
 
 // Variaciones del acento cian, de más saturado a más apagado, para
@@ -207,7 +205,7 @@ async function renderEjercicios() {
   const lista = await db.getListaEjerciciosRegistrados();
 
   if (lista.length === 0) {
-    return `<div>${EmptyState('Sin ejercicios registrados', 'Registra una sesión para poder ver el progreso de tus ejercicios acá.')}</div>`;
+    return `<div>${EmptyState('Sin ejercicios registrados', 'Registra una sesión para poder ver el progreso de tus ejercicios aquí.')}</div>`;
   }
 
   const gruposPresentes = [...new Set(lista.map(e => e.grupoMuscular))];
@@ -224,89 +222,103 @@ async function renderEjercicios() {
   const historial = filtrarPorRango(historialCompleto, ejercicioRango);
   lastEjercicioHistorial = historial;
 
-  const chartSection = historial.length < 2
-    ? `<div style="display: flex; align-items: center; justify-content: center; height: 160px; color: var(--text-disabled); font-size: 12px; text-align: center; padding: 0 16px;">Necesitas al menos 2 sesiones registradas en este rango para ver la tendencia.</div>`
-    : `<div style="height: 180px;"><canvas id="lab-entreno-ejercicio"></canvas></div>`;
+  let chartSection;
+  if (historial.length < 2) {
+    chartSection = `<p class="o-lab-entreno-ej-vacio">Necesitas al menos 2 sesiones registradas en este rango para ver la tendencia.</p>`;
+  } else {
+    const { puntos, unidad } = datosProgresoEjercicio();
+    const modoTxt = { peso: 'peso máximo', '1rm': '1RM estimado', volumen: 'volumen' }[ejercicioModo] || ejercicioModo;
+    const cifra = (v) => cifraResumen(`${formatNumero(v)}${unidad}`);
+    chartSection = `<div class="o-lab-entreno-ej-grafico">${marcoGrafico({
+      id: 'lab-entreno-ejercicio',
+      alto: 192,
+      etiqueta: `Progreso de ${ejercicioSeleccionado} en ${modoTxt}`,
+      resumenHtml: `${escapeHtml(modoTxt)}: primero ${cifra(puntos[0])}, último ${cifra(puntos[puntos.length - 1])}, mejor ${cifra(Math.max(...puntos))}`
+    })}</div>`;
+  }
 
   return `
-    <div>
-      <select id="lab-entreno-ejercicio-grupo" style="width: 100%; background: var(--surface-1); border: 1px solid var(--surface-border); color: var(--text-primary); padding: 10px 12px; font-size: 16px; font-weight: 600; margin-bottom: 10px;">
-        <option value="todos">Todos los grupos</option>
-        ${gruposPresentes.map(g => `<option value="${g}" ${ejercicioGrupoFiltro === g ? 'selected' : ''}>${GRUPO_MUSCULAR_LABELS[g] || g}</option>`).join('')}
-      </select>
-
-      <select id="lab-entreno-ejercicio-select" style="width: 100%; background: var(--surface-1); border: 1px solid var(--surface-border); color: var(--text-primary); padding: 10px 12px; font-size: 16px; font-weight: 600; margin-bottom: 14px;">
-        ${listaFiltrada.map(e => `<option value="${escapeHtml(e.nombre)}" ${e.nombre === ejercicioSeleccionado ? 'selected' : ''}>${escapeHtml(e.nombre)}</option>`).join('')}
-      </select>
-
-      <div style="display: flex; gap: 6px; margin-bottom: 14px;">
-        ${RANGOS.map(r => `<button type="button" class="btn-lab-entreno-rango" data-rango="${r.v}" style="flex: 1; padding: 7px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid ${ejercicioRango === r.v ? 'var(--cy)' : 'var(--surface-border)'}; background: ${ejercicioRango === r.v ? 'var(--cy)' : 'transparent'}; color: ${ejercicioRango === r.v ? 'var(--bg-base)' : 'var(--text-secondary)'};">${r.l}</button>`).join('')}
+    <div class="o-lab-entreno-ejercicios">
+      <div class="o-campo">
+        <select id="lab-entreno-ejercicio-grupo" class="o-input" aria-label="Grupo muscular">
+          <option value="todos">Todos los grupos</option>
+          ${gruposPresentes.map(g => `<option value="${escapeHtml(g)}" ${ejercicioGrupoFiltro === g ? 'selected' : ''}>${escapeHtml(GRUPO_MUSCULAR_LABELS[g] || g)}</option>`).join('')}
+        </select>
       </div>
 
-      <div class="card" style="padding: 18px 20px;">
-        <div style="display: flex; gap: 6px; margin-bottom: 14px;">
-          ${MODOS.map(m => `<button type="button" class="btn-lab-entreno-modo" data-modo="${m.v}" style="flex: 1; padding: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: 1px solid ${ejercicioModo === m.v ? 'var(--cy)' : 'var(--surface-border)'}; background: ${ejercicioModo === m.v ? 'var(--cy)' : 'transparent'}; color: ${ejercicioModo === m.v ? 'var(--bg-base)' : 'var(--text-secondary)'};">${m.l}</button>`).join('')}
+      <div class="o-campo">
+        <select id="lab-entreno-ejercicio-select" class="o-input" aria-label="Ejercicio">
+          ${listaFiltrada.map(e => `<option value="${escapeHtml(e.nombre)}" ${e.nombre === ejercicioSeleccionado ? 'selected' : ''}>${escapeHtml(e.nombre)}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="o-chips o-lab-entreno-periodos" role="group" aria-label="Rango de tiempo">
+        ${RANGOS.map(r => `<button type="button" class="o-chip btn-lab-entreno-rango" data-rango="${r.v}" aria-pressed="${ejercicioRango === r.v}">${r.l}</button>`).join('')}
+      </div>
+
+      <section class="o-card">
+        <div class="o-chips o-lab-entreno-periodos o-lab-entreno-ej-modos" role="group" aria-label="Métrica del progreso">
+          ${MODOS.map(m => `<button type="button" class="o-chip btn-lab-entreno-modo" data-modo="${m.v}" aria-pressed="${ejercicioModo === m.v}">${m.l}</button>`).join('')}
         </div>
         ${chartSection}
-      </div>
+      </section>
     </div>
   `;
+}
+
+// Datos del gráfico de progreso (modos y unidad); compartido por el markup y el gráfico.
+function datosProgresoEjercicio() {
+  const esPesoCorporal = lastEjercicioHistorial.every(d => d.pesoMax === 0);
+  const puntos = lastEjercicioHistorial.map(d => {
+    if (ejercicioModo === 'volumen') return d.volumenTotal;
+    if (ejercicioModo === '1rm') return d.pesoMax > 0 ? db.estimar1RM(d.pesoMax, d.repsEnPesoMax || 1) : 0;
+    return esPesoCorporal ? d.repsMax : d.pesoMax;
+  });
+  const unidad = ejercicioModo === 'volumen' ? '' : (esPesoCorporal && ejercicioModo !== '1rm' ? ' reps' : ' kg');
+  return { puntos, unidad };
 }
 
 async function initEjercicioChart() {
   const canvas = document.getElementById('lab-entreno-ejercicio');
   if (!canvas || lastEjercicioHistorial.length < 2) return;
-  const Chart = await ensureChartJs();
-  const palette = appPalette();
-  const opts = baseChartOptions();
+  const p = paletaLab(canvas);
 
-  const esPesoCorporal = lastEjercicioHistorial.every(d => d.pesoMax === 0);
-  const dataPoints = lastEjercicioHistorial.map(d => {
-    if (ejercicioModo === 'volumen') return d.volumenTotal;
-    if (ejercicioModo === '1rm') return d.pesoMax > 0 ? db.estimar1RM(d.pesoMax, d.repsEnPesoMax || 1) : 0;
-    return esPesoCorporal ? d.repsMax : d.pesoMax;
-  });
+  const { puntos: dataPoints, unidad } = datosProgresoEjercicio();
   const labels = lastEjercicioHistorial.map(d => formatFechaCorta(new Date(d.fecha)));
-  const unidad = ejercicioModo === 'volumen' ? '' : (esPesoCorporal && ejercicioModo !== '1rm' ? ' reps' : ' kg');
 
-  if (ejercicioChartInstance) ejercicioChartInstance.destroy();
-  // Degradado real + value labels + HD — mismo criterio que
-  // ejercicio-detalle.js (misma clase de chart: progreso de un ejercicio
-  // en el tiempo), solo que este vive en la pestaña "Ejercicios" del
-  // Laboratorio en vez de dentro de una sesión activa.
-  const gradient = verticalGradient(canvas.getContext('2d'), palette.teal, canvas.clientHeight || 180);
-  ejercicioChartInstance = new Chart(canvas, {
+  // Degradado con el color del módulo (verticalGradient exige #rrggbb) + value labels + HD.
+  const esHex = /^#[0-9a-f]{6}$/i.test(p.mod);
+  const gradient = esHex ? verticalGradient(canvas.getContext('2d'), p.mod, canvas.clientHeight || 180) : 'transparent';
+  await crearGraficoLab('lab-entreno-ejercicio', {
     type: 'line',
     data: {
       labels,
       datasets: [{
         data: dataPoints,
-        borderColor: palette.teal,
+        borderColor: p.mod,
         backgroundColor: gradient,
         fill: true,
         tension: 0.25,
         pointRadius: 3,
-        pointBackgroundColor: palette.teal,
-        pointBorderColor: cssVar('--panel'),
+        pointBackgroundColor: p.mod,
+        pointBorderColor: p.fondo,
         pointBorderWidth: 2,
         pointHoverRadius: 5,
         borderWidth: 2.5
       }]
     },
     options: {
-      ...opts,
       devicePixelRatio: hdPixelRatio(),
       layout: { padding: { top: 18 } },
       plugins: {
-        ...opts.plugins,
-        tooltip: { ...opts.plugins.tooltip, callbacks: { label: (ctx) => `${formatNumero(ctx.parsed.y)}${unidad}` } }
+        tooltip: { callbacks: { label: (ctx) => `${formatNumero(ctx.parsed.y)}${unidad}` } }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { color: palette.textSecondary, font: { size: 10, family: chartFontFamily() } } },
+        x: { grid: { display: false }, ticks: { font: { size: 10, family: p.fuenteNum || undefined } } },
         y: { display: false }
       }
     },
-    plugins: [lineValueLabelsPlugin(cssVar('--text-primary'), unidad, (v) => formatNumero(v))]
+    plugins: [lineValueLabelsPlugin(p.texto, unidad, (v) => formatNumero(v))]
   });
 }
 
@@ -332,15 +344,15 @@ const renderPRCard = (pr) => {
   const esPesoCorporal = pr.pesoMax === 0;
   const valorTxt = esPesoCorporal ? `${formatNumero(pr.repsMax)} reps` : `${formatNumero(pr.pesoMax)}kg × ${formatNumero(pr.repsMax)}`;
   return `
-    <div class="card" style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-      <div style="min-width: 0;">
-        <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(pr.nombre)}</div>
-        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${formatFechaLarga(new Date(pr.fecha))}</div>
+    <div class="o-card o-lab-entreno-pr">
+      <div class="o-lab-entreno-pr-texto">
+        <div class="o-lab-entreno-pr-nombre">${escapeHtml(pr.nombre)}</div>
+        <div class="o-lab-entreno-pr-fecha">${formatFechaLarga(new Date(pr.fecha))}</div>
       </div>
-      <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-        <div class="num" style="font-size: 14px; font-weight: 800; color: var(--text-primary); white-space: nowrap;">${valorTxt}</div>
-        <button class="btn-lab-fav-pr" data-nombre="${escapeHtml(pr.nombre)}" aria-label="${pr.favorito ? 'Quitar de favoritos' : 'Marcar como favorito'} ${escapeHtml(pr.nombre)}" aria-pressed="${!!pr.favorito}" style="background: transparent; border: none; cursor: pointer; padding: 2px; color: ${pr.favorito ? 'var(--estrella)' : 'var(--text-disabled)'};">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="${pr.favorito ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      <div class="o-lab-entreno-pr-acciones">
+        <div class="o-num o-lab-entreno-pr-valor">${valorTxt}</div>
+        <button type="button" class="o-btn o-btn--fantasma o-btn--icono o-lab-entreno-fav btn-lab-fav-pr" data-nombre="${escapeHtml(pr.nombre)}" aria-label="${pr.favorito ? 'Quitar de favoritos' : 'Marcar como favorito'} ${escapeHtml(pr.nombre)}" aria-pressed="${!!pr.favorito}">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="${pr.favorito ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
         </button>
       </div>
     </div>`;
@@ -352,7 +364,7 @@ async function renderRecords() {
   const prsArray = [...new Set(Object.values(prsObj))].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
   if (prsArray.length === 0) {
-    return `<div>${EmptyState('Sin récords todavía', 'Registra sesiones con peso o repeticiones y tus PRs van a aparecer acá automáticamente.')}</div>`;
+    return `<div>${EmptyState('Sin récords todavía', 'Registra sesiones con peso o repeticiones y tus PRs van a aparecer aquí automáticamente.')}</div>`;
   }
 
   const gruposPresentes = [...new Set(prsArray.map(p => p.grupoMuscular))];
@@ -361,24 +373,24 @@ async function renderRecords() {
   const agrupados = agruparPorGrupoMuscular(filtrados, p => p.grupoMuscular);
 
   const filtrosHtml = `
-    <div style="display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 2px;">
-      <button type="button" class="btn-lab-records-grupo" data-grupo="todos" style="flex: 0 0 auto; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; border: 1px solid ${recordsGrupoFiltro === 'todos' ? 'var(--cy)' : 'var(--surface-border)'}; background: ${recordsGrupoFiltro === 'todos' ? 'var(--cy)' : 'transparent'}; color: ${recordsGrupoFiltro === 'todos' ? 'var(--bg-base)' : 'var(--text-secondary)'};">Todos</button>
-      ${gruposPresentes.map(g => `<button type="button" class="btn-lab-records-grupo" data-grupo="${g}" style="flex: 0 0 auto; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; border: 1px solid ${recordsGrupoFiltro === g ? 'var(--cy)' : 'var(--surface-border)'}; background: ${recordsGrupoFiltro === g ? 'var(--cy)' : 'transparent'}; color: ${recordsGrupoFiltro === g ? 'var(--bg-base)' : 'var(--text-secondary)'};">${GRUPO_MUSCULAR_LABELS[g] || g}</button>`).join('')}
+    <div class="o-chips" role="group" aria-label="Grupo muscular">
+      <button type="button" class="o-chip btn-lab-records-grupo" data-grupo="todos" aria-pressed="${recordsGrupoFiltro === 'todos'}">Todos</button>
+      ${gruposPresentes.map(g => `<button type="button" class="o-chip btn-lab-records-grupo" data-grupo="${g}" aria-pressed="${recordsGrupoFiltro === g}">${GRUPO_MUSCULAR_LABELS[g] || g}</button>`).join('')}
     </div>`;
 
   const favHtml = (recordsGrupoFiltro === 'todos' && favoritos.length > 0) ? `
-    <div style="margin-bottom: 20px;">
-      <h3 style="font-size: 12px; font-weight: 700; color: var(--estrella-t); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 10px 0;">⭐ Favoritos</h3>
-      <div style="display: flex; flex-direction: column; gap: 10px;">${favoritos.map(renderPRCard).join('')}</div>
-    </div>` : '';
+    <section class="o-lab-entreno-pr-grupo">
+      <h3 class="o-rotulo">Favoritos</h3>
+      <div class="o-lab-entreno-pr-lista">${favoritos.map(renderPRCard).join('')}</div>
+    </section>` : '';
 
   const gruposHtml = agrupados.map(({ label, items }) => `
-    <div style="margin-bottom: 20px;">
-      <h3 style="font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 10px 0;">${label}</h3>
-      <div style="display: flex; flex-direction: column; gap: 10px;">${items.map(renderPRCard).join('')}</div>
-    </div>`).join('');
+    <section class="o-lab-entreno-pr-grupo">
+      <h3 class="o-rotulo">${label}</h3>
+      <div class="o-lab-entreno-pr-lista">${items.map(renderPRCard).join('')}</div>
+    </section>`).join('');
 
-  return `<div>${filtrosHtml}${favHtml}${gruposHtml}</div>`;
+  return `<div class="o-lab-entreno-records">${filtrosHtml}${favHtml}${gruposHtml}</div>`;
 }
 
 export async function renderTab(activeTab) {
