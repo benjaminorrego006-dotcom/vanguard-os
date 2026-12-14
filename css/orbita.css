@@ -532,3 +532,11 @@ html[data-tema="gris"] .o-mision { background-image: none; }
 }
 .o-switch[aria-checked="true"] .o-switch-perilla svg { opacity: 1; }
 html[data-tema="gris"] .o-switch[aria-checked="true"] .o-switch-pista { background: var(--o-text); border-color: var(--o-text); }
+
+/* Modo sobrio: rótulos y selección activa neutros (sin acento de módulo).
+   El activo se distingue por borde fuerte, texto pleno y peso, no por color. */
+html[data-tema="gris"] :is(.o-card .o-rotulo, .o-mision .o-rotulo, .o-tarea-grupo > .o-rotulo, .o-tarea-seccion > .o-rotulo, .o-ent-tecnica-sec .o-rotulo) { color: var(--o-text-2); }
+html[data-tema="gris"] :is(.o-chip[aria-pressed="true"], .o-chip[aria-current="true"], .o-chip[aria-checked="true"], .btn-agrupar-sup[aria-pressed="true"]) {
+  background: var(--o-surface-3); border-color: var(--o-text-2); color: var(--o-text); font-weight: var(--o-fw-bold);
+}
+html[data-tema="gris"] :is(.o-tab[aria-selected="true"], .o-tab[aria-current="page"]) { color: var(--o-text); font-weight: var(--o-fw-bold); }

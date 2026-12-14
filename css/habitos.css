@@ -44,6 +44,7 @@
   font-family: var(--o-font-num); font-size: var(--o-fs-sm);
 }
 .o-hab-cantidad[aria-pressed="true"] { background: var(--o-mod-grad); border-color: transparent; color: var(--o-ink); }
+html[data-tema="gris"] .o-hab-cantidad[aria-pressed="true"] { background: var(--o-surface-2); border-color: var(--o-text-2); color: var(--o-text); font-weight: var(--o-fw-bold); }
 .o-hab-chevron { width: var(--o-icon-sm); height: var(--o-icon-sm); color: var(--o-text-3); flex-shrink: 0; align-self: center; }
 
 /* Semana compacta (lunes a domingo) bajo el nombre. */
