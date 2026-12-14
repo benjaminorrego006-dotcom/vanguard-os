@@ -3,14 +3,15 @@
 // esa vista completa. Mismo comportamiento que tenían ahí: Desglose de
 // asignación, Movimientos (solo lectura), Metas de ahorro e Hitos.
 import { db } from '../core/db.js';
-import { renderGoalCard, formatGoalValue } from './goal-card.js';
+import { renderGoalCard } from './goal-card.js';
 import { openGoalForm, openGoalContribute } from './goal-form.js';
-import { renderDonutChart, renderDonutLegend, destroyAllDonuts } from './donut-chart.js';
-import { renderMiniChart } from './mini-chart.js';
+import { marcoGrafico, cifraResumen, crearGraficoLab, destruirGraficoLab, opcionesBaseLab, paletaLab, tokenGrafico, tonosSegmentos } from './lab-grafico.js';
+import { hdPixelRatio, lineValueLabelsPlugin, verticalGradient } from '../utils/charts.js';
 import { txHtml } from '../views/finanzas.js';
 import { EmptyState, ConfirmDialog } from '../utils/states.js';
-import { formatCurrency } from '../utils/currency.js';
+import { formatCurrency, formatCompactCurrency } from '../utils/currency.js';
 import { formatMes, conMayuscula } from '../utils/fecha.js';
+import { escapeHtml } from '../utils/escape.js';
 
 export const TABS = [
   { id: 'desglose', label: 'Desglose' },
@@ -21,15 +22,19 @@ export const TABS = [
 
 let finMovRango = 'trimestre'; // 'mes' | 'trimestre' | 'año' | 'todo'
 let lastFinanzasDonutEntries = [];
+let lastAhorroTendencia = null; // { valores, etiquetas }
+
+const ICO_ALERTA = '<svg aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
 
 export function cleanup() {
-  destroyAllDonuts();
+  destruirGraficoLab('lab-fin-donut');
+  destruirGraficoLab('lab-fin-ahorro');
 }
 
 const resumenCardHtml = (label, value) => `
-  <div class="card" style="padding: 16px; text-align: center;">
-    <div class="num" style="font-size: 20px; font-weight: 800; color: var(--text-primary);">${value}</div>
-    <div style="font-size: 10.5px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 4px;">${label}</div>
+  <div class="o-card o-lab-fin-dato">
+    <div class="o-num o-lab-fin-dato-valor">${value}</div>
+    <div class="o-rotulo">${label}</div>
   </div>`;
 
 // Sin ninguna transacción registrada, la sección entera se resuelve como
@@ -43,45 +48,87 @@ async function renderDesglose() {
   const budget = await db.getBudget();
   const anuales = await db.getEstadoGastosAnuales();
 
+  // Colores de Necesidades / Deseos / Ahorro (idx 0/1/2): los resuelve
+  // tonosSegmentos en initDesgloseChart, con el canvas ya montado.
   const entries = budget.allocations
     .filter(a => a.amount > 0)
-    .map(a => ({
-      label: a.category === 'Needs' ? 'Necesidades' : a.category === 'Wants' ? 'Deseos' : 'Ahorro',
-      valor: Math.round(a.amount),
-      color: a.category === 'Needs' ? 'var(--am)' : a.category === 'Wants' ? 'var(--am2)' : 'var(--amd)'
-    }));
+    .map(a => {
+      const i = a.category === 'Needs' ? 0 : a.category === 'Wants' ? 1 : 2;
+      return { label: ['Necesidades', 'Deseos', 'Ahorro'][i], valor: Math.round(a.amount), idx: i };
+    });
   lastFinanzasDonutEntries = entries;
 
+  const total = entries.reduce((sum, e) => sum + e.valor, 0);
+  const pct = (e) => (total > 0 ? Math.round(e.valor / total * 100) : 0);
+
+  const leyendaHtml = entries.map(e => `
+    <li class="o-lab-fin-leyenda-fila">
+      <span class="o-lab-fin-leyenda-marca" aria-hidden="true"></span>
+      <span class="o-lab-fin-leyenda-nombre">${e.label}</span>
+      <span class="o-num o-lab-fin-leyenda-pct">${pct(e)}%</span>
+    </li>`).join('');
+
+  // El canvas conserva su id (lab-fin-donut): initDesgloseChart lo busca por id.
   const donutSection = entries.length === 0
     ? EmptyState('Sin movimientos este mes', 'Registra un ingreso o gasto para ver la distribución.')
-    : `<div style="height: 200px;"><canvas id="lab-fin-donut"></canvas></div><div style="margin-top: 14px;">${renderDonutLegend(entries)}</div>`;
+    : `${marcoGrafico({
+        id: 'lab-fin-donut',
+        etiqueta: 'Distribución del mes entre necesidades, deseos y ahorro',
+        resumenHtml: entries.map(e => `${escapeHtml(e.label)} ${cifraResumen(formatCurrency(e.valor))} (${cifraResumen(`${pct(e)}%`)})`).join(', '),
+        alto: 192
+      })}
+       <ul class="o-lab-fin-leyenda" aria-hidden="true">${leyendaHtml}</ul>`;
 
   const trendHtml = budget.trend
-    ? `<div style="font-size: 12.5px; font-weight: 700; margin-top: 10px; color: ${budget.trend.isUp ? 'var(--rd-t)' : 'var(--state-success-t)'};">Gastaste ${budget.trend.pct}% ${budget.trend.isUp ? 'más' : 'menos'} que ${budget.trend.hastaDia ? 'a esta altura del mes pasado' : 'el mes pasado'}</div>`
+    ? `<p class="o-lab-fin-tendencia ${budget.trend.isUp ? 'o-lab-fin-tendencia--sube' : 'o-lab-fin-tendencia--baja'}"><span aria-hidden="true">${budget.trend.isUp ? '▲' : '▼'}</span> Gastaste <span class="o-num">${budget.trend.pct}%</span> ${budget.trend.isUp ? 'más' : 'menos'} que ${budget.trend.hastaDia ? 'a esta altura del mes pasado' : 'el mes pasado'}</p>`
     : '';
 
   return `
-    <div>
-      <div class="card" style="padding: 18px 20px; margin-bottom: 20px;">
-        <h3 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 14px 0;">Distribución del mes</h3>
+    <div class="o-lab-fin-desglose">
+      <section class="o-card">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Distribución del mes</h3></div>
         ${donutSection}
         ${trendHtml}
-      </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      </section>
+      <div class="o-lab-fin-datos">
         ${resumenCardHtml('Ingresos', formatCurrency(budget.income))}
         ${resumenCardHtml('Gastos', formatCurrency(budget.expenses))}
         ${resumenCardHtml('Ahorro', formatCurrency(budget.savedThisMonth))}
         ${resumenCardHtml('Transacciones', budget.breakdown.length)}
       </div>
-      ${anuales.filas.length ? `<div id="lab-fin-anuales" class="card lab-fin-anuales">Anuales: <span class="num">${formatCurrency(anuales.apartado)}</span> apartado de <span class="num">${formatCurrency(anuales.total)}</span></div>` : ''}
+      ${anuales.filas.length ? `<div id="lab-fin-anuales" class="o-card o-lab-fin-anuales lab-fin-anuales">Anuales: <span class="o-num">${formatCurrency(anuales.apartado)}</span> apartado de <span class="o-num">${formatCurrency(anuales.total)}</span></div>` : ''}
     </div>
   `;
 }
 
 async function initDesgloseChart() {
-  if (lastFinanzasDonutEntries.length === 0) return;
-  await renderDonutChart('lab-fin-donut', lastFinanzasDonutEntries, {
-    tooltipLabel: (ctx, entry) => `${entry.label}: ${formatCurrency(entry.valor)}`
+  const canvas = document.getElementById('lab-fin-donut');
+  if (!canvas || lastFinanzasDonutEntries.length === 0) return;
+  // Colores leídos con el canvas montado; se recalculan en cada creación del gráfico.
+  const tonos = tonosSegmentos(canvas, 3);
+  const colores = lastFinanzasDonutEntries.map(e => tonos[e.idx]);
+  const marcas = canvas.closest('.o-card')?.querySelectorAll('.o-lab-fin-leyenda-marca') || [];
+  marcas.forEach((m, i) => { if (colores[i]) m.style.setProperty('--tono', colores[i]); });
+  await crearGraficoLab('lab-fin-donut', {
+    type: 'doughnut',
+    data: {
+      labels: lastFinanzasDonutEntries.map(e => e.label),
+      datasets: [{
+        data: lastFinanzasDonutEntries.map(e => e.valor),
+        backgroundColor: colores,
+        borderColor: tokenGrafico('--o-bg', canvas),
+        borderWidth: 2,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      devicePixelRatio: hdPixelRatio(),
+      cutout: '68%',
+      scales: null,
+      plugins: {
+        tooltip: { ...opcionesBaseLab(canvas).plugins.tooltip, callbacks: { label: (ctx) => `${ctx.label}: ${formatCurrency(ctx.parsed)}` } }
+      }
+    }
   });
 }
 
@@ -148,49 +195,96 @@ async function renderHitos() {
     return conMayuscula(`${formatMes(mesDate)} ${mesDate.getFullYear()}`);
   };
 
+  const filaHtml = (nombre, estado, estadoClase) => `
+    <li class="o-lab-fin-hito-fila">
+      <span class="o-lab-fin-hito-nombre">${nombre}</span>
+      <span class="o-lab-fin-hito-estado ${estadoClase}">${estado}</span>
+    </li>`;
+
   const mesesHtml = mesesSinExceder.length === 0
-    ? `<div style="font-size: 12.5px; color: var(--text-secondary);">Todavía no hay un mes completo sin excederte.</div>`
-    : mesesSinExceder.map(m => `
-        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--surface-border);">
-          <span style="font-size: 13px; color: var(--text-primary);">${mesLabel(m.mes)}</span>
-          <span style="font-size: 12px; color: var(--state-success-t); font-weight: 700;">✓ Sin excederte</span>
-        </div>`).join('');
+    ? `<p class="o-lab-fin-vacio">Todavía no hay un mes completo sin excederte.</p>`
+    : `<ul class="o-lab-fin-hitos">${mesesSinExceder.map(m => filaHtml(mesLabel(m.mes), '<span aria-hidden="true">✓</span> Sin excederte', 'o-lab-fin-hito-estado--ok')).join('')}</ul>`;
 
   const categoriasHtml = categoriasFuera.length === 0
-    ? `<div style="font-size: 12.5px; color: var(--text-secondary);">Ninguna categoría se sale de rango de forma consistente.</div>`
-    : categoriasFuera.map(c => `
-        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--surface-border);">
-          <span style="font-size: 13px; color: var(--text-primary);">${c.categoria}</span>
-          <span style="font-size: 12px; color: var(--rd-t); font-weight: 700;">${c.meses}/${c.totalMeses} meses</span>
-        </div>`).join('');
+    ? `<p class="o-lab-fin-vacio">Ninguna categoría se sale de rango de forma consistente.</p>`
+    : `<ul class="o-lab-fin-hitos">${categoriasFuera.map(c => filaHtml(escapeHtml(c.categoria), `${ICO_ALERTA}<span><span class="o-num">${c.meses}/${c.totalMeses}</span> meses</span>`, 'o-lab-fin-hito-estado--alerta')).join('')}</ul>`;
 
-  const ahorroChartHtml = renderMiniChart(tendenciaAhorro, {
-    color: 'var(--am)',
-    unidad: '',
-    formato: formatCurrency,
-    label: 'Ahorro guardado por mes (últimos 6 meses)',
-    emptyText: 'Registra algunos meses de ahorro para ver la tendencia.'
+  // Mes a mes, antiguo -> reciente (getTendenciaAhorro): etiquetas con la misma cuenta de meses.
+  const ahora = new Date();
+  const etiquetas = tendenciaAhorro.map((_, i) => {
+    const d = new Date(ahora.getFullYear(), ahora.getMonth() - (tendenciaAhorro.length - 1 - i), 1);
+    return conMayuscula(formatMes(d).slice(0, 3));
   });
+  const hayTendencia = tendenciaAhorro.length >= 2 && tendenciaAhorro.some(v => v > 0);
+  lastAhorroTendencia = hayTendencia ? { valores: tendenciaAhorro, etiquetas } : null;
+
+  const ahorroChartHtml = hayTendencia
+    ? marcoGrafico({
+        id: 'lab-fin-ahorro',
+        alto: 160,
+        etiqueta: 'Ahorro guardado por mes en los últimos 6 meses',
+        resumenHtml: `Ahorro guardado por mes: primero ${cifraResumen(formatCurrency(tendenciaAhorro[0]))}, último ${cifraResumen(formatCurrency(tendenciaAhorro[tendenciaAhorro.length - 1]))}, mejor ${cifraResumen(formatCurrency(Math.max(...tendenciaAhorro)))}`
+      })
+    : `<p class="o-lab-fin-vacio">Registra algunos meses de ahorro para ver la tendencia.</p>`;
 
   return `
-    <div>
-      <div class="card" style="padding: 18px; margin-bottom: 20px;">
-        <h3 style="font-size: 14px; font-weight: 600; margin: 0 0 12px 0; color: var(--text-primary);">Tendencia de ahorro</h3>
+    <div class="o-lab-fin-hitos-vista">
+      <section class="o-card">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Tendencia de ahorro</h3></div>
         ${ahorroChartHtml}
-      </div>
-      <div class="card" style="padding: 18px; margin-bottom: 20px;">
-        <h3 style="font-size: 14px; font-weight: 600; margin: 0 0 12px 0; color: var(--text-primary);">Meses sin exceder presupuesto</h3>
+      </section>
+      <section class="o-card">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Meses sin exceder presupuesto</h3></div>
         ${mesesHtml}
-      </div>
-      <div class="card" style="padding: 18px;">
-        <h3 style="font-size: 14px; font-weight: 600; margin: 0 0 12px 0; color: var(--text-primary);">Categorías fuera de rango</h3>
+      </section>
+      <section class="o-card">
+        <div class="o-card-cab"><h3 class="o-card-titulo">Categorías fuera de rango</h3></div>
         ${categoriasHtml}
-      </div>
+      </section>
     </div>
   `;
 }
 
+async function initAhorroChart() {
+  const canvas = document.getElementById('lab-fin-ahorro');
+  if (!canvas || !lastAhorroTendencia) return;
+  const p = paletaLab(canvas);
+  const { valores, etiquetas } = lastAhorroTendencia;
+  const esHex = /^#[0-9a-f]{6}$/i.test(p.mod);
+  const gradient = esHex ? verticalGradient(canvas.getContext('2d'), p.mod, canvas.clientHeight || 160) : 'transparent';
+  await crearGraficoLab('lab-fin-ahorro', {
+    type: 'line',
+    data: {
+      labels: etiquetas,
+      datasets: [{
+        data: valores,
+        borderColor: p.mod,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.25,
+        pointRadius: 3,
+        pointBackgroundColor: p.mod,
+        pointBorderColor: p.fondo,
+        pointBorderWidth: 2,
+        pointHoverRadius: 5,
+        borderWidth: 2.5
+      }]
+    },
+    options: {
+      devicePixelRatio: hdPixelRatio(),
+      layout: { padding: { top: 18 } },
+      plugins: { tooltip: { callbacks: { label: (ctx) => formatCurrency(ctx.parsed.y) } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10, family: p.fuenteNum || undefined } } },
+        y: { display: false }
+      }
+    },
+    plugins: [lineValueLabelsPlugin(p.texto, '', (v) => (v > 0 ? formatCompactCurrency(v) : ''))]
+  });
+}
+
 export async function renderTab(activeTab) {
+  cleanup(); // destruye los gráficos de la pestaña que se abandona
   if (activeTab === 'movimientos') return await renderMovimientos();
   if (activeTab === 'metas') return await renderMetas();
   if (activeTab === 'hitos') return await renderHitos();
@@ -200,6 +294,10 @@ export async function renderTab(activeTab) {
 export function initTabListeners(activeTab, refresh) {
   if (activeTab === 'desglose') {
     initDesgloseChart();
+  }
+
+  if (activeTab === 'hitos') {
+    initAhorroChart();
   }
 
   if (activeTab === 'movimientos') {

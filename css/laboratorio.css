@@ -120,6 +120,42 @@ html[data-tema="gris"] .o-vista .o-lab-entreno-fav[aria-pressed="true"] { color:
   .o-vista .o-lab-entreno-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* --- Finanzas › Desglose e Hitos (lab-finanzas.js) --- */
+.o-lab.o-mod-finanzas .o-lab-fin-desglose,
+.o-lab.o-mod-finanzas .o-lab-fin-hitos-vista { display: grid; gap: var(--o-sp-4); min-width: 0; }
+.o-lab.o-mod-finanzas .o-lab-fin-desglose > *,
+.o-lab.o-mod-finanzas .o-lab-fin-hitos-vista > * { min-width: 0; }
+.o-lab.o-mod-finanzas .o-lab-fin-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--o-sp-3); }
+.o-lab.o-mod-finanzas .o-lab-fin-dato { display: grid; gap: var(--o-sp-1); text-align: center; min-width: 0; }
+.o-lab.o-mod-finanzas .o-lab-fin-dato-valor { font-family: var(--o-font-num); font-size: var(--o-fs-lg); font-weight: var(--o-fw-bold); color: var(--o-mod-t, var(--o-text)); overflow-wrap: anywhere; }
+.o-lab.o-mod-finanzas .o-lab-fin-leyenda { list-style: none; margin: var(--o-sp-3) 0 0; padding: 0; display: grid; gap: var(--o-sp-1); }
+.o-lab.o-mod-finanzas .o-lab-fin-leyenda-fila { display: flex; align-items: center; gap: var(--o-sp-2); min-height: var(--o-sp-6); font-size: var(--o-fs-sm); }
+.o-lab.o-mod-finanzas .o-lab-fin-leyenda-marca { width: var(--o-sp-2); height: var(--o-sp-2); border-radius: var(--o-radius-check); background: var(--tono, var(--o-mod)); flex-shrink: 0; }
+.o-lab.o-mod-finanzas .o-lab-fin-leyenda-nombre { flex: 1; min-width: 0; color: var(--o-text); font-weight: var(--o-fw-semibold); overflow-wrap: anywhere; }
+.o-lab.o-mod-finanzas .o-lab-fin-leyenda-pct { color: var(--o-text-2); font-family: var(--o-font-num); }
+/* Tendencia: ícono ▲/▼ + texto; el color acompaña, no es lo único que informa. */
+.o-lab.o-mod-finanzas .o-lab-fin-tendencia { margin: 0; font-size: var(--o-fs-sm); font-weight: var(--o-fw-semibold); color: var(--o-text-2); display: flex; align-items: baseline; gap: var(--o-sp-2); flex-wrap: wrap; }
+.o-lab.o-mod-finanzas .o-lab-fin-tendencia--sube { color: var(--o-warn-t); }
+.o-lab.o-mod-finanzas .o-lab-fin-tendencia--baja { color: var(--o-ok-t); }
+.o-lab.o-mod-finanzas .o-lab-fin-anuales { font-size: var(--o-fs-sm); color: var(--o-text-2); overflow-wrap: anywhere; }
+.o-lab.o-mod-finanzas .o-lab-fin-anuales .o-num { color: var(--o-text); font-weight: var(--o-fw-bold); }
+.o-lab.o-mod-finanzas .o-lab-fin-hitos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--o-sp-1); }
+.o-lab.o-mod-finanzas .o-lab-fin-hito-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--o-sp-3); min-height: var(--o-touch); }
+.o-lab.o-mod-finanzas .o-lab-fin-hito-nombre { flex: 1; min-width: 0; color: var(--o-text); font-weight: var(--o-fw-semibold); font-size: var(--o-fs-base); overflow-wrap: anywhere; }
+.o-lab.o-mod-finanzas .o-lab-fin-hito-estado { display: inline-flex; align-items: center; gap: var(--o-sp-1); flex-shrink: 0; font-size: var(--o-fs-sm); font-weight: var(--o-fw-semibold); color: var(--o-text-2); white-space: nowrap; }
+.o-lab.o-mod-finanzas .o-lab-fin-hito-estado svg { flex: none; width: var(--o-icon-sm); height: var(--o-icon-sm); color: inherit; }
+.o-lab.o-mod-finanzas .o-lab-fin-hito-estado--ok { color: var(--o-ok-t); }
+.o-lab.o-mod-finanzas .o-lab-fin-hito-estado--alerta { color: var(--o-alert-t); }
+.o-lab.o-mod-finanzas .o-lab-fin-vacio { margin: 0; padding: var(--o-sp-3) 0; text-align: center; color: var(--o-text-2); font-size: var(--o-fs-sm); }
+/* Modo sobrio: sin acento de módulo en cifras; estados conservan color + ícono/texto. */
+html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-dato-valor { color: var(--o-text); }
+html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-tendencia--sube,
+html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-tendencia--baja,
+html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-hito-estado--ok { color: var(--o-text); }
+@media (min-width: 768px) {
+  .o-lab.o-mod-finanzas .o-lab-fin-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* --- Metas (goal-card): tarjeta al estilo de sobre de Finanzas --- */
 .o-lab .o-lab-meta { display: grid; gap: var(--o-sp-2); min-width: 0; }
 .o-lab .o-lab-meta-cab { display: flex; align-items: center; gap: var(--o-sp-2); min-width: 0; }

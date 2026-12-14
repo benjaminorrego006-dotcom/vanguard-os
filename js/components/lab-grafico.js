@@ -29,6 +29,48 @@ export function tokenGrafico(token, el) {
   return getComputedStyle(ambito(el)).getPropertyValue(token).trim();
 }
 
+// Luminosidad relativa WCAG de un color #rgb/#rrggbb o rgb()/rgba() (los
+// translúcidos se mezclan sobre `fondo`, [r,g,b]); null si no se entiende.
+function luminosidad(css, fondo = [0, 0, 0]) {
+  let c;
+  const hex = css.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].replace(/./g, '$&$&') : hex[1];
+    c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  } else {
+    const m = css.match(/^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
+    if (!m) return null;
+    const a = m[4] === undefined ? 1 : parseFloat(m[4]);
+    c = [1, 2, 3].map(i => parseFloat(m[i]) * a + fondo[i - 1] * (1 - a));
+  }
+  const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const contrasteLum = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+// n colores resueltos para segmentos (donut/barras), distinguibles entre sí
+// (contraste WCAG entre pares ≥ 1.5). Con el canvas ya montado. En color:
+// acentos de módulo; en modo sobrio (data-tema="gris"): solo neutros.
+export function tonosSegmentos(canvas, n = 3) {
+  const sobrio = document.documentElement.dataset.tema === 'gris';
+  const candidatos = sobrio
+    ? ['--o-text', '--o-text-2', '--o-faint', '--o-line-strong']
+    : ['--o-mod', '--o-info', '--o-plan', '--o-fin', '--o-hab', '--o-ent'];
+  const bg = tokenGrafico('--o-bg', canvas).match(/^#([0-9a-f]{6})$/i);
+  const fondo = bg ? [0, 2, 4].map(i => parseInt(bg[1].slice(i, i + 2), 16)) : [0, 0, 0];
+  const elegidos = [];
+  for (const token of candidatos) {
+    const color = tokenGrafico(token, canvas);
+    const lum = luminosidad(color, fondo);
+    if (!color || lum === null) continue;
+    if (elegidos.some(e => e.color === color || contrasteLum(e.lum, lum) < 1.5)) continue;
+    elegidos.push({ color, lum });
+    if (elegidos.length === n) break;
+  }
+  return elegidos.map(e => e.color);
+}
+
 // Paleta y fuente del gráfico leídas de los tokens en este momento.
 export function paletaLab(el) {
   return {
