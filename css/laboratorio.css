@@ -120,6 +120,30 @@ html[data-tema="gris"] .o-vista .o-lab-entreno-fav[aria-pressed="true"] { color:
   .o-vista .o-lab-entreno-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* --- Metas (goal-card): tarjeta al estilo de sobre de Finanzas --- */
+.o-lab .o-lab-meta { display: grid; gap: var(--o-sp-2); min-width: 0; }
+.o-lab .o-lab-meta-cab { display: flex; align-items: center; gap: var(--o-sp-2); min-width: 0; }
+.o-lab .o-lab-meta-ico { flex-shrink: 0; display: grid; place-items: center; color: var(--o-mod-t); }
+.o-lab .o-lab-meta-ico svg { width: var(--o-icon); height: var(--o-icon); }
+.o-lab .o-lab-meta-nombre { flex: 1; min-width: 0; margin: 0; font-family: var(--o-font); font-size: var(--o-fs-md); font-weight: var(--o-fw-semibold); color: var(--o-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o-lab .o-lab-meta-cab .o-btn--icono { flex-shrink: 0; min-width: var(--o-touch); min-height: var(--o-touch); color: var(--o-text-2); }
+.o-lab .o-lab-meta-cab .o-btn--icono svg { width: var(--o-icon-sm); height: var(--o-icon-sm); }
+.o-lab .o-lab-meta-cab .o-btn--icono:focus-visible { outline: none; box-shadow: var(--o-focus); }
+.o-lab .o-lab-meta-medidor { display: block; height: var(--o-sp-2); background: var(--o-surface-2); border-radius: var(--o-radius-check); overflow: hidden; }
+.o-lab .o-lab-meta-medidor i { display: block; height: 100%; background: var(--o-mod-grad); border-radius: inherit; transition: width var(--o-dur-3) var(--o-ease-out); }
+.o-lab .o-lab-meta-cifras { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--o-sp-1) var(--o-sp-2); font-family: var(--o-font-num); font-size: var(--o-fs-sm); color: var(--o-text-2); }
+html[data-tema="gris"] .o-lab .o-lab-meta-ico { color: var(--o-text-2); }
+html[data-tema="gris"] .o-lab .o-lab-meta-medidor i:not(.o-fin-medidor--ok) { background: var(--o-text-2); }
+.o-lab .o-lab-meta-medidor i.o-fin-medidor--ok { background: var(--o-ok); }
+.o-lab .o-lab-meta-plazo { margin: 0; font-family: var(--o-font-num); font-size: var(--o-fs-xs); color: var(--o-text-2); }
+.o-lab .o-lab-meta-alerta { display: flex; align-items: center; gap: var(--o-sp-1); font-family: var(--o-font); font-size: var(--o-fs-sm); font-weight: var(--o-fw-semibold); color: var(--o-alert-t); }
+.o-lab .o-lab-meta-alerta svg { flex-shrink: 0; width: var(--o-icon-sm); height: var(--o-icon-sm); }
+.o-lab .o-lab-meta-auto { margin: 0; font-size: var(--o-fs-xs); color: var(--o-text-2); }
+/* Botón que envuelve al medidor: la zona táctil llega a --o-touch y la pista visible sigue en --o-sp-2. */
+.o-lab .contrib-btn { display: flex; align-items: center; width: 100%; min-height: var(--o-touch); margin: 0; padding: 0; border: 0; background: none; border-radius: var(--o-radius-check); color: inherit; font: inherit; cursor: pointer; }
+.o-lab .contrib-btn .o-lab-meta-medidor { flex: 1; min-width: 0; }
+.o-lab .contrib-btn:focus-visible { outline: none; box-shadow: var(--o-focus); }
+
 /* --- Movimiento reducido: sin transiciones propias --- */
 @media (prefers-reduced-motion: reduce) {
   .o-vista .o-lab * { transition-duration: var(--o-dur-1); }

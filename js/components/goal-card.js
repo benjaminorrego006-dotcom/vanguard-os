@@ -5,7 +5,7 @@
 import { formatCurrency } from '../utils/currency.js';
 import { formatNumero } from '../utils/numero.js';
 import { escapeHtml } from '../utils/escape.js';
-import { formatFechaCorta, diaKeyDe, diasEntre } from '../utils/fecha.js';
+import { formatFechaCorta, diaKeyDe, diasEntre, fechaLocalDe } from '../utils/fecha.js';
 
 export const GOAL_ICONS = ['shield', 'plane', 'car', 'home', 'laptop', 'education', 'run', 'target'];
 export const GOAL_ICON_LABELS = {
@@ -72,43 +72,43 @@ export function formatGoalValue(goal, value) {
   return goal.unidad ? `${n} ${goal.unidad}` : n;
 }
 
+const ICO_EDITAR = '<svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+const ICO_BORRAR = '<svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+const ICO_ALERTA = '<svg aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+
 export function renderGoalCard(goal) {
-  const pct = goal.targetAmount > 0 ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100)) : 0;
-  const accentColor = (goal.dominio || 'finanzas') === 'finanzas' ? 'var(--accent-purple)' : 'var(--accent-teal)';
+  const pct = goal.targetAmount > 0 ? Math.max(0, Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))) : 0;
+  const id = escapeHtml(goal.id);
+  const nombre = escapeHtml(goal.name);
 
   let deadlineHtml = '';
   if (goal.deadline) {
-    const fechaLimite = new Date(goal.deadline + 'T00:00:00');
     const diasRestantes = diasEntre(diaKeyDe(new Date()), goal.deadline);
-    const fechaLabel = formatFechaCorta(fechaLimite);
+    const fechaLabel = formatFechaCorta(fechaLocalDe(goal.deadline));
     const vencida = diasRestantes < 0 && !goal.completed;
-    deadlineHtml = `<div style="font-size: 11px; color: ${vencida ? 'var(--state-high-t)' : 'var(--text-disabled)'}; margin-top: 6px;">${vencida ? 'Venció el' : 'Vence el'} ${fechaLabel}${!vencida && !goal.completed ? ` &bull; ${diasRestantes} día${diasRestantes === 1 ? '' : 's'}` : ''}</div>`;
+    deadlineHtml = vencida
+      ? `<p class="o-lab-meta-plazo o-lab-meta-alerta">${ICO_ALERTA}<span>Venció el ${fechaLabel}</span></p>`
+      : `<p class="o-lab-meta-plazo">Vence el ${fechaLabel}${!goal.completed ? ` · ${diasRestantes} día${diasRestantes === 1 ? '' : 's'}` : ''}</p>`;
   }
 
   const autoTrackHtml = goal.autoTrack
-    ? `<div style="font-size: 10px; color: var(--text-disabled); margin-top: 4px;">Se actualiza sola al registrar una sesión</div>`
+    ? '<p class="o-lab-meta-auto">Se actualiza sola al registrar una sesión</p>'
     : '';
 
+  const medidorHtml = `<span class="o-fin-medidor o-lab-meta-medidor" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de ${nombre}"><i class="${goal.completed ? 'o-fin-medidor--ok' : ''}" style="width: ${pct}%;"></i></span>`;
+
   return `
-    <div class="card goal-row" data-id="${goal.id}" style="padding: 16px;">
-      <div class="flex-between" style="margin-bottom: 12px;">
-        <div style="display: flex; gap: 12px; align-items: center;">
-          <div style="width: 32px; height: 32px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 16px;">
-            ${getGoalSVG(goal.icon, 'var(--text-primary)')}
-          </div>
-          <div style="font-size: 14px; font-weight: 700;">${escapeHtml(goal.name)}</div>
-        </div>
-        <div style="text-align: right; display: flex; align-items: center; gap: 8px;">
-          <div class="num" style="font-size: 12px; color: var(--text-secondary);">${formatGoalValue(goal, goal.currentAmount)} / ${formatGoalValue(goal, goal.targetAmount)}</div>
-          <button class="edit-goal" data-id="${goal.id}" aria-label="Editar meta ${escapeHtml(goal.name)}" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer;"><svg aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button>
-          <button class="delete-goal" data-id="${goal.id}" aria-label="Eliminar meta ${escapeHtml(goal.name)}" style="background:transparent; border:none; color:var(--text-disabled); cursor:pointer;"><svg aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
-        </div>
+    <article class="o-card o-lab-meta goal-row" data-id="${id}">
+      <div class="o-lab-meta-cab">
+        <span class="o-lab-meta-ico" aria-hidden="true">${getGoalSVG(goal.icon)}</span>
+        <h3 class="o-lab-meta-nombre">${nombre}</h3>
+        <button type="button" class="o-btn o-btn--fantasma o-btn--icono edit-goal" data-id="${id}" aria-label="Editar meta ${nombre}" title="Editar">${ICO_EDITAR}</button>
+        <button type="button" class="o-btn o-btn--fantasma o-btn--icono delete-goal" data-id="${id}" aria-label="Eliminar meta ${nombre}" title="Eliminar">${ICO_BORRAR}</button>
       </div>
-      <div style="height: 8px; background: var(--surface-2); overflow: hidden; ${goal.autoTrack ? '' : 'cursor: pointer;'}" class="${goal.autoTrack ? '' : 'contrib-btn'}" data-id="${goal.id}">
-        <div style="height: 100%; width: ${pct}%; background: ${goal.completed ? 'var(--state-success)' : accentColor};"></div>
-      </div>
+      ${goal.autoTrack ? medidorHtml : `<button type="button" class="contrib-btn" data-id="${id}" aria-label="Aportar a ${nombre}">${medidorHtml}</button>`}
+      <p class="o-lab-meta-cifras"><span class="o-num">${formatGoalValue(goal, goal.currentAmount)}</span> de <span class="o-num">${formatGoalValue(goal, goal.targetAmount)}</span></p>
       ${deadlineHtml}
       ${autoTrackHtml}
-    </div>
+    </article>
   `;
 }

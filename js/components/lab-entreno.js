@@ -464,7 +464,7 @@ export function initTabListeners(activeTab, refresh) {
     });
     document.querySelectorAll('.goal-row').forEach(row => {
       row.addEventListener('click', async (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button:not(.contrib-btn)')) return;
         const id = e.currentTarget.getAttribute('data-id');
         const goal = (await db.getGoals('entreno')).find(g => g.id === id);
         if (goal && !goal.autoTrack) openGoalContribute(goal);
