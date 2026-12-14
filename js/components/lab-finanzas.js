@@ -7,10 +7,9 @@ import { renderGoalCard } from './goal-card.js';
 import { openGoalForm, openGoalContribute } from './goal-form.js';
 import { marcoGrafico, cifraResumen, crearGraficoLab, destruirGraficoLab, opcionesBaseLab, paletaLab, tokenGrafico, tonosSegmentos } from './lab-grafico.js';
 import { hdPixelRatio, lineValueLabelsPlugin, verticalGradient } from '../utils/charts.js';
-import { txHtml } from '../views/finanzas.js';
 import { EmptyState, ConfirmDialog } from '../utils/states.js';
 import { formatCurrency, formatCompactCurrency } from '../utils/currency.js';
-import { formatMes, conMayuscula } from '../utils/fecha.js';
+import { formatMes, conMayuscula, diaKeyDe, fechaLocalDe, formatFechaCorta } from '../utils/fecha.js';
 import { escapeHtml } from '../utils/escape.js';
 
 export const TABS = [
@@ -132,15 +131,67 @@ async function initDesgloseChart() {
   });
 }
 
+// Resta n meses a una fecha local; si el día no existe en el mes destino
+// (31 → febrero) queda en el último día de ese mes. Sin aritmética de ms.
+function restarMeses(fecha, n) {
+  const ultimo = new Date(fecha.getFullYear(), fecha.getMonth() - n + 1, 0).getDate();
+  return new Date(fecha.getFullYear(), fecha.getMonth() - n, Math.min(fecha.getDate(), ultimo));
+}
+
 function rangoFechasFinMov() {
-  const hoy = new Date();
-  const toStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   if (finMovRango === 'todo') return { start: null, end: null };
-  const start = new Date(hoy);
-  if (finMovRango === 'mes') start.setMonth(start.getMonth() - 1);
-  else if (finMovRango === 'trimestre') start.setMonth(start.getMonth() - 3);
-  else if (finMovRango === 'año') start.setFullYear(start.getFullYear() - 1);
-  return { start: toStr(start), end: toStr(hoy) };
+  const hoy = new Date();
+  const meses = finMovRango === 'mes' ? 1 : finMovRango === 'trimestre' ? 3 : 12;
+  return { start: diaKeyDe(restarMeses(hoy, meses)), end: diaKeyDe(hoy) };
+}
+
+const svgMov = (d) => `<svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${d}</svg>`;
+const ICO_MOV = {
+  ingreso: svgMov('<line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>'),
+  gasto: svgMov('<line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline>'),
+  ahorro: svgMov('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>'),
+  transferir: svgMov('<path d="M17 3v18M17 3l4 4M17 3l-4 4M7 21V3M7 21l4-4M7 21l-4-4"></path>')
+};
+const ETQ_CAT_MOV = { Needs: 'Necesidades', Wants: 'Deseos', Savings: 'Ahorro' };
+
+// Fila de solo lectura (mismos datos que txHtml: nombre, fecha, categoría o
+// sobre, monto, ícono; gasto / ingreso / ahorro / transferencia / asignación).
+function filaMovLab(tx, envelopes) {
+  const fecha = formatFechaCorta(fechaLocalDe(tx.date));
+  const esIngreso = tx.type === 'Ingreso';
+  const esAhorro = tx.category === 'Savings';
+  let nombre = tx.label || (esIngreso ? 'Ingreso' : ETQ_CAT_MOV[tx.category] || 'Deseos');
+  let meta = `${fecha} · ${esIngreso ? 'Ingreso' : ETQ_CAT_MOV[tx.category] || 'Deseos'}`;
+  let prefijo = esIngreso ? '+' : '-';
+  let clase = esIngreso ? 'ingreso' : (tx.type === 'Gasto' && !esAhorro ? 'gasto' : 'neutro');
+  let icono = esIngreso ? ICO_MOV.ingreso : esAhorro ? ICO_MOV.ahorro : ICO_MOV.gasto;
+  const env = tx.envelopeId ? envelopes.find(e => e.id === tx.envelopeId) : null;
+  if (env) {
+    if (tx.type === 'Gasto') meta = `${fecha} · ${env.name}`;
+    else if (tx.type === 'Assignment') {
+      prefijo = tx.isSubtraction ? '-' : '+';
+      clase = 'neutro';
+      icono = ICO_MOV.transferir;
+      meta = `${fecha} · ${tx.isSubtraction ? 'Retirado de' : 'Asignado a'} ${env.name}`;
+    }
+  } else if (tx.type === 'Transfer') {
+    const desde = envelopes.find(e => e.id === tx.fromEnvelopeId)?.name || 'Desconocido';
+    const hacia = envelopes.find(e => e.id === tx.toEnvelopeId)?.name || 'Desconocido';
+    meta = `${fecha} · ${desde} → ${hacia}`;
+    prefijo = '';
+    clase = 'neutro';
+    icono = ICO_MOV.transferir;
+  }
+  nombre = conMayuscula(nombre);
+  const monto = `${prefijo}${formatCurrency(tx.amount)}`;
+  return `
+    <li class="o-fila o-lab-fin-mov" data-id="${escapeHtml(tx.id)}">
+      <div class="o-fin-abrir o-lab-fin-mov-cuerpo">
+        <span class="o-fila-ico o-lab-fin-mov-ico o-lab-fin-mov-ico--${clase}">${icono}</span>
+        <span class="o-fila-texto"><b class="o-lab-fin-mov-nombre">${escapeHtml(nombre)}</b><small>${escapeHtml(meta)}</small></span>
+        <span class="o-num o-lab-fin-mov-monto o-lab-fin-mov-monto--${clase}">${escapeHtml(monto)}</span>
+      </div>
+    </li>`;
 }
 
 async function renderMovimientos() {
@@ -150,16 +201,15 @@ async function renderMovimientos() {
 
   const listHtml = txs.length === 0
     ? EmptyState('Sin movimientos en este período', 'Prueba un rango más amplio.')
-    : txs.map(tx => txHtml(tx, envelopes)).join('');
+    : `<ul id="lab-fin-mov-list" class="o-lista o-lab-fin-mov-lista">${txs.map(tx => filaMovLab(tx, envelopes)).join('')}</ul>`;
 
   return `
-    <div>
-      <div style="display: flex; gap: 6px; margin-bottom: 16px;">
-        ${RANGOS.map(r => `<button type="button" class="btn-lab-fin-mov-rango" data-rango="${r.v}" style="flex: 1; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid ${finMovRango === r.v ? 'var(--am)' : 'var(--surface-border)'}; background: ${finMovRango === r.v ? 'var(--am)' : 'transparent'}; color: ${finMovRango === r.v ? 'var(--bg-base)' : 'var(--text-secondary)'};">${r.l}</button>`).join('')}
+    <div class="o-lab-fin-mov-wrap">
+      <div class="o-chips o-lab-fin-mov-rangos" role="group" aria-label="Rango de tiempo">
+        ${RANGOS.map(r => `<button type="button" class="o-chip btn-lab-fin-mov-rango" data-rango="${r.v}" aria-pressed="${finMovRango === r.v}">${r.l}</button>`).join('')}
       </div>
-      <div style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 12px;">${txs.length} movimiento${txs.length === 1 ? '' : 's'} — vista de solo lectura, edita desde Finanzas &gt; Movimientos.</div>
-      <style>#lab-fin-mov-list .delete-tx { display: none; }</style>
-      <div id="lab-fin-mov-list">${listHtml}</div>
+      <p class="o-lab-fin-mov-resumen">${txs.length} movimiento${txs.length === 1 ? '' : 's'} — vista de solo lectura, edita desde Finanzas &gt; Movimientos.</p>
+      ${txs.length === 0 ? `<div id="lab-fin-mov-list">${listHtml}</div>` : listHtml}
     </div>
   `;
 }

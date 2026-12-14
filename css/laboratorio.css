@@ -156,6 +156,32 @@ html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-hito-estado--ok { color:
   .o-lab.o-mod-finanzas .o-lab-fin-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* --- Finanzas › Movimientos (solo lectura, lab-finanzas.js filaMovLab) --- */
+.o-lab.o-mod-finanzas .o-lab-fin-mov-wrap { display: grid; gap: var(--o-sp-3); min-width: 0; }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-wrap > * { min-width: 0; }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-rangos { padding-bottom: var(--o-sp-1); }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-resumen { margin: 0; font-size: var(--o-fs-sm); color: var(--o-text-2); overflow-wrap: anywhere; }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-lista { display: grid; gap: var(--o-sp-2); margin: 0; padding: 0; list-style: none; }
+.o-lab.o-mod-finanzas .o-lab-fin-mov { padding: 0; min-width: 0; }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-cuerpo {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--o-sp-3);
+  padding: var(--o-sp-2) var(--o-sp-3); cursor: default;
+}
+.o-lab.o-mod-finanzas .o-lab-fin-mov-nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-ico--ingreso { background: var(--o-mod-soft); color: var(--o-mod-t); }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-ico--gasto,
+.o-lab.o-mod-finanzas .o-lab-fin-mov-ico--neutro { background: var(--o-surface-2); color: var(--o-text-2); }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-monto {
+  flex-shrink: 0; max-width: 45%; text-align: right; overflow-wrap: anywhere;
+  font-family: var(--o-font-num); font-size: var(--o-fs-base); font-weight: var(--o-fw-bold); font-variant-numeric: tabular-nums;
+  color: var(--o-text);
+}
+.o-lab.o-mod-finanzas .o-lab-fin-mov-monto--ingreso { color: var(--o-ok-t); }
+.o-lab.o-mod-finanzas .o-lab-fin-mov-monto--neutro { color: var(--o-text-2); }
+/* Modo sobrio: íconos y montos neutros. */
+html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-mov-ico--ingreso { background: var(--o-surface-2); color: var(--o-text-2); }
+html[data-tema="gris"] .o-lab.o-mod-finanzas .o-lab-fin-mov-monto--ingreso { color: var(--o-text); }
+
 /* --- Tareas › Desglose, Racha e Historial (lab-tareas.js) --- */
 .o-lab.o-mod-plan .o-lab-tar-desglose { display: grid; gap: var(--o-sp-4); min-width: 0; }
 .o-lab.o-mod-plan .o-lab-tar-desglose > * { min-width: 0; }
