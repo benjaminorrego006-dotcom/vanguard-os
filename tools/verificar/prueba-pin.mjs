@@ -38,8 +38,7 @@ const teclear = async (page, digitos) => { for (const d of digitos) await page.l
 const pantallaPin = (page) => page.evaluate(() => {
   const o = document.getElementById('lock-overlay');
   if (!o) return null;
-  const divs = [...o.children].filter((e) => e.tagName === 'DIV');
-  return { titulo: divs[0].textContent.trim(), subtitulo: divs[1].textContent.trim(), cancelar: !!o.querySelector('#btn-lock-cancel') };
+  return { titulo: o.querySelector('.o-lock-titulo').textContent.trim(), subtitulo: o.querySelector('.o-lock-sub').textContent.trim(), cancelar: !!o.querySelector('#btn-lock-cancel') };
 });
 const esperarPantalla = (page, titulo) => page.waitForFunction((t) => (document.getElementById('lock-overlay')?.textContent || '').includes(t), titulo);
 // Un PIN incorrecto agita los puntos y se limpia a los 400 ms: se espera a que termine.
