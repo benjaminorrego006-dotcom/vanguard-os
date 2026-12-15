@@ -274,7 +274,6 @@ html[data-tema="gris"] {
   --disco-5: #EEEEEE; --disco-2-5: #212121; --disco-1-25: #757575; --disco-otro: #555555;
 }
 
-html[data-tema="gris"] .mk3-planificador { --accent-plan: #A8A8AE; }
 html[data-tema="gris"] .mk3-anotaciones { --accent-notas: #8E8E94; }
 
 /* =====================================================================

@@ -644,7 +644,6 @@ class Router {
     // sub-pantallas y hojas de Entreno que siguen en MK III van dentro de un
     // contenedor .mk3-entreno de la propia vista hasta que se migren.
     this.root.classList.remove('mk3-entreno');
-    this.root.classList.toggle('mk3-planificador', viewId === 'planificador');
 
     try {
 
