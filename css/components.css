@@ -356,31 +356,11 @@ input[type="date"] { color-scheme: dark; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Inicio/Dashboard: a diferencia de las otras tres, esta pantalla muestra
-   Entreno + Finanzas + Tareas a la vez, así que NO tiene un acento único
-   propio — no se redefine --accent-teal/--accent-purple/--accent-primary
-   acá. dashboard.js usa var(--cy)/var(--am)/var(--vi) directo por elemento
-   (reactor, filas heroicas, insignias). Sí hereda superficies/texto/
-   tipografía/geometría como las demás. */
-.mk3-dashboard {
-  --bg-base: var(--o-surface-1); /* puente Órbita: relleno de filas y campos */
-  --surface-1: var(--panel);
-  --surface-2: var(--line);
-  --surface-border: var(--line);
-  --text-primary: var(--t1);
-  --text-secondary: var(--t2);
-  --text-disabled: var(--t3);
-  --state-high: var(--rd);
-  --state-high-t: var(--rd-t);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Las hojas Órbita (.o-ui) que una vista MK III todavía aloja (perfil y
-   nivel en Configuración) conservan su sombra y su anillo de foco. Lo mismo
-   las vistas Órbita (.o-vista) que conviven con este ámbito mientras se migran
-   por partes (Configuración, Fase 10a): sin esta salida, el anillo de foco de
-   sus chips, botones y etiquetas no se veía. */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-dashboard) :not(.o-ui):not(.o-ui *):not(.o-vista):not(.o-vista *) {
+/* Las hojas Órbita (.o-ui) que una vista MK III todavía aloja conservan su
+   sombra y su anillo de foco. Lo mismo las vistas Órbita (.o-vista) que
+   conviven con estos ámbitos mientras se migran por partes: sin esta salida,
+   el anillo de foco de sus chips, botones y etiquetas no se veía. */
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :not(.o-ui):not(.o-ui *):not(.o-vista):not(.o-vista *) {
   box-shadow: none !important;
 }
 
@@ -403,11 +383,11 @@ input[type="date"] { color-scheme: dark; }
    viejas. :not([style*="50%"]) protege los círculos genuinos (icon-chip,
    avatares, el +/- del timer de descanso). Aplica a todos los scopes
    MK III que siguen vivos hasta su fase. */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-dashboard, .mk3-planificador, .mk3-anotaciones) :is(.card, .list-row, .chaflan) {
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-planificador, .mk3-anotaciones) :is(.card, .list-row, .chaflan) {
   border-radius: var(--o-radius-card) !important;
   clip-path: none !important;
 }
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-dashboard, .mk3-planificador, .mk3-anotaciones) :is(button, input, select, textarea):not(.icon-chip):not([style*="50%"]):not([class^="o-"]):not([class*=" o-"]) {
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-planificador, .mk3-anotaciones) :is(button, input, select, textarea):not(.icon-chip):not([style*="50%"]):not([class^="o-"]):not([class*=" o-"]) {
   border-radius: var(--o-radius-control) !important;
   clip-path: none !important;
 }
@@ -415,7 +395,7 @@ input[type="date"] { color-scheme: dark; }
 
 /* Foco visible de los botones principales (antes un drop-shadow, porque el
    chaflán recortaba el outline; sin chaflán vuelve el outline). */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-dashboard, .mk3-planificador, .mk3-anotaciones) :is(.btn-primary, .mk3-fab):focus-visible {
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-planificador, .mk3-anotaciones) :is(.btn-primary, .mk3-fab):focus-visible {
   outline: 2px solid var(--o-text);
   outline-offset: 2px;
 }
@@ -512,8 +492,7 @@ input[type="date"] { color-scheme: dark; }
    alcanza con el saldo de su sobre — una alerta real, por eso el rojo. Los
    mismos color-mix sobre --state-high que la fila "N atrasadas" de la
    Agenda (antes eran rgba(239, 68, 68, …) escritos a mano). Es un <button>
-   (toda la tarjeta lleva a Finanzas); queda recta por la regla de
-   .mk3-dashboard button, sin sombras. */
+   (toda la tarjeta lleva a Finanzas). */
 .alerta-caja {
   display: flex;
   align-items: flex-start;
@@ -623,8 +602,7 @@ input[type="date"] { color-scheme: dark; }
    text-transform: uppercase inline pasan a 11px / tracking 2px. */
 .mk3-entreno [style*="text-transform: uppercase"],
 .mk3-finanzas [style*="text-transform: uppercase"],
-.mk3-tareas [style*="text-transform: uppercase"],
-.mk3-dashboard [style*="text-transform: uppercase"] {
+.mk3-tareas [style*="text-transform: uppercase"] {
   font-size: 11px !important;
   letter-spacing: 2px !important;
   font-family: var(--font-display) !important;
@@ -831,9 +809,6 @@ html[data-tema="gris"] :is(.btn-primary, #confirm-ok)[style*="state-high"] {
    que siempre. */
 html[data-tema="gris"] .fin-amt--gasto { color: var(--state-high-t) !important; }
 
-
-/* Hoy (y Configuración, mismo scope): títulos y valores en blanco. */
-html[data-tema="gris"] .mk3-dashboard { --text-primary: #F5F5F7; }
 
 /* Títulos y números destacados (h1–h4, .num; en Finanzas también
    .fin-stat-value) con el acento del módulo, como texto. Dos partes, las

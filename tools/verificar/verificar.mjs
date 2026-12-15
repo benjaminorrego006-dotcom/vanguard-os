@@ -2443,8 +2443,8 @@ async function main() {
       afirmar(fallas.length === 0, `${donde}: «${fallas[0]?.texto}» ${fallas[0]?.q}:1`);
     };
     // Una hoja abierta es Órbita (.o-ui + .o-hoja), sin restos de MK III.
-    // Configuración sigue en MK III (.mk3-dashboard en #view-root): ahí se
-    // admite ese ámbito de la vista, pero no debe quitarle la sombra.
+    // Se admite un ámbito mk3-* solo si es #view-root; no debe quitarle la
+    // sombra a la hoja.
     const hojaOrbita = async (id, donde) => {
       await page.waitForSelector(`#${id}.open .o-hoja`);
       const mk3 = await page.$eval(`#${id}`, (h) => {
