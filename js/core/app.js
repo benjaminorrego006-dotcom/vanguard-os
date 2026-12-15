@@ -648,7 +648,6 @@ class Router {
     // propia: usa la paleta neutra de MK III. Hoy ya es Órbita (Fase 5) y
     // no lleva ámbito MK III.
     this.root.classList.toggle('mk3-dashboard', viewId === 'configuracion');
-    this.root.classList.toggle('mk3-ritual', viewId === 'ritual');
     this.root.classList.toggle('mk3-planificador', viewId === 'planificador');
 
     try {
