@@ -206,6 +206,29 @@ export async function probarPin(browser, base, salida, { fallasContraste }) {
     await desactivar(page, PIN_B);
     r.flujos.desactivar.hecho = { activo: await pinActivo(page), guardado: await guardadoPin(page), vuelveActivar: await page.locator('#btn-enable-pin').count() };
     r.pinAlTerminar.push({ donde: 'recorridos', ...(await guardadoPin(page)) });
+
+    // Con PIN activo, al recargar el splash no tapa el bloqueo: en < 2 s
+    // desaparece (o queda con splash-hidden) y el teclado del PIN es clicable.
+    await activar(page, PIN_A);
+    await page.reload();
+    const t0 = Date.now();
+    await page.waitForSelector('#lock-overlay .numpad-btn');
+    await page.waitForFunction(() => { const s = document.getElementById('splash-screen'); return !s || s.classList.contains('splash-hidden'); }, null, { timeout: 2000 });
+    const msSplash = Date.now() - t0;
+    const clicable = await page.evaluate(() => {
+      const b = document.querySelector('#lock-overlay .numpad-btn');
+      const r = b.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!el && document.getElementById('lock-overlay').contains(el);
+    });
+    r.flujos.arranqueConPin = { msSplash, clicable };
+    if (!clicable) throw new Error('arranque con PIN: el splash tapa el bloqueo (elementFromPoint fuera de #lock-overlay)');
+    await teclear(page, PIN_A);
+    await page.waitForSelector('#lock-overlay', { state: 'detached' });
+    await ir(page, 'configuracion');
+    await page.waitForSelector('#btn-disable-pin');
+    await desactivar(page, PIN_A);
+    r.pinAlTerminar.push({ donde: 'arranqueConPin', ...(await guardadoPin(page)) });
   } finally { await apagarPin(page); await context.close(); }
 
   return r;

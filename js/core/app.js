@@ -403,7 +403,14 @@ class Router {
     // hasta que se ingresa correctamente — recién ahí se monta la vista
     // del hash inicial (el hash no cambia mientras está bloqueada).
     if (db.isPinEnabled()) {
-      mountLockScreen(bootDashboard);
+      // El splash (z 9999) tapa el bloqueo (z 4999) y bootDashboard no corre
+      // hasta desbloquear: se oculta apenas se monta el bloqueo (síncrono),
+      // y también si el montaje lanza, para no dejar una pantalla vacía.
+      try {
+        mountLockScreen(bootDashboard);
+      } finally {
+        this.hideSplash();
+      }
     } else {
       bootDashboard();
     }
