@@ -92,13 +92,11 @@
   --state-medium: #F59E0B;
   --state-low: #22C55E;
   --state-success: #22C55E;
-  --state-info: #3B82F6;
 
   /* --- Superficies vidrio (glassmorphism, tipo iOS) --- */
   --glass-bg: rgba(20, 20, 28, 0.72);
   --glass-border: rgba(245, 245, 247, 0.08);
   --glass-blur: 24px;
-  --hairline: rgba(245, 245, 247, 0.07);
 
   /* --- Tipografía --- */
   --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -106,27 +104,16 @@
   --font-mono: 'IBM Plex Mono', monospace;
 
   /* --- Radios de borde (Curvas tipo Apple) --- */
-  --radius-sm: 6px;
   --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-full: 9999px;
-
-  /* --- Sombras sutiles --- */
-  --shadow-1: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-  --shadow-2: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
 
   /* --- Espaciado --- */
-  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 32px;
-
-  --transition-view: 200ms ease-out;
+  --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 32px;
 
   /* --- Vanguard MK III — tokens del sistema de diseño anterior. Los ámbitos
      .mk3-entreno/.mk3-finanzas/.mk3-tareas ya no existen; estos tokens los
      usan las vistas que todavía no migran a Órbita. --- */
   --bg: #05070A;
-  --panel: #0A1318;
   --line: #16323A;
-  --div: #0E1F25;
 
   /* Retinte "rediseño Vanguard": bajamos saturación/subimos sofisticación
      de los 4 acentos base, manteniéndolos distinguibles entre sí y del
@@ -140,26 +127,14 @@
      con el tono "apagado" propuesto quedaban en 4.26:1 y 4.17:1 contra
      --panel, por debajo del piso de 4.5:1 de la auditoría WCAG existente.
      Todos los pares base-vs-panel quedaron re-verificados en ≥4.5:1. */
-  --cy: #4FA6B3; --cy2: #48747B; --cy3: #314E52; --cy4: #283E41; --cyb: #223538; --cyp: #0B1011;
-  --am: #D98A3D; --am2: #97622F; --amd: #634221; --amb: #271F16; --amp: #100D0B;
-  --vi: #737AB4; --vib: #393B4A; --vid: #2C2E37; --vip: #0C0C0F; --vis: #14151B;
-  --rd: #C56056; --rdb: #442C2A; --rd2: #6D3B36;
+  --cy: #4FA6B3; --cy2: #48747B; --cy3: #314E52;
+  --am: #D98A3D; --am2: #97622F; --amb: #271F16; --amp: #100D0B;
+  --vi: #737AB4; --vib: #393B4A; --vis: #14151B;
+  --rd: #C56056;
 
-  /* t3/t4/t5 aclarados (Fase 7, auditoría WCAG): fallaban 4.5:1 contra
-     --panel (t3 2.56:1, t4 1.89:1) o lo pasaban raspando (t5 4.49:1) —
-     --t3 en particular es --text-disabled en los 4 scopes MK III, así que
-     cubre bastante más que texto secundario suelto: "Sin movimientos",
-     etiquetas de insignias bloqueadas, botones de eliminar. Mismo tono
-     azul-grisáceo, solo más claro; t1/t2 y los acentos ya pasaban y quedan
-     sin tocar. */
-  --t1: #C8DDE4; --t2: #8CA9B4; --t3: #698692; --t4: #64828E; --t5: #6E838E;
+  --t1: #C8DDE4;
 
   --font-mono-mk3: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  /* Tamaño del corte de chaflán (ver .chaflan en components.css) — un solo
-     valor para que la tarjeta principal, el botón primario y el FAB
-     compartan el mismo lenguaje geométrico. */
-  --chaflan: 12px;
 
   /* Discos de la calculadora de discos (sesión de Entreno): los colores
      reales de las placas olímpicas (rojo 25, azul 20, amarillo 15, verde
@@ -174,25 +149,12 @@
    - --X (sin sufijo): fondo, borde, relleno, trazo, íconos y gráficos. En
      html[data-tema="gris"] pasa a gris (abajo).
    - --X-t: color de TEXTO. Mantiene el color en los dos temas.
-   En el tema "Color" los dos valen lo mismo, así que se ve igual que antes.
-   Los scopes MK III (components.css) repiten el par: si un scope redefine
-   --accent-primary, también redefine --accent-primary-t. --- */
+   En el tema "Color" los dos valen lo mismo, así que se ve igual que antes. --- */
 :root {
   --cy-t: #4FA6B3; --am-t: #D98A3D; --vi-t: #737AB4; --rd-t: #C56056;
-  --am2-t: #97622F; /* "Necesidades" en Finanzas */
-  --accent-primary-t: #C9A24A;
-  --accent-purple-t: #C9A24A;
-  --accent-teal-t: #06B6D4;
-  --accent-orange-t: #F59E0B;
-  --accent-blue-t: #3B82F6;
-  --accent-ritual-t: #8B7CFF;
-  --accent-plan-t: #4ADE80;
-  --accent-notas-t: #94A3B8;
   --state-high-t: #EF4444;
   --state-medium-t: #F59E0B;
   --state-low-t: #22C55E;
-  --state-success-t: #22C55E;
-  --state-info-t: #3B82F6;
 
   /* Tintes de fondo de los estados (badges, íconos de alerta, toasts): el
      mismo valor que --state-* tiene fuera de los scopes, con su
@@ -200,15 +162,6 @@
   --fondo-alerta: #EF4444;
   --fondo-exito: #22C55E;
   --fondo-aviso: #F59E0B;
-  --fondo-info: #3B82F6;
-  /* Tintes sueltos que estaban escritos a mano (cian claro de los botones
-     de ícono, ámbar de los íconos de ahorro, índigo de la etiqueta de
-     categoría) y la estrella de favoritos del Laboratorio. */
-  --fondo-cian: #5CE1E6;
-  --fondo-ambar: #FFB627;
-  --fondo-indigo: #6366F1;
-  --estrella: #FBBF24;
-  --estrella-t: #FBBF24;
 }
 
 /* Grises del tema: cada familia de acento conserva una luminosidad propia
@@ -227,22 +180,21 @@ html[data-tema="gris"] {
   --text-secondary: #8E8E93;
   --glass-bg: rgba(20, 20, 22, 0.72);
 
-  --bg: #060607; --panel: #111113; --line: #2A2A2E; --div: #1C1C1F;
-  --t1: #E4E4E8; --t2: #A0A0A6; --t3: #9A9AA0; --t4: #828288; --t5: #8A8A90;
+  --bg: #060607; --line: #2A2A2E;
+  --t1: #E4E4E8;
   --text-disabled: #808086;
 
-  /* Contraste (G3): sobre las tarjetas grises, el violeta, el rojo y el
-     ámbar de "Necesidades" quedaban bajo 4,5:1 (también en Color, sobre
-     sus fondos azulados). Solo en Gris se aclara el tono del texto; --t3 y
-     --text-disabled (números del mapa de actividad, pestañas inactivas)
-     suben por lo mismo. */
-  --vi-t: #9097CC; --rd-t: #DE7A70; --am2-t: #C08A55;
-  --state-high-t: #F06A6A; --state-info-t: #5B9BF8; --accent-blue-t: #5B9BF8; /* fuera de los scopes (diálogos globales) */
+  /* Contraste (G3): sobre las tarjetas grises, el violeta y el rojo
+     quedaban bajo 4,5:1 (también en Color, sobre sus fondos azulados).
+     Solo en Gris se aclara el tono del texto; --text-disabled (números del
+     mapa de actividad, pestañas inactivas) sube por lo mismo. */
+  --vi-t: #9097CC; --rd-t: #DE7A70;
+  --state-high-t: #F06A6A;
 
-  --cy: #B4B4BA; --cy2: #6A6A70; --cy3: #46464B; --cy4: #38383D; --cyb: #2C2C30; --cyp: #0E0E10;
-  --am: #9C9CA2; --am2: #6A6A70; --amd: #46464B; --amb: #222225; --amp: #0E0E10;
-  --vi: #88888F; --vib: #3A3A3F; --vid: #2E2E33; --vip: #0D0D0F; --vis: #161618;
-  --rd: #8E8E94; --rdb: #333337; --rd2: #4A4A4F;
+  --cy: #B4B4BA; --cy2: #6A6A70; --cy3: #46464B;
+  --am: #9C9CA2; --am2: #6A6A70; --amb: #222225; --amp: #0E0E10;
+  --vi: #88888F; --vib: #3A3A3F; --vis: #161618;
+  --rd: #8E8E94;
 
   --accent-primary: #D0D0D4;
   --accent-purple: #D0D0D4;
@@ -258,15 +210,9 @@ html[data-tema="gris"] {
   --state-medium: #9C9CA2;
   --state-low: #A8A8AE;
   --state-success: #A8A8AE;
-  --state-info: #7A7A80;
   --fondo-alerta: #8E8E94;
   --fondo-exito: #A8A8AE;
   --fondo-aviso: #9C9CA2;
-  --fondo-info: #7A7A80;
-  --fondo-cian: #B4B4BA;
-  --fondo-ambar: #9C9CA2;
-  --fondo-indigo: #88888F;
-  --estrella: #D0D0D4;
 
   --disco-25: #4A4A4F; --disco-20: #5E5E64; --disco-15: #CFCFD3; --disco-10: #747479;
   --disco-5: #EEEEEE; --disco-2-5: #212121; --disco-1-25: #757575; --disco-otro: #555555;
@@ -573,26 +519,21 @@ html[data-tema="gris"] :is(.o-mod-habitos, .o-mod-plan, .o-mod-entreno, .o-mod-f
   --text-disabled: var(--o-text-3);
 
   --bg: var(--o-bg);
-  --panel: var(--o-surface-1);
   --line: var(--o-line);
-  --div: var(--o-line);
-  --t1: var(--o-text); --t2: var(--o-text-2); --t3: var(--o-text-3); --t4: var(--o-text-3); --t5: var(--o-text-3);
+  --t1: var(--o-text);
 
   --cy-t: var(--o-ent-t); --am-t: var(--o-fin-t); --vi-t: var(--o-plan-t); --rd-t: var(--o-alert-t);
-  --am2-t: var(--o-fin-t);
   --state-high-t: var(--o-alert-t);
 
   /* Tintes de panel de cada acento: oscuros (*p, *s, *d) a superficies
      neutras; los de fondo de estado activo (*b) al tinte suave del módulo
      de Órbita (Entreno, Finanzas y Plan). */
-  --cyp: var(--o-surface-1); --amp: var(--o-surface-1); --vip: var(--o-surface-1);
-  --vid: var(--o-surface-2); --vis: var(--o-surface-3);
-  --cyb: color-mix(in srgb, var(--o-ent) 16%, transparent);
+  --amp: var(--o-surface-1);
+  --vis: var(--o-surface-3);
   --amb: color-mix(in srgb, var(--o-fin) 16%, transparent);
   --vib: color-mix(in srgb, var(--o-plan) 22%, transparent);
-  --rdb: var(--o-alert-soft);
 }
 /* Modo sobrio: los tintes de estado activo también pasan a neutros. */
 html[data-tema="gris"] {
-  --cyb: var(--o-surface-2); --amb: var(--o-surface-2); --vib: var(--o-surface-2);
+  --amb: var(--o-surface-2); --vib: var(--o-surface-2);
 }

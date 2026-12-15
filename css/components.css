@@ -17,29 +17,6 @@
   border-color: var(--accent-primary);
 }
 
-.card--elevated {
-  background-color: var(--surface-2);
-  border-color: var(--surface-border);
-}
-
-/* Tarjeta "vidrio" — para héroes y cabeceras destacadas */
-.card--glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  border: 1px solid var(--glass-border);
-}
-
-/* Filas de lista reutilizables (movimientos, sobres, metas, recurrentes) */
-.list-row {
-  background: var(--bg-base);
-  border: 1px solid transparent;
-  border-radius: var(--o-radius-card);
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-.list-row:hover, .list-row:active { border-color: var(--surface-border); }
-.list-row:active { transform: scale(0.99); }
-
 /* Círculo de ícono con tinte de color de categoría */
 .icon-chip {
   display: flex; align-items: center; justify-content: center;
@@ -66,39 +43,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .btn:active { opacity: 0.8; transform: scale(0.97); }
-
-.btn-filled { background-color: var(--accent-primary); color: #000; }
-.btn-outlined { background-color: transparent; border: 1px solid var(--text-disabled); color: var(--text-primary); }
-.btn-pill { border-radius: var(--o-radius-chip); padding: 6px 16px; font-size: 12px; }
-
-/* Botón primario tipo iOS: relleno, esquinas grandes, glow sutil del color */
-.btn-primary {
-  width: 100%;
-  color: #000;
-  padding: 16px;
-  border: none;
-  border-radius: var(--o-radius-control);
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-  margin-top: 10px;
-  transition: opacity 0.15s, transform 0.1s ease;
-}
-.btn-primary:active { transform: scale(0.98); opacity: 0.9; }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-/* Botón secundario (docs/PLAN-REVISION-OCT.md, 4.3): mismas medidas que
-   .btn-primary, recto (sin chaflán) y con borde. .peligro para las acciones
-   destructivas (Cerrar sesión, Desactivar PIN, Borrar todos los datos). */
-.btn-secundario {
-  /* Misma caja que .btn-primary (que no fija font-family): 15px de relleno
-     + 1px de borde = sus 16px sin borde. */
-  width: 100%; padding: 15px; margin-top: 10px; font-size: 16px; font-weight: 700;
-  background: var(--surface-2); color: var(--text-primary);
-  border: 1px solid var(--surface-border); border-radius: var(--o-radius-control); cursor: pointer;
-}
-.btn-secundario.peligro { background: transparent; color: var(--state-high-t); border-color: var(--state-high); }
-.btn-secundario:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Segmented control tipo iOS (pestañas de Finanzas, filtros de historial) */
 .segmented-control {
@@ -168,9 +112,6 @@ input[type="number"] {
   font-weight: 600;
   text-transform: uppercase;
 }
-.badge--high { background-color: color-mix(in srgb, var(--fondo-alerta) 15%, transparent); color: var(--state-high-t); }
-.badge--medium { background-color: color-mix(in srgb, var(--fondo-aviso) 15%, transparent); color: var(--state-medium-t); }
-.badge--low { background-color: color-mix(in srgb, var(--fondo-exito) 15%, transparent); color: var(--state-low-t); }
 
 /* Avatares */
 .avatar {
@@ -267,7 +208,7 @@ input[type="number"] {
 .modal-overlay:not(.o-ui) .modal-content :is(button, input, select, textarea):not(.icon-chip):not([style*="50%"]):not([class^="o-"]):not([class*=" o-"]) {
   border-radius: var(--o-radius-control) !important;
 }
-.modal-overlay:not(.o-ui) .modal-content :is(.card, .list-row) {
+.modal-overlay:not(.o-ui) .modal-content .card {
   border-radius: var(--o-radius-card) !important;
 }
 
@@ -306,8 +247,6 @@ input[type="date"] { color-scheme: dark; }
   font-variant-numeric: tabular-nums;
 }
 
-.chaflan { border-radius: var(--o-radius-card); }
-
 /* Vida extra de la racha global (escudos). Acento de Hábitos (--vi): las
    vidas viven en el reactor de Hábitos y se resumen en el chip de Hoy.
    Sin esquinas redondeadas ni sombras. */
@@ -340,7 +279,6 @@ input[type="date"] { color-scheme: dark; }
   font-weight: 700;
   color: var(--text-disabled);
 }
-.racha-dia--hoy .racha-dia-letra { color: var(--text-primary); }
 .racha-dia-marca {
   width: 100%;
   max-width: 28px;
@@ -570,12 +508,10 @@ html[data-tema="gris"] .nav-item.active .icon { color: #D0D0D4; }
 /* (El filo de 2 px del riel MK III ya no existe: en el riel de Órbita ese
    degradado rellenaba todo el ítem activo y dejaba el texto ilegible.) */
 
-/* Botón principal (y el FAB): gris claro con texto oscuro, en vez del
-   acento del módulo. Los botones que usan .btn-primary como secundarios
-   (fondo --surface-2 o transparente) quedan como están: borde gris y texto
-   claro. Los de una acción peligrosa (fondo --state-high, p. ej. "Eliminar"
+/* Botón principal: gris claro con texto oscuro, en vez del acento del
+   módulo. Los de una acción peligrosa (fondo --state-high, p. ej. "Eliminar"
    del ConfirmDialog) pasan a fondo gris con el texto en rojo. */
-html[data-tema="gris"] :is(.btn-primary, .mk3-fab, .cab-accion, #ctx-accion):not([style*="surface"]):not([style*="transparent"]):not([style*="bg-base"]):not([style*="state-high"]) {
+html[data-tema="gris"] :is(.cab-accion, #ctx-accion):not([style*="surface"]):not([style*="transparent"]):not([style*="bg-base"]):not([style*="state-high"]) {
   background: #D0D0D4 !important;
   color: #0B0B0D !important;
 }
@@ -585,7 +521,7 @@ html[data-tema="gris"] button:is([style*="background: var(--cy)"], [style*="back
   background: #D0D0D4 !important;
   color: #0B0B0D !important;
 }
-html[data-tema="gris"] :is(.btn-primary, #confirm-ok)[style*="state-high"] {
+html[data-tema="gris"] #confirm-ok[style*="state-high"] {
   background: var(--surface-2) !important;
   color: var(--state-high-t) !important;
   border: 1px solid var(--surface-border) !important;
