@@ -38,7 +38,6 @@ import { renderGoalForm, initGoalForm, openGoalForm } from '../components/goal-f
 import { getGoalSVG } from '../components/goal-card.js';
 import { escapeHtml } from '../utils/escape.js';
 import { mesKeyDe, diaKeyDe, diasEntre, formatFechaCorta, formatFechaLarga, formatMes, formatMesCorto, fechaLocalDe, claveDiaDe, conMayuscula } from '../utils/fecha.js';
-import { colorTexto } from '../utils/tema.js';
 import { proximaFechaRecurrente } from '../utils/recurrentes.js';
 import { oIcono, oVacio, oAnillo } from '../components/orbita.js';
 import { oListaDetalle, oListaDetalleCab, crearListaDetalle } from '../components/lista-detalle.js';
@@ -1322,91 +1321,4 @@ export const parseQuickGasto = (text, envelopes) => {
   });
 
   return { amount, label, matches };
-};
-
-// Fila de movimiento MK III: la usa Laboratorio › Finanzas (lab-finanzas.js),
-// que todavía no se migra a Órbita. envelopes se pasa explícito para que sea
-// llamable sin que Finanzas esté montada.
-const ICON_PATHS = {
-  'Ingreso': '<polyline points="5 12 12 5 19 12"></polyline><line x1="12" y1="19" x2="12" y2="5"></line>',
-  'Needs': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>',
-  'Wants': '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>',
-  'Ahorro': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
-  'shield': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
-  'plane': '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"></path>',
-  'car': '<rect x="1" y="9" width="22" height="12" rx="3"></rect><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2"></path><circle cx="6" cy="21" r="2"></circle><circle cx="18" cy="21" r="2"></circle>',
-  'home': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>',
-  'laptop': '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line>',
-  'education': '<path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path>',
-  'default': '<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle>'
-};
-const getSVG = (key, color = 'currentColor') => {
-  if (!key) return '';
-  let matchedKey = key;
-  if (key === 'Income') matchedKey = 'Ingreso';
-  if (key === 'Savings') matchedKey = 'Ahorro';
-  if (key === 'Necesidades') matchedKey = 'Needs';
-  if (key === 'Deseos') matchedKey = 'Wants';
-  const path = ICON_PATHS[matchedKey] || ICON_PATHS['default'];
-  return `<svg width="18" height="18" fill="none" stroke="${color}" stroke-width="2" viewBox="0 0 24 24">${path}</svg>`;
-};
-const getCatColor = (cat) => {
-  if (cat === 'Needs') return 'var(--am2)';
-  if (cat === 'Wants') return 'var(--accent-blue)';
-  if (cat === 'Savings') return 'var(--accent-purple)';
-  if (cat === 'Income') return 'var(--state-success)';
-  return 'var(--text-secondary)';
-};
-const transferSvg = `<svg aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 3v18M17 3l4 4M17 3l-4 4M7 21V3M7 21l4-4M7 21l-4-4"></path></svg>`;
-const delSvg = `<svg aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
-
-export const txHtml = (tx, envelopes) => {
-  let catColor = getCatColor(tx.category);
-  let iconSvg = getSVG(tx.category, catColor);
-  let fallbackLabel = tx.type === 'Ingreso' ? 'Ingreso' : (tx.category === 'Savings' ? 'Ahorro' : (tx.category === 'Needs' ? 'Necesidades' : 'Deseos'));
-  let displayLabel = tx.label || fallbackLabel;
-  let subText = `${formatFechaCorta(fechaLocalDe(tx.date))} &bull; ${tx.category === 'Needs' ? 'Necesidades' : tx.category === 'Wants' ? 'Deseos' : tx.category === 'Savings' ? 'Ahorro' : 'Ingreso'}`;
-
-  let amountPrefix = tx.type === 'Ingreso' ? '+' : '-';
-  let amountColor = tx.type === 'Ingreso' ? 'var(--state-success)' : 'var(--text-primary)';
-
-  if (tx.envelopeId && envelopes) {
-    const env = envelopes.find(e => e.id === tx.envelopeId);
-    if (env) {
-      if (tx.type === 'Gasto') {
-        iconSvg = getSVG(env.icon, catColor);
-        subText = `${formatFechaCorta(fechaLocalDe(tx.date))} &bull; ${escapeHtml(env.name)}`;
-      } else if (tx.type === 'Assignment') {
-        catColor = 'var(--accent-blue)';
-        iconSvg = transferSvg;
-        amountColor = tx.isSubtraction ? 'var(--text-primary)' : 'var(--state-success)';
-        amountPrefix = tx.isSubtraction ? '-' : '+';
-        subText = `${formatFechaCorta(fechaLocalDe(tx.date))} &bull; ${tx.isSubtraction ? 'Retirado de' : 'Asignado a'} ${escapeHtml(env.name)}`;
-      }
-    }
-  } else if (tx.type === 'Transfer' && envelopes) {
-    catColor = 'var(--accent-blue)';
-    iconSvg = transferSvg;
-    const fromEnv = escapeHtml(envelopes.find(e => e.id === tx.fromEnvelopeId)?.name || 'Desconocido');
-    const toEnv = escapeHtml(envelopes.find(e => e.id === tx.toEnvelopeId)?.name || 'Desconocido');
-    subText = `${formatFechaCorta(fechaLocalDe(tx.date))} &bull; ${fromEnv} &rarr; ${toEnv}`;
-    amountPrefix = '';
-    amountColor = 'var(--text-secondary)';
-  }
-
-  return `
-    <div class="fin-row tappable edit-tx" data-id="${tx.id}" style="cursor: pointer;">
-      <div style="width: 32px; height: 32px; flex-shrink: 0; background: color-mix(in srgb, ${catColor} 13%, transparent); display: flex; align-items: center; justify-content: center; color: ${colorTexto(catColor)};">
-        ${iconSvg}
-      </div>
-      <div class="fin-who">
-        <div class="fin-name">${escapeHtml(conMayuscula(displayLabel))}</div>
-        <div class="fin-meta">${subText}</div>
-      </div>
-      <div class="fin-amt${tx.type === 'Gasto' && tx.category !== 'Savings' ? ' fin-amt--gasto' : ''}" style="color: ${colorTexto(amountColor)};">${amountPrefix}${formatCurrency(tx.amount)}</div>
-      <button class="delete-tx tappable" data-id="${tx.id}" aria-label="Eliminar movimiento ${escapeHtml(displayLabel)}" style="background:transparent; border:none; color:var(--text-disabled); cursor:pointer; padding: 4px; flex-shrink: 0;">
-         ${delSvg}
-      </button>
-    </div>
-  `;
 };

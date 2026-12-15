@@ -141,7 +141,7 @@ async function leerUiMk3(page) {
       restantes: (dia.match(/(-?\$[\d.]+) restantes/) || [])[1] || null,
       diasRestantes: Number((dia.match(/(\d+) días? del mes/) || [])[1]),
       categorias: Object.fromEntries([...document.querySelectorAll('#resumen-cat-legend > div')].map((d) => [t(d.firstElementChild), t(d.lastElementChild)])),
-      recientes: [...document.querySelectorAll('#recent-tx-list .fin-row')].map((r) => ({ nombre: t(r.querySelector('.fin-name')), monto: t(r.querySelector('.fin-amt')) }))
+      recientes: [...document.querySelectorAll('#recent-tx-list .o-fin-mov')].map((r) => ({ nombre: t(r.querySelector('.o-fin-mov-nombre')), monto: t(r.querySelector('.o-fin-monto')) }))
     };
   });
 
@@ -159,9 +159,8 @@ async function leerUiMk3(page) {
     const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
     return {
       total: t(document.querySelector('#recurring-container .fin-stat-value')),
-      filas: [...document.querySelectorAll('.recurring-row')].map((r) => {
-        const meta = t(r.querySelector('.fin-meta'));
-        return { nombre: t(r.querySelector('.fin-name')), dia: Number((meta.match(/Día (\d+)/) || [])[1]), sobre: meta.split('•').pop().trim(), monto: t(r.querySelector('.fin-amt')) };
+      filas: [...document.querySelectorAll('.o-fin-rec')].map((r) => {
+        return { nombre: t(r.querySelector('.o-fin-rec-nombre')), dia: Number(t(r.querySelector('.o-fin-rec-dia'))), sobre: t(r.querySelector('.o-fin-rec-sobre')), monto: t(r.querySelector('.o-fin-monto')) };
       }),
       anuales: [...document.querySelectorAll('.anual-fila')].map((f) => ({ nombre: t(f.querySelector('.anual-nombre')), montos: t(f.querySelector('.anual-pie')).match(/-?\$[\d.]+/g) }))
     };
@@ -196,7 +195,7 @@ async function leerUiMk3(page) {
   await page.locator(PESTANA('movimientos')).click();
   ui.movimientos = await page.evaluate(() => {
     const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
-    return [...document.querySelectorAll('#history-list-content .fin-row')].map((r) => ({ nombre: t(r.querySelector('.fin-name')), monto: t(r.querySelector('.fin-amt')) }));
+    return [...document.querySelectorAll('#history-list-content .o-fin-mov')].map((r) => ({ nombre: t(r.querySelector('.o-fin-mov-nombre')), monto: t(r.querySelector('.o-fin-monto')) }));
   });
   await page.locator(PESTANA('resumen')).click();
   return ui;
