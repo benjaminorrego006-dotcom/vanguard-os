@@ -221,14 +221,14 @@ async function renderMetas() {
     return `
       <div>
         ${EmptyState('Sin metas de ahorro todavía', 'Ej. "Fondo de emergencia", "Vacaciones" o "Pie para depto"')}
-        <button id="btn-lab-fin-nueva-meta" style="margin-top: 12px; background: transparent; color: var(--text-primary); border: 1px dashed var(--surface-border); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
+        <button id="btn-lab-fin-nueva-meta" style="margin-top: 12px; background: transparent; color: var(--o-text); border: 1px dashed var(--o-line); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
       </div>`;
   }
 
   return `
     <div style="display: flex; flex-direction: column; gap: 12px;">
       ${metas.map(g => renderGoalCard(g)).join('')}
-      <button id="btn-lab-fin-nueva-meta" style="margin-top: 4px; background: transparent; color: var(--text-primary); border: 1px dashed var(--surface-border); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
+      <button id="btn-lab-fin-nueva-meta" style="margin-top: 4px; background: transparent; color: var(--o-text); border: 1px dashed var(--o-line); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
     </div>`;
 }
 

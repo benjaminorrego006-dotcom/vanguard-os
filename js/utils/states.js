@@ -3,7 +3,7 @@ export function SkeletonCard(height = '100px') {
   return `
     <div style="
       height: ${height};
-      background: var(--surface-2);
+      background: var(--o-surface-2);
       border-radius: var(--radius-md, 12px);
       margin-bottom: 16px;
       animation: pulseSkeleton 1.2s ease-in-out infinite alternate;

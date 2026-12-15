@@ -12,11 +12,11 @@ export function renderProgressRing({ percent = 0, color = 'var(--accent-teal)', 
 
   return `
     <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform: rotate(-90deg); flex-shrink: 0;">
-      <circle cx="${half}" cy="${half}" r="${radius}" fill="none" stroke="var(--surface-border)" stroke-width="${strokeWidth}" />
+      <circle cx="${half}" cy="${half}" r="${radius}" fill="none" stroke="var(--o-line)" stroke-width="${strokeWidth}" />
       <circle cx="${half}" cy="${half}" r="${radius}" fill="none" stroke="${color}" stroke-width="${strokeWidth}"
         stroke-dasharray="${circumference}" stroke-dashoffset="${strokeDashoffset}" stroke-linecap="round"
         style="transition: stroke-dashoffset 0.6s ease;" />
-      ${centerText ? `<text x="${half}" y="${half}" transform="rotate(90 ${half} ${half})" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="${fontSize}" font-weight="700" font-family="var(--font-mono)" style="font-variant-numeric: tabular-nums;">${centerText}</text>` : ''}
+      ${centerText ? `<text x="${half}" y="${half}" transform="rotate(90 ${half} ${half})" text-anchor="middle" dominant-baseline="central" fill="var(--o-text)" font-size="${fontSize}" font-weight="700" font-family="var(--font-mono)" style="font-variant-numeric: tabular-nums;">${centerText}</text>` : ''}
     </svg>
   `;
 }

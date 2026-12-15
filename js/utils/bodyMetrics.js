@@ -16,7 +16,7 @@ const ACTIVITY_FACTORS = {
 export function calcularIMC(pesoKg, estaturaCm) {
   const peso = Number(pesoKg) || 0;
   const estaturaM = (Number(estaturaCm) || 0) / 100;
-  if (peso <= 0 || estaturaM <= 0) return { valor: 0, categoria: 'Sin datos', color: 'var(--text-disabled)' };
+  if (peso <= 0 || estaturaM <= 0) return { valor: 0, categoria: 'Sin datos', color: 'var(--o-text-3)' };
 
   const valor = peso / (estaturaM * estaturaM);
   let categoria, color;

@@ -8,7 +8,7 @@ export function renderPriorityBars(priority) {
   const bars = [1, 2, 3].map(i => {
     const filled = i <= level;
     const h = 5 + i * 3;
-    return `<span style="display:inline-block; width:4px; height:${h}px; background:${filled ? 'var(--vi)' : 'var(--surface-2)'}; border:1px solid ${filled ? 'var(--vi)' : 'var(--surface-border)'};"></span>`;
+    return `<span style="display:inline-block; width:4px; height:${h}px; background:${filled ? 'var(--vi)' : 'var(--o-surface-2)'}; border:1px solid ${filled ? 'var(--vi)' : 'var(--o-line)'};"></span>`;
   }).join('');
   return `<span style="display:inline-flex; align-items:flex-end; gap:2px; flex-shrink:0;" title="Prioridad">${bars}</span>`;
 }
