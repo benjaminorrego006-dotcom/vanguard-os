@@ -59,8 +59,8 @@ export function appPalette() {
     medium: cssVar('--state-medium'),
     low: cssVar('--state-low'),
     success: cssVar('--state-success'),
-    textSecondary: cssVar('--text-secondary'),
-    surfaceBorder: cssVar('--surface-border')
+    textSecondary: cssVar('--o-text-2'),
+    surfaceBorder: cssVar('--o-line')
   };
 }
 
@@ -87,8 +87,8 @@ export function baseChartOptions() {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: cssVar('--surface-2'),
-        titleColor: cssVar('--text-primary'),
+        backgroundColor: cssVar('--o-surface-2'),
+        titleColor: cssVar('--o-text'),
         bodyColor: p.textSecondary,
         borderColor: p.surfaceBorder,
         borderWidth: 1,
