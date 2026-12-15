@@ -378,6 +378,26 @@ html[data-tema="gris"] .o-mision { background-image: none; }
 .o-dialogo-texto { margin: 0; font-size: var(--o-fs-base); color: var(--o-text-2); line-height: var(--o-lh-body); white-space: pre-line; }
 .o-dialogo-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--o-sp-3); margin-top: var(--o-sp-6); }
 
+/* Bienvenida de 3 pasos (js/components/onboarding-inicial.js): diálogo
+   centrado, texto a la izquierda, sin color de módulo (blanco en sobrio). */
+.o-onb { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; text-align: left; }
+.o-onb-cab { display: flex; justify-content: flex-end; margin-bottom: var(--o-sp-1); }
+.o-onb-saltar { color: var(--o-text-2); font-weight: var(--o-fw-semibold); }
+.o-onb-puntos { display: flex; gap: var(--o-sp-2); justify-content: center; margin-bottom: var(--o-sp-5); }
+.o-onb-punto {
+  width: var(--o-sp-5); height: var(--o-sp-1); border-radius: var(--o-radius-check);
+  background: var(--o-surface-3); transition: background-color var(--o-dur-2) var(--o-ease-out);
+}
+.o-onb-punto[aria-current="true"] { background: var(--o-text); }
+.o-onb-paso[hidden], .o-ent-nivel-paso[hidden] { display: none; }
+.o-onb-paso { display: grid; gap: var(--o-sp-4); }
+.o-onb-paso > .o-dialogo-titulo { margin: 0; }
+.o-onb-modulos { flex-wrap: wrap; overflow: visible; margin-bottom: var(--o-sp-2); }
+.o-onb-guia { display: grid; gap: var(--o-sp-1); padding: var(--o-sp-3) var(--o-sp-4); background: var(--o-surface-2); }
+.o-onb-guia .o-rotulo { color: var(--o-text); }
+.o-onb-acciones { display: flex; gap: var(--o-sp-3); margin-top: var(--o-sp-2); }
+.o-onb-acciones .o-btn--primario { flex: 1; }
+
 /* ---------------------------------------------------------------------
    Alerta: tarjeta con ícono y texto (nunca solo color). Rojo solo para
    alertas reales; --aviso (ámbar) para lo que todavía tiene margen.

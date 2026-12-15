@@ -41,7 +41,7 @@ function renderDots() {
 
 function mostrarPaso(n) {
   pasoActual = n;
-  document.querySelectorAll('.nivel-onboarding-paso').forEach((el, i) => el.style.display = i + 1 === n ? '' : 'none');
+  document.querySelectorAll('.nivel-onboarding-paso').forEach((el, i) => { el.hidden = i + 1 !== n; });
   const titulo = document.getElementById(`${ID}-titulo`);
   if (titulo) titulo.textContent = TITULOS[n - 1];
   const dots = document.getElementById('nivel-onboarding-dots');
@@ -82,7 +82,7 @@ export function renderNivelOnboardingForm() {
       <button type="button" id="btn-nivel-onboarding-ahora-no" class="o-btn o-btn--secundario o-btn--bloque">Ahora no</button>
     </div>
 
-    <div id="nivel-onboarding-paso-2" class="nivel-onboarding-paso o-ent-nivel-paso" style="display: none;">
+    <div id="nivel-onboarding-paso-2" class="nivel-onboarding-paso o-ent-nivel-paso" hidden>
       <p class="o-card-texto">Define si tus rutinas priorizan ejercicios compuestos (pocos días) o suman aislamiento (más días).</p>
       <div class="o-ent-nivel-dias">
         ${[1, 2, 3, 4, 5, 6, 7].map(n => `
@@ -92,7 +92,7 @@ export function renderNivelOnboardingForm() {
       <button type="button" id="btn-nivel-onboarding-atras-2" class="o-btn o-btn--secundario o-btn--bloque">Atrás</button>
     </div>
 
-    <div id="nivel-onboarding-paso-3" class="nivel-onboarding-paso o-ent-nivel-paso" style="display: none;">
+    <div id="nivel-onboarding-paso-3" class="nivel-onboarding-paso o-ent-nivel-paso" hidden>
       <p class="o-card-texto">Filtra los ejercicios que la app te va a proponer. Puedes dejarlo vacío si solo entrenas con peso corporal.</p>
       <div class="o-ent-equipo">
         ${EQUIPO_OPCIONES.map(o => `

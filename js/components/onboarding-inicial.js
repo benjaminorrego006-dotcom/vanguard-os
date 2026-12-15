@@ -11,6 +11,9 @@
 // A propósito NO pide nada de Finanzas (ingreso mensual, regla 50/30/20):
 // eso ya se define en Finanzas > Ajustes la primera vez que se necesita, y
 // duplicar esa pregunta acá solo generaría dos fuentes de verdad.
+//
+// Visual: diálogo centrado de Órbita (.o-dialogo) con componentes .o-btn,
+// .o-chip y .o-card; los estilos propios (.o-onb-*) viven en css/orbita.css.
 import { db } from '../core/db.js';
 import { Toast } from '../utils/states.js';
 import { exportAllData } from '../utils/backup.js';
@@ -18,22 +21,13 @@ import { exportAllData } from '../utils/backup.js';
 const TOTAL_PASOS = 3;
 let paso = 1;
 
-// Radios de tarjeta y de control de Órbita («Esquina Vanguard»; antes
-// chaflán) — acá se aplican inline porque este modal puede aparecer con
-// cualquier vista de fondo, sin depender de un scope mk3-*.
-const CHAFLAN_CARD = 'border-radius: var(--o-radius-card);';
-const CHAFLAN_BTN = 'border-radius: var(--o-radius-control);';
-const MONO = 'font-family: var(--font-mono-mk3);';
-// MK III reserva la monoespaciada para números y rótulos: los párrafos van en sans.
-const SANS = 'font-family: var(--font-body);';
-
 const MODULOS = ['Entreno', 'Finanzas', 'Tareas', 'Hábitos', 'Laboratorio'];
 
 function renderDots() {
   return `
-    <div style="display: flex; gap: 6px; justify-content: center; margin-bottom: 18px;">
+    <div class="o-onb-puntos">
       ${Array.from({ length: TOTAL_PASOS }, (_, i) => `
-        <div style="width: 20px; height: 4px; background: ${i + 1 === paso ? 'var(--accent-primary)' : 'var(--surface-2)'}; transition: background 0.2s ease;"></div>
+        <span class="o-onb-punto"${i + 1 === paso ? ' aria-current="true"' : ''}></span>
       `).join('')}
     </div>
   `;
@@ -41,39 +35,44 @@ function renderDots() {
 
 function mostrarPaso(n) {
   paso = n;
-  document.querySelectorAll('.onboarding-inicial-paso').forEach((el, i) => { el.style.display = i + 1 === n ? 'block' : 'none'; });
+  document.querySelectorAll('.onboarding-inicial-paso').forEach((el, i) => { el.hidden = i + 1 !== n; });
   const dots = document.getElementById('onboarding-inicial-dots');
   if (dots) dots.innerHTML = renderDots();
+  enfocarPaso(n);
+}
+
+// Foco al primer control visible del paso (nunca a un botón oculto ni a BODY).
+function enfocarPaso(n) {
+  const el = document.querySelector(`#onboarding-inicial-paso-${n} button:not([disabled])`);
+  if (el) el.focus();
 }
 
 function renderPaso1() {
   return `
-    <div id="onboarding-inicial-paso-1" class="onboarding-inicial-paso">
-      <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 800; color: var(--text-primary); ${MONO}">Bienvenido a Vanguard</h2>
-      <p style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; margin: 0 0 20px 0; ${SANS}">
+    <div id="onboarding-inicial-paso-1" class="onboarding-inicial-paso o-onb-paso">
+      <h2 class="o-dialogo-titulo">Bienvenido a Vanguard</h2>
+      <p class="o-dialogo-texto">
         Vanguard es tu sistema personal para entrenar, cuidar tu plata y organizar tu día a día, todo en un solo lugar y sin conexión a internet.
       </p>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
-        ${MODULOS.map(m => `
-          <span style="background: var(--surface-2); border: 1px solid var(--surface-border); color: var(--text-primary); font-size: 11.5px; font-weight: 700; padding: 6px 12px; ${MONO} ${CHAFLAN_BTN}">${m}</span>
-        `).join('')}
+      <div class="o-chips o-onb-modulos">
+        ${MODULOS.map(m => `<span class="o-chip">${m}</span>`).join('')}
       </div>
-      <button id="btn-onboarding-inicial-siguiente-1" class="tappable" style="width: 100%; background: var(--accent-primary); color: #000; border: none; padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; ${MONO} ${CHAFLAN_BTN}">Siguiente</button>
+      <button id="btn-onboarding-inicial-siguiente-1" class="o-btn o-btn--primario o-btn--bloque">Siguiente</button>
     </div>
   `;
 }
 
 function renderPaso2() {
   return `
-    <div id="onboarding-inicial-paso-2" class="onboarding-inicial-paso" style="display: none;">
-      <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 800; color: var(--text-primary); ${MONO}">Tus datos son solo tuyos</h2>
-      <p style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; margin: 0 0 20px 0; ${SANS}">
+    <div id="onboarding-inicial-paso-2" class="onboarding-inicial-paso o-onb-paso" hidden>
+      <h2 class="o-dialogo-titulo">Tus datos son solo tuyos</h2>
+      <p class="o-dialogo-texto">
         Tus datos viven en este dispositivo: si borras la app o cambias de equipo sin un respaldo, se pierden. Si quieres, puedes crear una cuenta opcional en Configuración para sincronizarlos entre tus dispositivos.
       </p>
-      <button id="btn-onboarding-inicial-exportar" class="tappable" style="width: 100%; background: var(--surface-2); border: 1px solid var(--surface-border); color: var(--text-primary); padding: 13px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 20px; ${MONO} ${CHAFLAN_BTN}">Exportar respaldo ahora</button>
-      <div style="display: flex; gap: 10px;">
-        <button id="btn-onboarding-inicial-atras-2" class="tappable" style="background: transparent; border: 1px solid var(--surface-border); color: var(--text-secondary); padding: 14px 18px; font-size: 13px; font-weight: 700; cursor: pointer; ${MONO} ${CHAFLAN_BTN}">Atrás</button>
-        <button id="btn-onboarding-inicial-siguiente-2" class="tappable" style="flex: 1; background: var(--accent-primary); color: #000; border: none; padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; ${MONO} ${CHAFLAN_BTN}">Siguiente</button>
+      <button id="btn-onboarding-inicial-exportar" class="o-btn o-btn--secundario o-btn--bloque">Exportar respaldo ahora</button>
+      <div class="o-onb-acciones">
+        <button id="btn-onboarding-inicial-atras-2" class="o-btn o-btn--fantasma">Atrás</button>
+        <button id="btn-onboarding-inicial-siguiente-2" class="o-btn o-btn--primario">Siguiente</button>
       </div>
     </div>
   `;
@@ -82,35 +81,35 @@ function renderPaso2() {
 function renderPaso3Instrucciones() {
   if (window.__vgInstall && window.__vgInstall.deferredPrompt) {
     return `
-      <p style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; margin: 0 0 20px 0; ${SANS}">
+      <p class="o-dialogo-texto">
         Instalada se siente como una app de verdad: ícono propio en tu pantalla de inicio, sin la barra del navegador encima.
       </p>
-      <button id="btn-onboarding-inicial-instalar" class="tappable" style="width: 100%; background: var(--surface-2); border: 1px solid var(--surface-border); color: var(--text-primary); padding: 13px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 20px; ${MONO} ${CHAFLAN_BTN}">Instalar Vanguard</button>
+      <button id="btn-onboarding-inicial-instalar" class="o-btn o-btn--secundario o-btn--bloque">Instalar Vanguard</button>
     `;
   }
   return `
-    <p style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; margin: 0 0 14px 0; ${SANS}">
+    <p class="o-dialogo-texto">
       Instalada se siente como una app de verdad: ícono propio en tu pantalla de inicio, sin la barra del navegador encima.
     </p>
-    <div style="background: var(--surface-2); border: 1px solid var(--surface-border); padding: 12px 14px; margin-bottom: 10px; ${CHAFLAN_BTN}">
-      <div style="font-size: 11px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; ${MONO}">Chrome Android</div>
-      <div style="font-size: 12.5px; color: var(--text-secondary); ${SANS}">Menú (⋮) → Instalar app.</div>
+    <div class="o-card o-onb-guia">
+      <div class="o-rotulo">Chrome Android</div>
+      <div class="o-card-texto">Menú (⋮) → Instalar app.</div>
     </div>
-    <div style="background: var(--surface-2); border: 1px solid var(--surface-border); padding: 12px 14px; margin-bottom: 20px; ${CHAFLAN_BTN}">
-      <div style="font-size: 11px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; ${MONO}">Safari iPhone</div>
-      <div style="font-size: 12.5px; color: var(--text-secondary); ${SANS}">Compartir → Agregar a inicio.</div>
+    <div class="o-card o-onb-guia">
+      <div class="o-rotulo">Safari iPhone</div>
+      <div class="o-card-texto">Compartir → Agregar a inicio.</div>
     </div>
   `;
 }
 
 function renderPaso3() {
   return `
-    <div id="onboarding-inicial-paso-3" class="onboarding-inicial-paso" style="display: none;">
-      <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 800; color: var(--text-primary); ${MONO}">Instálala en tu pantalla de inicio</h2>
+    <div id="onboarding-inicial-paso-3" class="onboarding-inicial-paso o-onb-paso" hidden>
+      <h2 class="o-dialogo-titulo">Instálala en tu pantalla de inicio</h2>
       ${renderPaso3Instrucciones()}
-      <div style="display: flex; gap: 10px;">
-        <button id="btn-onboarding-inicial-atras-3" class="tappable" style="background: transparent; border: 1px solid var(--surface-border); color: var(--text-secondary); padding: 14px 18px; font-size: 13px; font-weight: 700; cursor: pointer; ${MONO} ${CHAFLAN_BTN}">Atrás</button>
-        <button id="btn-onboarding-inicial-finalizar" class="tappable" style="flex: 1; background: var(--accent-primary); color: #000; border: none; padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; ${MONO} ${CHAFLAN_BTN}">Empezar a usar Vanguard</button>
+      <div class="o-onb-acciones">
+        <button id="btn-onboarding-inicial-atras-3" class="o-btn o-btn--fantasma">Atrás</button>
+        <button id="btn-onboarding-inicial-finalizar" class="o-btn o-btn--primario">Empezar a usar Vanguard</button>
       </div>
     </div>
   `;
@@ -118,10 +117,10 @@ function renderPaso3() {
 
 function renderOnboardingInicial() {
   return `
-    <div id="onboarding-inicial-modal" class="modal-overlay" style="z-index: 6000;">
-      <div class="modal-content" style="max-width: 460px; border-radius: 0; box-shadow: none; ${CHAFLAN_CARD}">
-        <div style="display: flex; justify-content: flex-end; margin-bottom: 4px;">
-          <button id="btn-onboarding-inicial-saltar" class="tappable" style="background: transparent; border: none; color: var(--text-disabled); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px; ${MONO}">Saltar</button>
+    <div id="onboarding-inicial-modal" class="modal-overlay o-ui o-dialogo-overlay o-onb-overlay">
+      <div class="o-dialogo o-onb" role="dialog" aria-modal="true" aria-label="Bienvenida">
+        <div class="o-onb-cab">
+          <button id="btn-onboarding-inicial-saltar" class="o-btn o-btn--fantasma o-onb-saltar">Saltar</button>
         </div>
         <div id="onboarding-inicial-dots">${renderDots()}</div>
         ${renderPaso1()}
@@ -133,7 +132,15 @@ function renderOnboardingInicial() {
 }
 
 async function cerrarOnboarding(modal) {
-  await db.marcarOnboardingInicialCompletado();
+  if (modal.dataset.cerrando) return;
+  modal.dataset.cerrando = '1';
+  try {
+    await db.marcarOnboardingInicialCompletado();
+  } catch (err) {
+    // Si falla no se marca como visto: reaparece en el próximo arranque,
+    // pero el modal igual debe poder cerrarse.
+    console.warn('No se pudo marcar el onboarding como visto', err);
+  }
   modal.classList.remove('open');
   setTimeout(() => modal.remove(), 300);
 }
@@ -186,6 +193,16 @@ export function mountOnboardingInicial() {
 
   document.getElementById('btn-onboarding-inicial-finalizar').addEventListener('click', () => cerrarOnboarding(modal));
 
-  modal.style.display = 'flex';
-  setTimeout(() => modal.classList.add('open'), 10);
+  // history.js (id + clase open) empuja la entrada de historial; "atrás" o
+  // Escape le sacan «open»: ahí se da por visto, igual que Saltar.
+  let abierto = false;
+  new MutationObserver(() => {
+    if (modal.classList.contains('open')) abierto = true;
+    else if (abierto && modal.isConnected) cerrarOnboarding(modal);
+  }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+  setTimeout(() => {
+    modal.classList.add('open');
+    enfocarPaso(1);
+  }, 10);
 }
