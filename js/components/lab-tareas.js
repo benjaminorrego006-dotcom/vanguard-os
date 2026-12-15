@@ -56,11 +56,12 @@ async function renderDesglose() {
   ].filter(e => e.valor > 0);
   lastTareasDonutEntries = entries;
 
+  const totalDesglose = entries.reduce((s, e) => s + e.valor, 0);
   const leyendaHtml = entries.map(e => `
     <li class="o-lab-tar-leyenda-fila">
       <span class="o-lab-tar-leyenda-marca" aria-hidden="true"></span>
       <span class="o-lab-tar-leyenda-nombre">${e.label}</span>
-      <span class="o-num o-lab-tar-leyenda-pct">${formatNumero(e.valor)}</span>
+      <span class="o-num o-lab-tar-leyenda-pct">${formatNumero(e.valor)} · ${Math.round((e.valor / totalDesglose) * 100)}%</span>
     </li>`).join('');
 
   const donutSection = entries.length === 0
@@ -68,7 +69,7 @@ async function renderDesglose() {
     : `${marcoGrafico({
         id: 'lab-tar-donut',
         etiqueta: 'Tareas por estado: completadas, en curso y pendientes',
-        resumenHtml: entries.map(e => `${escapeHtml(e.label)} ${cifraResumen(formatNumero(e.valor))}`).join(', '),
+        resumenHtml: entries.map(e => `${escapeHtml(e.label)} ${cifraResumen(formatNumero(e.valor))}`).join(', ') + `. Total: ${cifraResumen(formatNumero(totalDesglose))} ${plural(totalDesglose, 'tarea', 'tareas')}`,
         alto: 192
       })}
        <ul class="o-lab-tar-leyenda" aria-hidden="true">${leyendaHtml}</ul>`;

@@ -234,6 +234,7 @@ html[data-tema="gris"] .o-lab.o-mod-plan .o-lab-tar-racha-valor { color: var(--o
 .o-lab.o-mod-habitos .o-lab-hab-leyenda { list-style: none; margin: var(--o-sp-3) 0 0; padding: 0; display: grid; gap: var(--o-sp-1); }
 .o-lab.o-mod-habitos .o-lab-hab-leyenda-fila { display: flex; align-items: center; gap: var(--o-sp-2); min-height: var(--o-sp-6); font-size: var(--o-fs-sm); }
 .o-lab.o-mod-habitos .o-lab-hab-leyenda-marca { width: var(--o-sp-2); height: var(--o-sp-2); border-radius: var(--o-radius-check); background: var(--tono, var(--o-mod)); flex-shrink: 0; }
+.o-lab.o-mod-habitos .o-lab-hab-leyenda-marca--neutra { background: var(--o-text-2); }
 .o-lab.o-mod-habitos .o-lab-hab-leyenda-nombre { flex: 1; min-width: 0; color: var(--o-text); font-weight: var(--o-fw-semibold); overflow-wrap: anywhere; }
 .o-lab.o-mod-habitos .o-lab-hab-leyenda-pct { color: var(--o-text-2); font-family: var(--o-font-num); }
 .o-lab.o-mod-habitos .o-lab-hab-racha { display: grid; gap: var(--o-sp-1); min-width: 0; text-align: center; }
