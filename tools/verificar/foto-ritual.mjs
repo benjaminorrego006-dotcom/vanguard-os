@@ -80,7 +80,7 @@ export const UI_ORBITA = {
       racha: f('racha'),
       progreso: f('progreso'),
       pct: Number(raiz.querySelector('[data-foto="pct"]')?.dataset.pct ?? NaN),
-      campos: [...raiz.querySelectorAll('.o-rit-campo')].map((card) => {
+      campos: [...raiz.querySelectorAll('.o-rit-campo:has(textarea[data-campo])')].map((card) => {
         const c = card.querySelector('textarea');
         return { campo: c.dataset.campo, etiqueta: t(card.querySelector('label')), valor: c.value, placeholder: c.getAttribute('placeholder'), lleno: card.classList.contains('o-rit-campo--lleno') };
       }),
@@ -136,10 +136,11 @@ const filaRitual = (page, fecha) => page.evaluate(async (f) => {
 // la monta como la vista 'ritual'.
 async function abrirRitual(page, ui) {
   await page.evaluate(() => { location.hash = 'dashboard/ritual'; });
-  await page.waitForFunction(() => window.appRouter.currentView === 'ritual'
+  await page.waitForFunction(([selCampo, selEnergia]) => window.appRouter.currentView === 'ritual'
     && window.appRouter.pintadaSeq != null
-    && document.querySelectorAll('#view-root .ritual-campo').length > 0
-    && document.querySelectorAll('#view-root .ritual-energia').length > 0);
+    && document.querySelectorAll('#view-root ' + selCampo).length > 0
+    && document.querySelectorAll('#view-root ' + selEnergia).length > 0,
+  ui.nombre === 'orbita' ? ['.o-rit-campo textarea[data-campo]', '.o-rit-energia'] : ['.ritual-campo', '.ritual-energia']);
   await page.waitForSelector(ui.campo('mision'));
 }
 

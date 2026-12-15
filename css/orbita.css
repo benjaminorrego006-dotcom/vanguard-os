@@ -540,3 +540,38 @@ html[data-tema="gris"] :is(.o-chip[aria-pressed="true"], .o-chip[aria-current="t
   background: var(--o-surface-3); border-color: var(--o-text-2); color: var(--o-text); font-weight: var(--o-fw-bold);
 }
 html[data-tema="gris"] :is(.o-tab[aria-selected="true"], .o-tab[aria-current="page"]) { color: var(--o-text); font-weight: var(--o-fw-bold); }
+
+/* ---------------------------------------------------------------------
+   Ritual (js/views/ritual.js): resumen con barra, campos y energía 1-5.
+   Ámbito .o-mod-plan (violeta). Campo lleno = franja de módulo a la izquierda.
+   --------------------------------------------------------------------- */
+.o-rit { display: grid; gap: var(--o-sp-3); max-width: var(--o-content-narrow); margin-inline: auto; min-width: 0; }
+.o-rit > * { min-width: 0; }
+.o-rit > .o-mod-cab { margin-bottom: var(--o-sp-1); }
+.o-rit-resumen { display: flex; align-items: center; gap: var(--o-sp-4); }
+.o-rit-ico {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: var(--o-touch); height: var(--o-touch); border-radius: var(--o-radius-circle);
+  background: var(--o-mod-soft); color: var(--o-mod-t, var(--o-text));
+}
+.o-rit-resumen-cuerpo { flex: 1; min-width: 0; display: grid; gap: var(--o-sp-1); }
+.o-rit-racha { margin: 0; font-size: var(--o-fs-md); font-weight: var(--o-fw-bold); color: var(--o-text); }
+.o-rit-barra { height: var(--o-sp-2); margin-top: var(--o-sp-2); background: var(--o-surface-3); border-radius: var(--o-radius-circle); overflow: hidden; }
+.o-rit-barra > span { display: block; height: 100%; width: var(--o-rit-pct, 0%); background: var(--o-mod, var(--o-text-2)); border-radius: inherit; transition: width var(--o-dur-3) var(--o-ease-out); }
+.o-rit-campo { position: relative; overflow: hidden; }
+.o-rit-campo::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: var(--o-sp-1);
+  background: transparent; transition: background-color var(--o-dur-2) var(--o-ease-out);
+}
+.o-rit-campo--lleno::before { background: var(--o-mod, var(--o-text-2)); }
+.o-rit-energias { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--o-sp-2); }
+.o-rit-energia { justify-content: center; padding: 0; }
+.o-rit-completo { display: grid; gap: var(--o-sp-1); }
+.o-rit-completo .o-card-titulo { color: var(--o-text); }
+html[data-tema="gris"] .o-rit-ico { background: var(--o-surface-2); color: var(--o-text-2); }
+html[data-tema="gris"] .o-rit-campo--lleno::before, html[data-tema="gris"] .o-rit-barra > span { background: var(--o-text-2); }
+html[data-tema="gris"] .o-rit :is(.o-input:focus, .o-chip[aria-pressed="true"]) { border-color: var(--o-text-2); }
+html[data-tema="gris"] .o-rit { --o-mod: var(--o-text-2); --o-mod-t: var(--o-text); }
+/* El root de la app sigue con .mk3-ritual (app.js:644) y su regla :where de modo gris pinta los títulos con el acento viejo. */
+html[data-tema="gris"] .o-rit .o-mod-titulo { color: var(--o-text); }
+@media (min-width: 768px) { .o-rit { gap: var(--o-sp-4); } }

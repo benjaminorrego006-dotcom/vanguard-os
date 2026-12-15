@@ -48,56 +48,52 @@ export async function render() {
   const campoHtml = ({ k, t, ph }) => {
     const lleno = !!(ritual[k] && String(ritual[k]).trim());
     return `
-      <div class="card" style="padding: 16px 16px 14px 20px; position: relative; overflow: hidden; margin-bottom: 12px;">
-        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: ${lleno ? 'var(--accent-ritual)' : 'var(--surface-border)'};"></div>
-        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">${t}</label>
-        <textarea class="ritual-campo" data-campo="${k}" rows="2" placeholder="${ph}"
-          style="width: 100%; background: var(--bg-base); border: 1px solid var(--surface-border); color: var(--text-primary); padding: 12px 14px; font-size: 15px; font-family: inherit; box-sizing: border-box; outline: none; resize: vertical;">${escapeHtml(ritual[k] || '')}</textarea>
+      <div class="o-card o-campo o-rit-campo${lleno ? ' o-rit-campo--lleno' : ''}">
+        <label for="ritual-${k}">${t}</label>
+        <textarea id="ritual-${k}" class="o-input ritual-campo" data-campo="${k}" rows="2" placeholder="${ph}">${escapeHtml(ritual[k] || '')}</textarea>
       </div>`;
   };
 
   const energiaHtml = [1, 2, 3, 4, 5].map(n => `
-    <button class="ritual-energia tappable" data-valor="${n}"
-      style="flex: 1; padding: 14px 0; border: none; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 16px;
-      background: ${ritual.energia === n ? 'var(--accent-ritual)' : 'var(--surface-2)'};
-      color: ${ritual.energia === n ? '#000' : 'var(--text-secondary)'};">${n}</button>`).join('');
+    <button type="button" class="o-chip o-rit-energia" data-valor="${n}" aria-label="Energía ${n} de 5" aria-pressed="${ritual.energia === n}"><span class="o-num">${n}</span></button>`).join('');
+
+  const icono = completo
+    ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>'
+    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path></svg>';
+  const pct = (hechos / total) * 100;
 
   return `
-    <div style="padding: 20px 20px 0 20px; font-family: var(--font-body);">
+    <div class="o-vista o-mod-plan o-rit">
 
-      <div class="flex-between" style="margin-bottom: 20px;">
+      <div class="o-mod-cab">
         <div>
-          <h1 style="font-size: 30px; font-weight: 800; margin: 0; color: var(--text-primary); letter-spacing: -0.5px;">Ritual</h1>
-          <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">${escapeHtml(fechaLarga)}</div>
-        </div>
-        <div class="icon-chip" style="width: 40px; height: 40px; background: var(--surface-2); border: 1px solid var(--surface-border); color: var(--text-secondary);">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path></svg>
+          <h1 class="o-mod-titulo" data-foto="titulo">Ritual</h1>
+          <p class="o-mod-sub" data-foto="fecha">${escapeHtml(fechaLarga)}</p>
         </div>
       </div>
 
-      <div class="card card-hero" style="margin-bottom: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 14px;">
-        <div style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; background: var(--rtp, rgba(139,124,255,0.14)); display: flex; align-items: center; justify-content: center; font-size: 24px;">${completo ? '✅' : '🌅'}</div>
-        <div style="flex: 1;">
-          <div style="font-size: 14px; font-weight: 700; color: var(--text-primary);"><span class="num">${racha.actual}</span> ${racha.actual === 1 ? 'día seguido' : 'días seguidos'} de ritual</div>
-          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;"><span class="num">${hechos}</span> de <span class="num">${total}</span> campos completados hoy</div>
-          <div style="height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px;">
-            <div style="height: 100%; width: ${(hechos / total) * 100}%; background: var(--accent-ritual);"></div>
+      <div class="o-card o-card--destacada o-rit-resumen">
+        <span class="o-rit-ico" aria-hidden="true">${icono}</span>
+        <div class="o-rit-resumen-cuerpo">
+          <p class="o-rit-racha" data-foto="racha"><span class="o-num">${racha.actual}</span> ${racha.actual === 1 ? 'día seguido' : 'días seguidos'} de ritual</p>
+          <p class="o-card-texto" data-foto="progreso"><span class="o-num">${hechos}</span> de <span class="o-num">${total}</span> campos completados hoy</p>
+          <div class="o-rit-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="Progreso del ritual">
+            <span data-foto="pct" data-pct="${pct}" style="--o-rit-pct: ${pct}%"></span>
           </div>
         </div>
       </div>
 
       ${CAMPOS.map(campoHtml).join('')}
 
-      <div class="card" style="padding: 16px 16px 14px 20px; position: relative; overflow: hidden;">
-        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: ${ritual.energia ? 'var(--accent-ritual)' : 'var(--surface-border)'};"></div>
-        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">¿Con qué energía arrancas?</label>
-        <div style="display: flex; gap: 6px;">${energiaHtml}</div>
+      <div class="o-card o-campo o-rit-campo${ritual.energia ? ' o-rit-campo--lleno' : ''}" role="group" aria-labelledby="ritual-energia-et">
+        <span class="o-campo-etiqueta" id="ritual-energia-et" data-foto="energia-etiqueta">¿Con qué energía arrancas?</span>
+        <div class="o-rit-energias">${energiaHtml}</div>
       </div>
 
       ${completo ? `
-        <div class="card" style="margin-top: 16px; padding: 16px 20px; border-color: var(--accent-ritual);">
-          <div style="font-size: 15px; font-weight: 700; color: var(--accent-ritual-t);">Ritual completo</div>
-          <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Ya sabes cómo se ve un buen día de hoy. Ahora ejecútalo.</div>
+        <div class="o-card o-card--destacada o-rit-completo" data-foto="completo" role="status">
+          <h2 class="o-card-titulo" data-foto="completo-titulo">Ritual completo</h2>
+          <p class="o-card-texto" data-foto="completo-texto">Ya sabes cómo se ve un buen día de hoy. Ahora ejecútalo.</p>
         </div>` : ''}
     </div>`;
 }
@@ -127,7 +123,7 @@ export function mountListeners() {
   });
 
   // La energía sí repinta: es un toggle y no hay foco de texto que perder.
-  document.querySelectorAll('.ritual-energia').forEach(btn => {
+  document.querySelectorAll('.o-rit-energia').forEach(btn => {
     btn.addEventListener('click', async (e) => {
       const valor = Number(e.currentTarget.getAttribute('data-valor'));
       await db.setRitualCampo(hoy, 'energia', valor);
