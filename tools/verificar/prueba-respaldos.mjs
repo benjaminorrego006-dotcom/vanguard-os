@@ -102,7 +102,11 @@ export async function probarRespaldos(browser, base, salida) {
     await dRespaldo.saveAs(rutaRespaldo);
     const jsonRespaldo = JSON.parse(fs.readFileSync(rutaRespaldo, 'utf8'));
     r.exportar = { archivo: dRespaldo.suggestedFilename(), version: jsonRespaldo.version, tablas: Object.keys(jsonRespaldo.idb || {}).length, aviso: await esperarAviso(page, /Respaldo exportado/) };
-    await abrirConfiguracion(page);
+    // Sin re-navegar: la vista debe repintar sola la línea de estado.
+    await page.waitForFunction((antes) => {
+      const t = document.querySelector('[data-foto="cfg-estado"]')?.textContent?.trim();
+      return t && t !== antes;
+    }, r.estadoAntes[0], { timeout: 10000 });
     r.estadoDespues = await texto(page, '[data-foto="cfg-estado"]');
 
     // El foco del teclado se ve en la etiqueta de Restaurar.

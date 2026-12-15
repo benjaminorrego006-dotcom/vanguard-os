@@ -316,7 +316,7 @@ export function mountListeners() {
     });
   }
 
-  document.getElementById('btn-cfg-export')?.addEventListener('click', () => exportAllData());
+  document.getElementById('btn-cfg-export')?.addEventListener('click', async () => { await exportAllData(); await refresh(); });
 
   // Fotos de progreso (Fase 6): archivo aparte; importar no duplica ids.
   document.getElementById('btn-cfg-fotos-export')?.addEventListener('click', async (e) => {
