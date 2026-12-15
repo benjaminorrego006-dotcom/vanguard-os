@@ -224,6 +224,28 @@ html[data-tema="gris"] .o-lab.o-mod-plan .o-lab-tar-racha-valor { color: var(--o
   .o-lab.o-mod-plan .o-lab-tar-historial-fecha { flex-shrink: 0; white-space: nowrap; }
 }
 
+/* --- Hábitos: Desglose (resúmenes, donut con leyenda, mejor racha) --- */
+.o-lab.o-mod-habitos .o-lab-hab-desglose { display: grid; gap: var(--o-sp-4); min-width: 0; }
+.o-lab.o-mod-habitos .o-lab-hab-desglose > * { min-width: 0; }
+.o-lab.o-mod-habitos .o-lab-hab-resumenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--o-sp-3); min-width: 0; }
+.o-lab.o-mod-habitos .o-lab-hab-resumen { display: grid; gap: var(--o-sp-1); min-width: 0; align-content: start; }
+.o-lab.o-mod-habitos .o-lab-hab-resumen > .o-rotulo { margin: 0; overflow-wrap: anywhere; }
+.o-lab.o-mod-habitos .o-lab-hab-cifra { font-family: var(--o-font-num); font-size: var(--o-fs-xl); font-weight: var(--o-fw-bold); line-height: 1; color: var(--o-mod-t); overflow-wrap: anywhere; }
+.o-lab.o-mod-habitos .o-lab-hab-leyenda { list-style: none; margin: var(--o-sp-3) 0 0; padding: 0; display: grid; gap: var(--o-sp-1); }
+.o-lab.o-mod-habitos .o-lab-hab-leyenda-fila { display: flex; align-items: center; gap: var(--o-sp-2); min-height: var(--o-sp-6); font-size: var(--o-fs-sm); }
+.o-lab.o-mod-habitos .o-lab-hab-leyenda-marca { width: var(--o-sp-2); height: var(--o-sp-2); border-radius: var(--o-radius-check); background: var(--tono, var(--o-mod)); flex-shrink: 0; }
+.o-lab.o-mod-habitos .o-lab-hab-leyenda-nombre { flex: 1; min-width: 0; color: var(--o-text); font-weight: var(--o-fw-semibold); overflow-wrap: anywhere; }
+.o-lab.o-mod-habitos .o-lab-hab-leyenda-pct { color: var(--o-text-2); font-family: var(--o-font-num); }
+.o-lab.o-mod-habitos .o-lab-hab-racha { display: grid; gap: var(--o-sp-1); min-width: 0; text-align: center; }
+.o-lab.o-mod-habitos .o-lab-hab-racha > .o-rotulo { margin: 0; }
+.o-lab.o-mod-habitos .o-lab-hab-racha-valor { font-family: var(--o-font-num); font-size: var(--o-fs-2xl); font-weight: var(--o-fw-black); line-height: 1; color: var(--o-mod-t); overflow-wrap: anywhere; }
+/* Modo sobrio: cifras y racha neutras; las marcas de leyenda conservan su --tono. */
+html[data-tema="gris"] .o-lab.o-mod-habitos .o-lab-hab-cifra,
+html[data-tema="gris"] .o-lab.o-mod-habitos .o-lab-hab-racha-valor { color: var(--o-text); }
+@media (min-width: 768px) {
+  .o-lab.o-mod-habitos .o-lab-hab-resumenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* --- Metas (goal-card): tarjeta al estilo de sobre de Finanzas --- */
 .o-lab .o-lab-meta { display: grid; gap: var(--o-sp-2); min-width: 0; }
 .o-lab .o-lab-meta-cab { display: flex; align-items: center; gap: var(--o-sp-2); min-width: 0; }
