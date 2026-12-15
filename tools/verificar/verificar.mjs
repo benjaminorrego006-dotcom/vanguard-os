@@ -1648,7 +1648,7 @@ async function main() {
     afirmar(desactivar.pantalla.titulo === 'Desactivar PIN' && desactivar.incorrecto.aviso === 'PIN incorrecto' && desactivar.incorrecto.activo && desactivar.trasCancelar.activo, `desactivar, casos que no lo quitan: ${JSON.stringify(desactivar)}`);
     afirmar(desactivar.hecho.activo === false && desactivar.hecho.guardado.marca === null && desactivar.hecho.guardado.hash === false && desactivar.hecho.vuelveActivar === 1, `desactivar: ${JSON.stringify(desactivar.hecho)}`);
     // Ninguna prueba dejó un PIN activo.
-    afirmar(r.pinAlTerminar.length === 7 && r.pinAlTerminar.every((p) => p.marca === null && p.hash === false), `quedó un PIN activo: ${JSON.stringify(r.pinAlTerminar.filter((p) => p.marca !== null || p.hash))}`);
+    afirmar(r.pinAlTerminar.length === 8 && r.pinAlTerminar.every((p) => p.marca === null && p.hash === false), `quedó un PIN activo (o faltan comprobaciones: ${r.pinAlTerminar.length} de 8): ${JSON.stringify(r.pinAlTerminar.filter((p) => p.marca !== null || p.hash))}`);
   });
 
   await prueba('Configuración › Recordatorios y Diagnóstico · interruptor .o-switch, los 7 estados, hora por tipo y Diagnóstico, sin push real (permisos simulados de Playwright)', async () => {
