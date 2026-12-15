@@ -34,7 +34,7 @@ const diaCorto = (clave) => {
   return `${conMayuscula(f.toLocaleDateString('es-CL', { weekday: 'short' }).replace('.', ''))} ${formatFechaCorta(f)}`;
 };
 const conUnidad = (v, u) => `<span class="o-num">${formatNumero(v)}</span> ${u}`;
-// Variación en Órbita (textoDelta, con .num, sigue para el Laboratorio).
+// Variación en Órbita (textoDelta, con .o-num, sigue para el Laboratorio).
 const deltaOrbita = (delta) => (delta === 0 ? 'sin cambios'
   : `<span class="o-num">${delta > 0 ? '+' : '−'}${formatNumero(Math.abs(delta))}</span>`);
 // Color real de un token de Órbita en Entreno (Chart.js no entiende var()).
@@ -54,7 +54,7 @@ export function variacionPeso30(medidas, hoy = diaKeyDe(new Date())) {
 }
 // Solo el número va en mono.
 const textoVariacion = (delta) => (delta === 0 ? 'sin cambios en 30 días'
-  : `<span class="num">${delta > 0 ? '+' : '−'}${formatNumero(Math.abs(delta))}</span> en 30 días`);
+  : `<span class="o-num">${delta > 0 ? '+' : '−'}${formatNumero(Math.abs(delta))}</span> en 30 días`);
 
 // --- Series para los gráficos (funciones puras) -----------------------------------
 // Un punto por día con `campo`: el último registrado ese día (medidas viene
@@ -93,7 +93,7 @@ export function variacionPesoMes(medidas, hoy = diaKeyDe(new Date())) {
   return { ultimo: ultimo.valor, delta: Math.round((ultimo.valor - base.valor) * 10) / 10, desde: base.fecha, mes: formatMes(fechaLocalDe(hoy)) };
 }
 export const textoDelta = (delta) => (delta === 0 ? 'sin cambios'
-  : `<span class="num">${delta > 0 ? '+' : '−'}${formatNumero(Math.abs(delta))}</span>`);
+  : `<span class="o-num">${delta > 0 ? '+' : '−'}${formatNumero(Math.abs(delta))}</span>`);
 
 // --- Tarjeta de la vista principal ---------------------------------------------
 // Tarjeta de Cuerpo en Entreno › Progreso (Órbita, Fase 9). data-foto: lo

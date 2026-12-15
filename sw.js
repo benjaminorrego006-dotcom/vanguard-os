@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vanguard-os-v421';
+const CACHE_NAME = 'vanguard-os-v422';
 const PRECACHE_URLS = [
   './',
   './index.html',

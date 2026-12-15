@@ -329,14 +329,14 @@ async function renderMetas() {
     return `
       <div>
         ${EmptyState('Sin metas todavía', 'Ej. "Levantar 100kg en sentadilla", "Completar 20 sesiones este trimestre" o "Correr 50km este mes"')}
-        <button id="btn-lab-entreno-nueva-meta" style="margin-top: 12px; background: transparent; color: var(--text-primary); border: 1px dashed var(--surface-border); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
+        <button id="btn-lab-entreno-nueva-meta" style="margin-top: 12px; background: transparent; color: var(--o-text); border: 1px dashed var(--o-line); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
       </div>`;
   }
 
   return `
     <div style="display: flex; flex-direction: column; gap: 12px;">
       ${metas.map(g => renderGoalCard(g)).join('')}
-      <button id="btn-lab-entreno-nueva-meta" style="margin-top: 4px; background: transparent; color: var(--text-primary); border: 1px dashed var(--surface-border); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
+      <button id="btn-lab-entreno-nueva-meta" style="margin-top: 4px; background: transparent; color: var(--o-text); border: 1px dashed var(--o-line); padding: 12px; cursor: pointer; font-weight: 600; width: 100%;">+ Nueva meta</button>
     </div>`;
 }
 
