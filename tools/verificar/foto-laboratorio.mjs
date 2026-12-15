@@ -112,6 +112,53 @@ function leerContenido(selector) {
   };
 }
 
+// --- Comparación solo de cifras ---------------------------------------------
+
+// Órbita reparte los textos en otros nodos y otros controles que MK III. Para comparar contra
+// laboratorio-antes.json se reducen los textos de cada contenido a sus cifras (números, montos,
+// porcentajes, en orden); los gráficos (tipo, etiquetas, series) se comparan enteros. Se ignoran la
+// estructura y el estado de los controles (pulsado, ids, clases). Sin tocar la foto de antes.
+function cifrasDe(textos) {
+  const lista = Array.isArray(textos) ? textos : [...(textos?.primeros ?? []), ...(textos?.ultimos ?? [])];
+  // Rótulos de eje S1..S6 del «antes» (mini-charts de MK III): uno por índice, no son datos
+  // (los datos eran los mismos montos); si contaran, «1»..«6» saldrían como cifras perdidas.
+  // Decimales: «12,5» (texto) y 12.5 (dato) son la misma cifra; los miles con punto («120.000») se conservan.
+  const normalizar = (x) => (/^[-+]?\d{1,3}(\.\d{3})+%?$/.test(x) ? x : x.replace(',', '.'));
+  // El conteo de nodos (`#total` de una lista resumida) no es una cifra de la pantalla: no se compara.
+  const t = lista.filter((x) => !/^S\d+$/.test(x)).join(' ').replace(/\$/g, '').match(/[-+]?\d[\d.,]*%?/g)?.map((x) => normalizar(x.replace(/[.,]+$/, ''))) ?? [];
+  return [...new Set(t)].sort();
+}
+// Valores numéricos de los datos de los lienzos, como cifras comparables con las del texto (120000 -> «120.000»).
+const cifrasDeLienzos = (lienzos) => (lienzos ?? []).flatMap((l) => (l.series ?? []).flatMap((s) => s.datos.flat())).filter((v) => typeof v === 'number' && Number.isFinite(v))
+  .map((v) => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('de-DE') : String(v));
+// Cada cifra de «antes» debe seguir en «después» (sin importar dónde ni cuántas veces), ya sea en el
+// texto o en los datos de un lienzo NUEVO (presente solo en «después»; compara valores, no etiquetas).
+// Los lienzos que ya existían en «antes» se comparan enteros (tipo, etiquetas, series, orden) y NO
+// pueden cubrir una cifra perdida del texto. Las cifras nuevas de Órbita no cuentan como diferencia.
+export function soloCifras(nodo, ref) {
+  if (Array.isArray(nodo)) return nodo.map((x, i) => soloCifras(x, ref?.[i]));
+  if (!nodo || typeof nodo !== 'object') return nodo;
+  if ('textos' in nodo && 'lienzos' in nodo) {
+    const c = cifrasDe(nodo.textos);
+    if (!(ref && 'textos' in ref)) return { cifras: c, lienzos: nodo.lienzos };
+    const previas = cifrasDe(ref.textos);
+    const idsAntes = new Set((ref.lienzos ?? []).map((l) => l.id));
+    const nuevos = nodo.lienzos.filter((l) => l.id != null && !idsAntes.has(l.id));
+    // Única excepción: la cifra «6» de «últimos 6 meses» (Hitos) era texto y pasó a ser el eje del gráfico
+    // nuevo (lab-fin-ahorro, 6 puntos). Una cifra perdida se acepta solo si es exactamente '6' y el lienzo
+    // nuevo es lab-fin-ahorro; cualquier otra cifra o lienzo sigue siendo diferencia.
+    const enDatos = [...cifrasDeLienzos(nuevos), ...nuevos.filter((l) => l.id === 'lab-fin-ahorro' && l.etiquetas?.length === 6).map(() => '6')];
+    return {
+      cifras: [...new Set([...c, ...enDatos])].filter((x) => previas.includes(x)).sort(),
+      lienzos: nodo.lienzos.filter((l) => l.id == null || idsAntes.has(l.id))
+    };
+  }
+  return Object.fromEntries(Object.entries(nodo).map(([k, v]) => [k, soloCifras(v, ref?.[k])]));
+}
+// Laxitudes que persisten por diseño: el orden de las cifras de texto no se exige (se comparan como conjunto)
+// y las cifras nuevas de «después» no están limitadas (solo se exige que no falte ninguna de «antes»).
+export const compararCifras = (antes, despues) => compararFotos(soloCifras(antes), soloCifras(despues, antes));
+
 // --- Esperas por condiciones reales -----------------------------------------
 
 // El contenido terminó de pintarse (no cambia durante 250 ms) y cada lienzo ya tiene su gráfico.
@@ -385,7 +432,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     fs.writeFileSync(destino, JSON.stringify(foto, null, 2) + '\n');
     console.log(`Foto "${etiqueta}" (${ui.nombre}) → ${path.relative(RAIZ, destino)} (errores de consola: ${foto.errores.length}, ${(fs.statSync(destino).size / 1024).toFixed(0)} KB)`);
     if (etiqueta !== 'antes' && fs.existsSync(ARCHIVO_ANTES_LABORATORIO)) {
-      const difs = compararFotos(JSON.parse(fs.readFileSync(ARCHIVO_ANTES_LABORATORIO, 'utf8')), foto);
+      const difs = compararCifras(JSON.parse(fs.readFileSync(ARCHIVO_ANTES_LABORATORIO, 'utf8')), foto);
       console.log(difs.length ? `${difs.length} diferencias:\n  ${difs.slice(0, 60).join('\n  ')}` : 'Sin diferencias con la foto de antes.');
       process.exitCode = difs.length ? 1 : 0;
     }

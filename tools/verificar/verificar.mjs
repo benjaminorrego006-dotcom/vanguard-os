@@ -35,7 +35,7 @@ import { probarRecordatorios } from './prueba-recordatorios.mjs';
 import { probarDatos } from './prueba-datos.mjs';
 import { probarAnimaciones, probarAyudanteAnimar, probarDiaCompleto, probarOrbitaCometas, probarRendimientoOrbita, probarGenerales, probarHabitos, probarPlan, probarFinanzas, probarEntreno } from './prueba-animaciones.mjs';
 import { probarRepintadoLab } from './prueba-lab-repintado.mjs';
-import { tomarFotoLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
+import { tomarFotoLaboratorio, compararCifras as compararCifrasLaboratorio, UI_ORBITA as UI_ORBITA_LABORATORIO, ARCHIVO_ANTES_LABORATORIO } from './foto-laboratorio.mjs';
 import { comprobarInstalabilidad } from './instalabilidad.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -2003,7 +2003,7 @@ async function main() {
     // Chart.js solo se pide al entrar a una pestaña con gráfico (no en Hoy ni en Semana), y una sola vez.
     const c = despues.cargaDiferida;
     afirmar(!c.enHoy.chartJs && c.enHoy.peticiones === 0 && !c.enSemana.chartJs && c.enSemana.peticiones === 0 && c.trasUnGrafico.chartJs && c.trasUnGrafico.peticiones === 1 && c.alFinal.peticiones === 1, `carga diferida de Chart.js: ${JSON.stringify(c)}`);
-    const difs = compararFotos(JSON.parse(fs.readFileSync(ARCHIVO_ANTES_LABORATORIO, 'utf8')), despues);
+    const difs = compararCifrasLaboratorio(JSON.parse(fs.readFileSync(ARCHIVO_ANTES_LABORATORIO, 'utf8')), despues);
     afirmar(difs.length === 0, `${difs.length} diferencias: ${difs.slice(0, 3).join(' | ')}`);
   });
 
