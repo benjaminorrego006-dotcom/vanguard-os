@@ -1610,6 +1610,8 @@ async function main() {
     afirmar(entrar.aviso === 'Sesión iniciada' && /^Sesión iniciada: demo@ejemplo\.com Todavía sin sincronizar/.test(entrar.texto) && entrar.llamada?.email === 'demo@ejemplo.com', `iniciar sesión: ${JSON.stringify(entrar)}`);
     afirmar(/^Sincronizado: \d+ subidos, \d+ bajados$/.test(sincronizar.aviso) && /^Sincronizado /.test(sincronizar.ultima) && sincronizar.botonVuelve.texto === 'Sincronizar ahora' && !sincronizar.botonVuelve.deshabilitado, `sincronizar: ${JSON.stringify(sincronizar)}`);
     afirmar(salir.aviso === 'Sesión cerrada' && salir.llamada, `cerrar sesión: ${JSON.stringify(salir)}`);
+    // Enter en la contraseña envía el formulario: exactamente un login, con el aviso esperado.
+    afirmar(r.flujos.enter.llamadas === 1 && r.flujos.enter.aviso === 'Invalid login credentials' && r.flujos.enter.enForm === true, `Enter en la contraseña: ${JSON.stringify(r.flujos.enter)}`);
   });
 
   await prueba('Configuración › Seguridad · activar, cambiar y desactivar el PIN (color y sobrio, 3 anchos): respaldo previo, cancelar sin dejar un PIN a medias, contraste AA, 44 px y foco', async () => {

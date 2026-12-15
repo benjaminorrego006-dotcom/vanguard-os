@@ -60,6 +60,7 @@ export function renderAuthSection(session, ultimaSyncTs = null) {
   // Los campos conservan su type, autocomplete y placeholder: así el gestor de
   // contraseñas del navegador los sigue reconociendo.
   return `
+    <form id="auth-form" novalidate>
     <div class="o-cfg-campos">
       <div class="o-campo">
         <label for="auth-email">Email</label>
@@ -72,8 +73,9 @@ export function renderAuthSection(session, ultimaSyncTs = null) {
     </div>
     <div class="o-cfg-acciones o-cfg-acciones--par">
       <button id="btn-auth-signup" type="button" class="o-btn o-btn--secundario o-btn--bloque">Crear cuenta</button>
-      <button id="btn-auth-login" type="button" class="o-btn o-btn--primario o-btn--bloque">Iniciar sesión</button>
+      <button id="btn-auth-login" type="submit" class="o-btn o-btn--primario o-btn--bloque">Iniciar sesión</button>
     </div>
+    </form>
     ${PRIVACIDAD_LINK}
   `;
 }
@@ -121,7 +123,9 @@ export function attachAuthListeners(containerId) {
     refresh();
   });
 
-  document.getElementById('btn-auth-login')?.addEventListener('click', async () => {
+  // Enter en un campo envía el formulario: mismo login que el botón.
+  document.getElementById('auth-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
     const { email, password } = readCreds();
     if (!email || !password) return Toast('Completa email y contraseña', 'warning');
     const { error } = await getSupabase().auth.signInWithPassword({ email, password });

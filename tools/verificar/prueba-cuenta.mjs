@@ -97,6 +97,12 @@ export async function probarCuenta(browser, base, salida, { fallasContraste }) {
     await page.locator('#btn-auth-login').click();
     r.flujos.mala = { aviso: await esperarAviso(page, /Invalid login credentials/), sigueElFormulario: await page.locator('#btn-auth-login').count() === 1, llamadas: await llamadas(page) };
 
+    // Enter en la contraseña envía el formulario y dispara el mismo login (stub, sin red).
+    await limpiarAvisos(page);
+    const antesEnter = (await llamadas(page)).filter((l) => l.metodo === 'signInWithPassword').length;
+    await page.locator('#auth-password').press('Enter');
+    r.flujos.enter = { aviso: await esperarAviso(page, /Invalid login credentials/), llamadas: (await llamadas(page)).filter((l) => l.metodo === 'signInWithPassword').length - antesEnter, enForm: await page.evaluate(() => !!document.getElementById('auth-password').closest('form#auth-form')) };
+
     // Crear cuenta: pide confirmar el correo y vuelve a esta misma página.
     await page.locator('#auth-email').fill('nuevo@ejemplo.com');
     await page.locator('#auth-password').fill('secreto123');
