@@ -1,8 +1,8 @@
 /* Tarjetas — profundidad por borde, no por sombra (lenguaje visual 2026) */
 .card {
-  background-color: var(--surface-1);
+  background-color: var(--o-surface-1);
   border-radius: var(--o-radius-card); /* Esquina Vanguard (Órbita) */
-  border: 1px solid var(--surface-border); /* Borde sutil = la "profundidad" */
+  border: 1px solid var(--o-line); /* Borde sutil = la "profundidad" */
   padding: var(--space-4);
   margin-bottom: var(--space-3);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
@@ -47,7 +47,7 @@
 /* Segmented control tipo iOS (pestañas de Finanzas, filtros de historial) */
 .segmented-control {
   display: flex; gap: 4px;
-  background: var(--surface-2);
+  background: var(--o-surface-2);
   padding: 4px;
   border-radius: var(--o-radius-control);
 }
@@ -60,14 +60,14 @@
   font-size: 13px;
   font-family: inherit;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--o-text-2);
   cursor: pointer;
   transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .segmented-control button.active {
-  background: var(--surface-1);
-  color: var(--text-primary);
+  background: var(--o-surface-1);
+  color: var(--o-text);
 }
 
 /* Riel de pestañas que no caben (Finanzas a 375 px): sin barra de scroll y
@@ -117,7 +117,7 @@ input[type="number"] {
 .avatar {
   width: 32px; height: 32px;
   border-radius: 50%;
-  background-color: var(--surface-2);
+  background-color: var(--o-surface-2);
   display: flex; align-items: center; justify-content: center;
   font-size: 14px; font-weight: 600;
 }
@@ -142,7 +142,7 @@ input[type="number"] {
 /* Grid / Util */
 .flex-row { display: flex; align-items: center; }
 .flex-between { display: flex; justify-content: space-between; align-items: center; }
-.text-muted { color: var(--text-secondary); font-size: 13px; }
+.text-muted { color: var(--o-text-2); font-size: 13px; }
 
 /* ============================================================
    Sistema global de modales (bottom sheet estilo iOS)
@@ -165,11 +165,11 @@ input[type="number"] {
 .modal-overlay.open { opacity: 1; display: flex; }
 
 .modal-content {
-  background: var(--surface-1);
+  background: var(--o-surface-1);
   background-image: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0) 30%);
   width: 100%; max-width: 500px;
   border-radius: var(--o-radius-sheet);
-  border: 1px solid var(--glass-border); border-bottom: none;
+  border: 1px solid var(--o-line); border-bottom: none;
   padding: 14px 24px calc(28px + env(safe-area-inset-bottom)) 24px;
   transform: translateY(100%); opacity: 0;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
@@ -179,11 +179,11 @@ input[type="number"] {
 }
 .modal-content::before {
   content: ''; display: block; width: 36px; height: 4px;
-  background: var(--surface-border); margin: 0 auto 18px auto;
+  background: var(--o-line); margin: 0 auto 18px auto;
 }
 @media (min-width: 640px) {
   .modal-overlay { align-items: center; padding: 20px; }
-  .modal-content { border-bottom: 1px solid var(--glass-border); transform: scale(0.95) translateY(20px); padding: 30px 24px; }
+  .modal-content { border-bottom: 1px solid var(--o-line); transform: scale(0.95) translateY(20px); padding: 30px 24px; }
   .modal-content::before { display: none; }
 }
 /* Puente MK III → Órbita («Esquina Vanguard»): modales y hojas MK III de
@@ -218,9 +218,9 @@ input[type="number"] {
 input[type="date"] { color-scheme: dark; }
 
 .input-group { margin-bottom: 20px; }
-.input-group label { display: block; color: var(--text-secondary); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.input-group label { display: block; color: var(--o-text-2); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .input-group input, .input-group select, .input-group textarea {
-  width: 100%; background: var(--bg-base); border: 1px solid var(--surface-border); color: var(--text-primary);
+  width: 100%; background: var(--o-bg); border: 1px solid var(--o-line); color: var(--o-text);
   padding: 14px 16px; border-radius: 14px; font-size: 16px; box-sizing: border-box; outline: none;
   font-family: inherit; transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -254,9 +254,9 @@ input[type="date"] { color-scheme: dark; }
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--vi-t);
+  color: var(--o-plan-t);
 }
-.chip-vidas--vacio { color: var(--text-disabled); }
+.chip-vidas--vacio { color: var(--o-text-3); }
 .escudo-vida { display: block; flex-shrink: 0; }
 
 /* Últimos 7 días de la racha: activo (relleno), protegido por una vida
@@ -277,7 +277,7 @@ input[type="date"] { color-scheme: dark; }
 .racha-dia-letra {
   font-size: 10px;
   font-weight: 700;
-  color: var(--text-disabled);
+  color: var(--o-text-3);
 }
 .racha-dia-marca {
   width: 100%;
@@ -287,9 +287,9 @@ input[type="date"] { color-scheme: dark; }
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 1px solid var(--surface-border);
+  border: 1px solid var(--o-line);
   border-radius: var(--o-radius-check);
-  color: var(--vi-t);
+  color: var(--o-plan-t);
 }
 .racha-dia--activo .racha-dia-marca {
   background: var(--vi);
@@ -322,7 +322,7 @@ input[type="date"] { color-scheme: dark; }
   margin-bottom: 20px;
   text-align: left;
   font: inherit;
-  color: var(--text-primary);
+  color: var(--o-text);
   background: color-mix(in srgb, var(--state-high) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--state-high) 40%, transparent);
   cursor: pointer;
@@ -332,7 +332,7 @@ input[type="date"] { color-scheme: dark; }
   height: 36px;
   flex-shrink: 0;
   background: color-mix(in srgb, var(--state-high) 18%, transparent);
-  color: var(--state-high-t);
+  color: var(--o-alert-t);
 }
 .alerta-caja-cuerpo {
   flex: 1;
@@ -344,7 +344,7 @@ input[type="date"] { color-scheme: dark; }
 .alerta-caja-titulo {
   font-size: 13px;
   font-weight: 700;
-  color: var(--state-high-t);
+  color: var(--o-alert-t);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -352,9 +352,9 @@ input[type="date"] { color-scheme: dark; }
 .alerta-caja-linea {
   font-size: 12px;
   line-height: 1.4;
-  color: var(--text-primary);
+  color: var(--o-text);
 }
-.alerta-caja-mas { color: var(--text-secondary); }
+.alerta-caja-mas { color: var(--o-text-2); }
 
 /* Hoja inferior (bottom sheet) — Gasto/Ingreso/Ahorro/Transferir y el alta
    de hábito. Con el teclado abierto, un modal centrado queda partido a la
@@ -368,10 +368,10 @@ input[type="date"] { color-scheme: dark; }
    nunca le pasa nada aunque el contenido de adentro cambie de clase. */
 .sheet-overlay { align-items: flex-end !important; }
 .sheet-content {
-  background: var(--surface-1);
+  background: var(--o-surface-1);
   background-image: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0) 30%);
   width: 100%; max-width: 500px;
-  border: 1px solid var(--glass-border); border-bottom: none;
+  border: 1px solid var(--o-line); border-bottom: none;
   padding: 14px 24px calc(28px + env(safe-area-inset-bottom)) 24px;
   box-sizing: border-box;
   max-height: 90dvh; overflow-y: auto;
@@ -380,7 +380,7 @@ input[type="date"] { color-scheme: dark; }
 }
 .sheet-content::before {
   content: ''; display: block; width: 36px; height: 4px;
-  background: var(--surface-border); margin: 0 auto 18px auto;
+  background: var(--o-line); margin: 0 auto 18px auto;
   cursor: grab;
 }
 .modal-overlay.open .sheet-content { transform: translateY(0); opacity: 1; }
@@ -399,7 +399,7 @@ input[type="date"] { color-scheme: dark; }
    eso viven acá como utilidades en vez de estar inline en finanzas.js.
    Estas clases solo definen tipografía y layout, no geometría ni acento.
    ============================================================ */
-.fin-eyebrow { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em; color: var(--text-secondary); margin: 0; }
+.fin-eyebrow { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em; color: var(--o-text-2); margin: 0; }
 
 .fin-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .fin-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -410,29 +410,29 @@ input[type="date"] { color-scheme: dark; }
 
 .fin-stat-value { font-size: 26px; font-weight: 700; margin-top: 6px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-.fin-row-list .fin-row { display: flex; align-items: center; gap: 12px; padding: 13px 20px; border-top: 1px solid var(--line); }
+.fin-row-list .fin-row { display: flex; align-items: center; gap: 12px; padding: 13px 20px; border-top: 1px solid var(--o-line); }
 .fin-row-list .fin-row:first-child { border-top: none; }
 .fin-row .fin-who { flex: 1; min-width: 0; }
 .fin-row .fin-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fin-row .fin-meta { color: var(--text-secondary); font-size: 11.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-row .fin-meta { color: var(--o-text-2); font-size: 11.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fin-row .fin-amt { font-weight: 600; white-space: nowrap; flex-shrink: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 .fin-bc-head { display: flex; align-items: center; justify-content: space-between; }
-.fin-bc-figures { margin-top: 4px; color: var(--text-secondary); font-size: 12px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.fin-meter { height: 6px; background: var(--bg-base); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
+.fin-bc-figures { margin-top: 4px; color: var(--o-text-2); font-size: 12px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.fin-meter { height: 6px; background: var(--o-bg); border: 1px solid var(--o-line); overflow: hidden; margin-top: 10px; }
 .fin-meter i { display: block; height: 100%; background: var(--accent-purple); }
 .fin-meter i.warn { background: var(--state-medium); }
 .fin-meter i.danger { background: var(--state-high); }
 
 .fin-empty { padding: 48px 24px; text-align: center; }
 .fin-empty .fin-eyebrow { margin-bottom: 10px; }
-.fin-empty p.fin-desc { color: var(--text-secondary); max-width: 380px; margin: 10px auto 0; font-size: 12.5px; }
+.fin-empty p.fin-desc { color: var(--o-text-2); max-width: 380px; margin: 10px auto 0; font-size: 12.5px; }
 
 /* Tarjeta de sobre (R5): líneas de arrastre/transferencia y mini-gráfico
    de gasto contra el disponible de cada mes. Rojo solo con saldo negativo. */
-.sobre-linea { margin-top: 2px; color: var(--text-secondary); font-size: 11.5px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.sobre-linea.negativo { color: var(--state-high-t); }
-.fin-bc-figures.sobre-sobregiro { color: var(--state-high-t); }
+.sobre-linea { margin-top: 2px; color: var(--o-text-2); font-size: 11.5px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sobre-linea.negativo { color: var(--o-alert-t); }
+.fin-bc-figures.sobre-sobregiro { color: var(--o-alert-t); }
 .sobre-spark { display: flex; align-items: flex-end; gap: 2px; height: 12px; flex-shrink: 0; }
 .sobre-spark div { width: 3px; background: var(--accent-primary); opacity: 0.7; }
 .sobre-spark div.excedido { background: var(--state-high); }
@@ -443,29 +443,29 @@ input[type="date"] { color-scheme: dark; }
 .sobre-acciones { display: flex; align-items: center; gap: 2px; margin: -10px -10px -10px 0; }
 .sobre-acciones > button, .sobre-menu-btn {
   width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center;
-  background: transparent; border: none; color: var(--text-secondary); cursor: pointer;
+  background: transparent; border: none; color: var(--o-text-2); cursor: pointer;
 }
-.sobre-menu-btn[aria-expanded="true"] { color: var(--text-primary); background: var(--surface-2); }
+.sobre-menu-btn[aria-expanded="true"] { color: var(--o-text); background: var(--o-surface-2); }
 .sobre-menu-wrap { position: relative; }
 .sobre-menu {
   position: absolute; right: 0; top: 100%; z-index: 30; min-width: 160px;
-  display: flex; flex-direction: column; background: var(--surface-1); border: 1px solid var(--line);
+  display: flex; flex-direction: column; background: var(--o-surface-1); border: 1px solid var(--o-line);
 }
 .sobre-menu[hidden] { display: none; }
 .sobre-menu button {
   min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 10px; text-align: left;
-  background: transparent; border: none; border-bottom: 1px solid var(--line);
-  color: var(--text-primary); font: inherit; font-size: 14px; cursor: pointer;
+  background: transparent; border: none; border-bottom: 1px solid var(--o-line);
+  color: var(--o-text); font: inherit; font-size: 14px; cursor: pointer;
 }
 .sobre-menu button:last-child { border-bottom: none; }
-.sobre-menu button svg { color: var(--text-secondary); flex-shrink: 0; }
+.sobre-menu button svg { color: var(--o-text-2); flex-shrink: 0; }
 
 /* Sobres archivados (R3): sección colapsada al final de la lista de sobres. */
-.sobres-archivados { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
-.sobres-archivados summary { cursor: pointer; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em; color: var(--text-secondary); padding: 6px 0; }
-.sobre-archivado-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--text-secondary); }
+.sobres-archivados { margin-top: 16px; border-top: 1px solid var(--o-line); padding-top: 12px; }
+.sobres-archivados summary { cursor: pointer; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em; color: var(--o-text-2); padding: 6px 0; }
+.sobre-archivado-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--o-line); color: var(--o-text-2); }
 .sobre-archivado-row:first-of-type { border-top: none; }
-.desarchivar-env { flex-shrink: 0; background: transparent; border: 1px solid var(--surface-border); color: var(--text-primary); font-size: 12px; font-weight: 700; padding: 8px 12px; cursor: pointer; }
+.desarchivar-env { flex-shrink: 0; background: transparent; border: 1px solid var(--o-line); color: var(--o-text); font-size: 12px; font-weight: 700; padding: 8px 12px; cursor: pointer; }
 
 /* Empty state genérico: generaliza el mismo patrón de .fin-empty de arriba
    (texto centrado, sin caja ni ícono genérico) para el resto de la app —
@@ -473,8 +473,8 @@ input[type="date"] { color-scheme: dark; }
    Anotaciones y Hábitos. .fin-empty queda intacto (Finanzas ya lo usa
    directo con su propio eyebrow) para no arrastrar cambios a esa vista. */
 .vg-empty { padding: 48px 24px; text-align: center; }
-.vg-empty h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
-.vg-empty p.vg-desc { color: var(--text-secondary); max-width: 380px; margin: 10px auto 0; font-size: 12.5px; }
+.vg-empty h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--o-text); }
+.vg-empty p.vg-desc { color: var(--o-text-2); max-width: 380px; margin: 10px auto 0; font-size: 12.5px; }
 
 .fin-bal { font-size: 20px; font-weight: 700; margin-top: 8px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
@@ -522,16 +522,16 @@ html[data-tema="gris"] button:is([style*="background: var(--cy)"], [style*="back
   color: #0B0B0D !important;
 }
 html[data-tema="gris"] #confirm-ok[style*="state-high"] {
-  background: var(--surface-2) !important;
-  color: var(--state-high-t) !important;
-  border: 1px solid var(--surface-border) !important;
+  background: var(--o-surface-2) !important;
+  color: var(--o-alert-t) !important;
+  border: 1px solid var(--o-line) !important;
 }
 
 /* Movimientos (Revisión oct 5.1): en Gris los gastos van en rojo como texto,
    igual que "Gastos del mes" (antes en blanco); los ingresos ya van en verde
    y transferencias, asignaciones y ahorros quedan neutros. En Color, igual
    que siempre. */
-html[data-tema="gris"] .fin-amt--gasto { color: var(--state-high-t) !important; }
+html[data-tema="gris"] .fin-amt--gasto { color: var(--o-alert-t) !important; }
 
 
 /* Teclado numérico y chips de los formularios de Finanzas (Gasto, Ingreso,
@@ -544,7 +544,7 @@ html[data-tema="gris"] .fin-amt--gasto { color: var(--state-high-t) !important; 
 }
 .numpad-btn {
   min-height: var(--o-touch); padding: var(--o-sp-4);
-  background: transparent; border: none; color: var(--text-primary);
+  background: transparent; border: none; color: var(--o-text);
   font-family: inherit; font-size: var(--o-fs-xl); font-weight: var(--o-fw-regular);
   cursor: pointer; transition: background var(--o-dur-1) var(--o-ease-out);
 }

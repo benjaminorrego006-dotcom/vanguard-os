@@ -32,7 +32,7 @@ export function renderMiniChart(data, opts = {}) {
 
   if (!tieneDatos) {
     return `
-      <div style="display:flex; align-items:center; justify-content:center; height:${height}px; color: var(--text-disabled); font-size: 12px;">
+      <div style="display:flex; align-items:center; justify-content:center; height:${height}px; color: var(--o-text-3); font-size: 12px;">
         ${emptyText}
       </div>
     `;
@@ -44,7 +44,7 @@ export function renderMiniChart(data, opts = {}) {
   if (anterior > 0) {
     const pct = Math.round(((actual - anterior) / anterior) * 100);
     const sign = pct >= 0 ? '+' : '';
-    const deltaColor = pct >= 0 ? 'var(--state-success)' : 'var(--text-secondary)';
+    const deltaColor = pct >= 0 ? 'var(--state-success)' : 'var(--o-text-2)';
     deltaHtml = `<span class="num" style="color:${colorTexto(deltaColor)}; font-size: 12px; font-weight: 700; margin-left: 8px;">${sign}${pct}%</span>`;
   }
 
@@ -70,20 +70,20 @@ export function renderMiniChart(data, opts = {}) {
       // La primera y la última se alinean hacia adentro: centradas sobre el
       // punto se salían de la tarjeta (la última quedaba cortada a 375).
       const ancla = i === 0 ? 'start' : i === valores.length - 1 ? 'end' : 'middle';
-      dataPointsHtml += `<text x="${cx}" y="${textY}" fill="var(--text-secondary)" font-size="9" font-weight="500" text-anchor="${ancla}">${formatoEtiqueta(v)}</text>`;
+      dataPointsHtml += `<text x="${cx}" y="${textY}" fill="var(--o-text-2)" font-size="9" font-weight="500" text-anchor="${ancla}">${formatoEtiqueta(v)}</text>`;
     }
     // Círculo en cada punto (más grande el último)
     if (v > 0 || i === valores.length - 1) {
       dataPointsHtml += `<circle cx="${cx}" cy="${cy}" r="${i === valores.length - 1 ? 4 : 2.5}" fill="${color}"/>`;
     }
     // Etiqueta de semana (eje X)
-    dataPointsHtml += `<text x="${cx}" y="${height + 12}" fill="var(--text-disabled)" font-size="9" text-anchor="middle">S${i+1}</text>`;
+    dataPointsHtml += `<text x="${cx}" y="${height + 12}" fill="var(--o-text-3)" font-size="9" text-anchor="middle">S${i+1}</text>`;
   });
 
   return `
     <div>
       <div style="display:flex; align-items:baseline; margin-bottom: 8px;">
-        <span style="font-size: 28px; font-weight: 800; color: var(--text-primary); line-height:1;">${formato(actual)}${unidad}</span>
+        <span style="font-size: 28px; font-weight: 800; color: var(--o-text); line-height:1;">${formato(actual)}${unidad}</span>
         ${deltaHtml}
       </div>
       <div style="padding-bottom: 16px;"> <!-- Extra padding para las labels S1, S2 -->
@@ -94,13 +94,13 @@ export function renderMiniChart(data, opts = {}) {
               <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
             </linearGradient>
           </defs>
-          <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="var(--surface-border)" stroke-width="1"/>
+          <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="var(--o-line)" stroke-width="1"/>
           <path d="${areaD}" fill="url(#${gradId})" stroke="none"/>
           <path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           ${dataPointsHtml}
         </svg>
       </div>
-      ${label ? `<div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${label}</div>` : ''}
+      ${label ? `<div style="font-size: 11px; color: var(--o-text-2); margin-top: 2px;">${label}</div>` : ''}
     </div>
   `;
 }

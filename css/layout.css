@@ -16,7 +16,7 @@ body {
   background-color: var(--o-bg);
   background-image: var(--o-ambient);
   background-attachment: fixed;
-  color: var(--text-primary);
+  color: var(--o-text);
   font-family: var(--font-body);
   overflow: hidden;
 }
@@ -232,12 +232,12 @@ body:has(.modal-overlay.open) #toast-container {
 }
 
 /* Base Utility Classes */
-.card { background-color: var(--surface-1); border-radius: var(--radius-md); padding: 20px; }
+.card { background-color: var(--o-surface-1); border-radius: var(--radius-md); padding: 20px; }
 .flex-between { display: flex; justify-content: space-between; align-items: center; }
 .flex-row { display: flex; align-items: center; }
-.text-muted { color: var(--text-secondary); }
+.text-muted { color: var(--o-text-2); }
 .pill-btn { background: var(--accent-primary); color: #000; border: none; padding: 8px 24px; border-radius: 20px; font-weight: 600; font-size: 13px; cursor: pointer; }
-.search-bar { background: var(--surface-2); border-radius: 24px; padding: 12px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; color: var(--text-secondary); font-size: 15px; }
+.search-bar { background: var(--o-surface-2); border-radius: 24px; padding: 12px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; color: var(--o-text-2); font-size: 15px; }
 .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #fff; }
 /* Scrollbars */
 ::-webkit-scrollbar {
@@ -245,14 +245,14 @@ body:has(.modal-overlay.open) #toast-container {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-base);
+  background: var(--o-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--surface-2);
+  background: var(--o-surface-2);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--surface-border);
+  background: var(--o-line);
 }
 
 /* Tappable utility */
@@ -298,18 +298,18 @@ html[data-dir="atras"]::view-transition-new(vista) { animation-name: o-vista-ent
 /* Dificultad (docs/PLAN-DIFICULTAD-FOCO.md, F2): marca chica "FÁCIL" /
    "DIFÍCIL" (o "F" / "D" en las columnas de Semana) en mono, color texto
    secundario; la media no se marca. Laboratorio: puntos por semana. */
-.dif-marca { flex-shrink: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; color: var(--text-secondary); white-space: nowrap; }
+.dif-marca { flex-shrink: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; color: var(--o-text-2); white-space: nowrap; }
 .dif-marca--letra { letter-spacing: 0; }
 .lab-puntos-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lab-puntos-fila, .lab-foco-fila { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; font-size: 12px; color: var(--text-secondary); }
-.lab-puntos-sem { color: var(--text-secondary); }
-.lab-puntos-val { color: var(--text-primary); font-weight: 700; white-space: nowrap; }
+.lab-puntos-fila, .lab-foco-fila { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; font-size: 12px; color: var(--o-text-2); }
+.lab-puntos-sem { color: var(--o-text-2); }
+.lab-puntos-val { color: var(--o-text); font-weight: 700; white-space: nowrap; }
 
 /* Línea de Hoy mientras hay un foco en curso: abre la pantalla. */
-.hoy-foco { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 14px; padding: 8px 12px; background: var(--vis); border: 1px solid var(--vib); color: var(--text-primary); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-.hoy-foco-etq { flex-shrink: 0; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--vi-t); }
+.hoy-foco { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 14px; padding: 8px 12px; background: var(--o-surface-3); border: 1px solid var(--vib); color: var(--o-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.hoy-foco-etq { flex-shrink: 0; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--o-plan-t); }
 .hoy-foco-texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.hoy-foco-tiempo { flex-shrink: 0; font-weight: 700; color: var(--vi-t); }
+.hoy-foco-tiempo { flex-shrink: 0; font-weight: 700; color: var(--o-plan-t); }
 .hoy-foco:focus-visible { outline: none; filter: drop-shadow(0 0 1.5px var(--vi)) drop-shadow(0 0 4px var(--vi)); }
 
 /* Laboratorio: las tarjetas (.card, incluidas las metas de goal-card.js)
@@ -324,29 +324,29 @@ html[data-dir="atras"]::view-transition-new(vista) { animation-name: o-vista-ent
    (rayado neutro) y punto de nota en mapas de actividad, franjas de Hábitos
    y la tira de 7 días de la racha. Sin radio salvo el punto (círculo). */
 #dia-modal .modal-content { border-radius: var(--o-radius-sheet); }
-.dia-etq { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--vi-t); margin-bottom: 4px; }
-.dia-hoja h3 { margin: 0 0 16px; font-size: 18px; font-weight: 800; color: var(--text-primary); }
-.dia-hoy { color: var(--vi-t); font-weight: 700; }
-.dia-interruptor { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin-bottom: 14px; border: 1px solid var(--surface-border); cursor: pointer; }
+.dia-etq { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--o-plan-t); margin-bottom: 4px; }
+.dia-hoja h3 { margin: 0 0 16px; font-size: 18px; font-weight: 800; color: var(--o-text); }
+.dia-hoy { color: var(--o-plan-t); font-weight: 700; }
+.dia-interruptor { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin-bottom: 14px; border: 1px solid var(--o-line); cursor: pointer; }
 .dia-interruptor input { width: 20px; height: 20px; flex-shrink: 0; margin: 1px 0 0; accent-color: var(--vi); }
 .dia-interruptor > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.dia-interruptor-titulo { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-.dia-interruptor-ayuda { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+.dia-interruptor-titulo { font-size: 14px; font-weight: 700; color: var(--o-text); }
+.dia-interruptor-ayuda { font-size: 12px; color: var(--o-text-2); line-height: 1.4; }
 .dia-interruptor--off { cursor: default; }
-.dia-interruptor--off .dia-interruptor-titulo { color: var(--text-secondary); }
-.dia-campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.dia-interruptor--off .dia-interruptor-titulo { color: var(--o-text-2); }
+.dia-campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--o-text-2); }
 .dia-campo-cab { display: flex; justify-content: space-between; gap: 8px; }
-.dia-campo textarea { width: 100%; box-sizing: border-box; min-height: 76px; padding: 10px 12px; background: var(--bg-base); border: 1px solid var(--surface-border); border-radius: var(--o-radius-control); color: var(--text-primary); font: inherit; font-size: 16px; resize: vertical; }
+.dia-campo textarea { width: 100%; box-sizing: border-box; min-height: 76px; padding: 10px 12px; background: var(--o-bg); border: 1px solid var(--o-line); border-radius: var(--o-radius-control); color: var(--o-text); font: inherit; font-size: 16px; resize: vertical; }
 .dia-campo textarea:focus-visible, .dia-interruptor input:focus-visible { outline: 2px solid var(--vi); outline-offset: -1px; }
-.dia-error { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--rd); color: var(--rd-t); font-size: 13px; }
+.dia-error { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--rd); color: var(--o-alert-t); font-size: 13px; }
 .dia-acciones { display: flex; gap: 8px; }
-.dia-btn { flex: 1; min-height: 44px; padding: 0 14px; background: transparent; border: 1px solid var(--vib); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.dia-btn--primario { background: var(--vi); border-color: var(--vi); color: var(--bg); }
+.dia-btn { flex: 1; min-height: 44px; padding: 0 14px; background: transparent; border: 1px solid var(--vib); color: var(--o-text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.dia-btn--primario { background: var(--vi); border-color: var(--vi); color: var(--o-bg); }
 .dia-btn:disabled { opacity: 0.5; cursor: default; }
-.dia-btn:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+.dia-btn:focus-visible { outline: 2px solid var(--o-text); outline-offset: 2px; }
 /* Botón chico "Día" del encabezado de Hoy y del detalle de un mapa. */
-.dia-abrir { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; background: var(--surface-2); border: 1px solid var(--surface-border); color: var(--text-primary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.dia-abrir--descanso { border-color: var(--vi); color: var(--vi-t); }
+.dia-abrir { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; background: var(--o-surface-2); border: 1px solid var(--o-line); color: var(--o-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.dia-abrir--descanso { border-color: var(--vi); color: var(--o-plan-t); }
 /* Hoy: "Día" compacto junto a la fecha. Se ve de 24 px, pero el ::after
    invisible lleva el área de toque a 44 × 44 px (o al ancho del botón si
    es mayor, como "Descanso"). */
@@ -355,51 +355,51 @@ html[data-dir="atras"]::view-transition-new(vista) { animation-name: o-vista-ent
 .dia-abrir--compacto::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
 .dia-abrir:focus-visible { outline: 2px solid var(--vi); outline-offset: 2px; }
 /* Rayado neutro del descanso y punto de nota. */
-.dia-rayado { background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--text-secondary) 55%, transparent) 3px 5px), var(--surface-2) !important; opacity: 1 !important; color: var(--text-secondary) !important; }
-.dia-punto { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--text-secondary); pointer-events: none; }
-.dia-detalle-nota { margin-top: 4px; font-weight: 500; color: var(--text-primary); overflow-wrap: anywhere; }
+.dia-rayado { background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--o-text-2) 55%, transparent) 3px 5px), var(--o-surface-2) !important; opacity: 1 !important; color: var(--o-text-2) !important; }
+.dia-punto { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--o-text-2); pointer-events: none; }
+.dia-detalle-nota { margin-top: 4px; font-weight: 500; color: var(--o-text); overflow-wrap: anywhere; }
 .dia-detalle-acciones { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.racha-dia--descanso .racha-dia-marca { background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--text-secondary) 55%, transparent) 3px 5px), var(--surface-2); }
+.racha-dia--descanso .racha-dia-marca { background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--o-text-2) 55%, transparent) 3px 5px), var(--o-surface-2); }
 
 /* Gastos anuales (docs/PLAN-PENDIENTES-OCT.md, B2): sección en Finanzas ›
    Recurrentes y su hoja. Ámbar de Finanzas; rojo solo para un saldo negativo. */
 .anual-seccion { padding: 16px; }
 .anual-seccion-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.anual-ayuda { margin: 4px 0 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
-.anual-vacio { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
-.anual-fila { padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.anual-ayuda { margin: 4px 0 0; font-size: 12.5px; color: var(--o-text-2); line-height: 1.4; }
+.anual-vacio { margin: 4px 0 0; font-size: 13px; color: var(--o-text-2); line-height: 1.4; }
+.anual-fila { padding: 12px 0; border-top: 1px solid var(--o-line); cursor: pointer; }
 .anual-fila:focus-visible { outline: 2px solid var(--am); outline-offset: 2px; }
 .anual-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.anual-nombre { font-size: 15px; font-weight: 700; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
-.anual-fecha { flex-shrink: 0; font-size: 12px; color: var(--am-t); }
+.anual-nombre { font-size: 15px; font-weight: 700; color: var(--o-text); min-width: 0; overflow-wrap: anywhere; }
+.anual-fecha { flex-shrink: 0; font-size: 12px; color: var(--o-fin-t); }
 .anual-barra { height: 6px; margin: 8px 0 6px; background: var(--amb); overflow: hidden; }
 .anual-barra > div { height: 100%; background: var(--am); }
-.anual-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: var(--text-secondary); }
-.anual-apartar { color: var(--text-primary); }
-.anual-negativo { color: var(--rd-t); }
-.anual-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; background: transparent; border: 1px solid var(--am2); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.anual-btn--primario { flex: 1; background: var(--am); border-color: var(--am); color: var(--bg); }
+.anual-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: var(--o-text-2); }
+.anual-apartar { color: var(--o-text); }
+.anual-negativo { color: var(--o-alert-t); }
+.anual-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; background: transparent; border: 1px solid var(--am2); color: var(--o-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.anual-btn--primario { flex: 1; background: var(--am); border-color: var(--am); color: var(--o-bg); }
 .anual-btn:disabled { opacity: 0.5; cursor: default; }
-.anual-btn:focus-visible, .anual-eliminar:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+.anual-btn:focus-visible, .anual-eliminar:focus-visible { outline: 2px solid var(--o-text); outline-offset: 2px; }
 #anual-modal .modal-content { border-radius: var(--o-radius-sheet); }
-.anual-etq { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--am-t); margin-bottom: 4px; }
-.anual-hoja h3 { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: var(--text-primary); }
-.anual-campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-.anual-campo input, .anual-campo select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; background: var(--bg-base); border: 1px solid var(--surface-border); border-radius: var(--o-radius-control); color: var(--text-primary); font: inherit; font-size: 16px; }
+.anual-etq { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--o-fin-t); margin-bottom: 4px; }
+.anual-hoja h3 { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: var(--o-text); }
+.anual-campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--o-text-2); }
+.anual-campo input, .anual-campo select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; background: var(--o-bg); border: 1px solid var(--o-line); border-radius: var(--o-radius-control); color: var(--o-text); font: inherit; font-size: 16px; }
 #anual-monto { font-family: var(--font-mono); }
 .anual-campo input:focus-visible, .anual-campo select:focus-visible { outline: 2px solid var(--am); outline-offset: -1px; }
 .anual-campos { display: grid; grid-template-columns: 1fr 2fr; gap: 0 12px; }
-.anual-preview { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--am); background: var(--amp); font-size: 13px; color: var(--text-primary); line-height: 1.5; }
-.anual-error { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--rd); color: var(--rd-t); font-size: 13px; }
+.anual-preview { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--am); background: var(--o-surface-1); font-size: 13px; color: var(--o-text); line-height: 1.5; }
+.anual-error { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--rd); color: var(--o-alert-t); font-size: 13px; }
 .anual-acciones { display: flex; gap: 8px; }
 .anual-acciones .anual-btn { flex: 1; }
-.anual-eliminar { display: block; width: 100%; min-height: 44px; margin-top: 10px; background: transparent; border: none; color: var(--rd-t); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.anual-eliminar { display: block; width: 100%; min-height: 44px; margin-top: 10px; background: transparent; border: none; color: var(--o-alert-t); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .anual-eliminar[hidden] { display: none; }
 /* B3: aviso de gastos anuales en Hoy. Reusa .alerta-caja (rojo); ámbar
    mientras ninguno vence en 7 días o menos sin alcanzar. */
 .alerta-caja.alerta-anual:not(.alerta-anual--rojo) { background: color-mix(in srgb, var(--am) 8%, transparent); border-color: color-mix(in srgb, var(--am) 40%, transparent); }
-.alerta-anual:not(.alerta-anual--rojo) .alerta-caja-icono { background: color-mix(in srgb, var(--am) 18%, transparent); color: var(--am-t); }
-.alerta-anual:not(.alerta-anual--rojo) .alerta-caja-titulo { color: var(--am-t); }
-.alerta-anual-linea--rojo b { color: var(--state-high-t); }
-.lab-fin-anuales { margin-top: 12px; padding: 14px 16px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
-.lab-fin-anuales .num { color: var(--am-t); font-weight: 800; }
+.alerta-anual:not(.alerta-anual--rojo) .alerta-caja-icono { background: color-mix(in srgb, var(--am) 18%, transparent); color: var(--o-fin-t); }
+.alerta-anual:not(.alerta-anual--rojo) .alerta-caja-titulo { color: var(--o-fin-t); }
+.alerta-anual-linea--rojo b { color: var(--o-alert-t); }
+.lab-fin-anuales { margin-top: 12px; padding: 14px 16px; font-size: 13.5px; font-weight: 600; color: var(--o-text-2); }
+.lab-fin-anuales .num { color: var(--o-fin-t); font-weight: 800; }

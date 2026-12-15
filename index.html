@@ -96,9 +96,9 @@
 <body>
 
   <!-- Splash Screen -->
-  <div id="splash-screen" style="position: fixed; inset: 0; background: var(--bg-base); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.3s ease-out; opacity: 1;">
-    <div id="splash-brand" style="font-size: 48px; font-weight: 800; letter-spacing: 2px; color: var(--text-primary);">VANGUARD</div>
-    <div id="splash-progress-track" style="width: 120px; height: 4px; background: var(--surface-2); border-radius: 2px; margin-top: 24px; overflow: hidden;">
+  <div id="splash-screen" style="position: fixed; inset: 0; background: var(--o-bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.3s ease-out; opacity: 1;">
+    <div id="splash-brand" style="font-size: 48px; font-weight: 800; letter-spacing: 2px; color: var(--o-text);">VANGUARD</div>
+    <div id="splash-progress-track" style="width: 120px; height: 4px; background: var(--o-surface-2); border-radius: 2px; margin-top: 24px; overflow: hidden;">
       <div id="splash-progress-bar" style="height: 100%; background: var(--accent-primary); width: 0%; transition: width 0.2s ease-out;"></div>
     </div>
     <!-- Manual Entrar Button -->
@@ -107,7 +107,7 @@
     </button>
     <!-- Error state: shown only if loadModuleGraph falla completamente (ver bootstrap() más abajo) -->
     <div id="splash-error" style="display:none; text-align:center; margin-top: 24px; max-width: 280px; padding: 0 16px;">
-      <p style="color: var(--text-secondary); font-size: 14px; margin: 0 0 16px 0; line-height: 1.4;">No se pudo cargar la aplicación. Revisa tu conexión e intenta de nuevo.</p>
+      <p style="color: var(--o-text-2); font-size: 14px; margin: 0 0 16px 0; line-height: 1.4;">No se pudo cargar la aplicación. Revisa tu conexión e intenta de nuevo.</p>
       <button id="splash-retry-btn" class="tappable" style="background: var(--accent-primary); color: #000; border: none; padding: 12px 32px; border-radius: 24px; font-weight: 700; font-size: 16px; cursor: pointer;">
         Reintentar
       </button>

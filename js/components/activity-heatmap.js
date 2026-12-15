@@ -37,7 +37,7 @@ export function renderActivityHeatmap({ id, monthLabel, year, month, countByDay,
   const GRID_MAX = CELL * 7 + GAP * 6; // px
 
   const weekdayHeaderHtml = WEEKDAY_LABELS
-    .map(d => `<div style="text-align: center; font-size: 11px; font-weight: 700; color: var(--text-disabled);">${d}</div>`)
+    .map(d => `<div style="text-align: center; font-size: 11px; font-weight: 700; color: var(--o-text-3);">${d}</div>`)
     .join('');
 
   const cellHtml = (day) => {
@@ -51,7 +51,7 @@ export function renderActivityHeatmap({ id, monthLabel, year, month, countByDay,
     const fullLabel = `${day} de ${monthLabel}: ${detailText}`;
     return `
       <div class="heatmap-cell tappable" data-day="${day}" data-count="${count}" data-mezcla="${mezcla}" data-detail="${escapeHtml(fullLabel)}" title="${escapeHtml(fullLabel)}"
-        style="position: relative; aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-sizing: border-box; border: 1.5px solid transparent; font-size: clamp(10px, 3.6vw, 14px); font-weight: 700; transition: border-color 0.15s ease, transform 0.1s ease; background: ${count === 0 ? 'var(--surface-2)' : `color-mix(in srgb, ${accentVar} ${mezcla}%, var(--o-bg))`}; color: ${count === 0 ? 'var(--text-disabled)' : 'var(--o-ink)'};">
+        style="position: relative; aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-sizing: border-box; border: 1.5px solid transparent; font-size: clamp(10px, 3.6vw, 14px); font-weight: 700; transition: border-color 0.15s ease, transform 0.1s ease; background: ${count === 0 ? 'var(--o-surface-2)' : `color-mix(in srgb, ${accentVar} ${mezcla}%, var(--o-bg))`}; color: ${count === 0 ? 'var(--o-text-3)' : 'var(--o-ink)'};">
         ${day}
       </div>`;
   };
@@ -67,10 +67,10 @@ export function renderActivityHeatmap({ id, monthLabel, year, month, countByDay,
     <div id="${id}" data-year="${year}" data-month="${month}">
       <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: ${GAP}px; margin-bottom: 8px; width: 100%; max-width: ${GRID_MAX}px;">${weekdayHeaderHtml}</div>
       <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: ${GAP}px; width: 100%; max-width: ${GRID_MAX}px;">${cells}</div>
-      <div id="${id}-detail" style="min-height: 16px; margin-top: 10px; font-size: 11.5px; color: var(--text-secondary); font-weight: 600;"></div>
-      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-size: 10px; color: var(--text-disabled);">
+      <div id="${id}-detail" style="min-height: 16px; margin-top: 10px; font-size: 11.5px; color: var(--o-text-2); font-weight: 600;"></div>
+      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-size: 10px; color: var(--o-text-3);">
         Menos
-        <div style="width: 9px; height: 9px; background: var(--surface-2);"></div>
+        <div style="width: 9px; height: 9px; background: var(--o-surface-2);"></div>
         <div style="width: 9px; height: 9px; background: ${accentVar}; opacity: 0.4;"></div>
         <div style="width: 9px; height: 9px; background: ${accentVar};"></div>
         Más
