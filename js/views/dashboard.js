@@ -661,9 +661,8 @@ export async function render() {
         pie: '<button type="button" class="o-btn o-btn--secundario" data-hoja-cerrar>Cancelar</button><button type="submit" form="hoy-prog-form" id="hoy-prog-guardar" class="o-btn o-btn--primario">Sumar</button>'
       })}
 
-      <!-- Formularios MK III que Hoy abre sin salir (se migran en su fase):
-           su ámbito les da el mismo aspecto que en su módulo. -->
-      <div class="mk3-tareas">${renderTaskForm()}</div>
+      <!-- Hoja de tarea de Plan (Órbita) que Hoy abre sin salir. -->
+      ${renderTaskForm()}
       <!-- Hoja de gasto de Finanzas (Órbita desde la Fase 8b). -->
       ${renderGastoForm()}
     </div>
