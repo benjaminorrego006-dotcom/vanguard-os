@@ -187,7 +187,7 @@ export async function probarPin(browser, base, salida, { fallasContraste }) {
     await esperarPantalla(page, 'Confirma tu PIN');
     await limpiarAvisos(page);
     await teclear(page, PIN_B);
-    r.flujos.cambiar.correcto.aviso = await esperarAviso(page, /PIN activado/);
+    r.flujos.cambiar.correcto.aviso = await esperarAviso(page, /PIN cambiado/);
     await page.waitForSelector('#btn-change-pin');
     r.flujos.cambiar.correcto.pinB = await verifica(page, PIN_B);
     r.flujos.cambiar.correcto.pinA = await verifica(page, PIN_A);

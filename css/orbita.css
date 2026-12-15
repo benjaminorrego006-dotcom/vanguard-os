@@ -444,6 +444,61 @@ html[data-tema="gris"] .o-mision { background-image: none; }
 @keyframes o-toast-entrar { from { opacity: 0; transform: translateY(var(--o-move)) scale(var(--o-press)); } }
 
 /* ---------------------------------------------------------------------
+   Pantalla de bloqueo por PIN (js/core/lock.js). No es .modal-overlay:
+   cubre toda la pantalla, dock y riel incluidos. Queda justo bajo el
+   diálogo de confirmación (--o-z-confirm) para que "¿Olvidaste tu PIN?"
+   pueda abrirlo encima. El teclado es .o-numpad (css/finanzas.css).
+   --------------------------------------------------------------------- */
+.o-lock {
+  position: fixed; inset: 0; z-index: calc(var(--o-z-confirm) - 1);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--o-sp-6); box-sizing: border-box; overflow-y: auto;
+  background-color: var(--o-bg); background-image: var(--o-ambient); color: var(--o-text);
+  font-family: var(--o-font);
+}
+.o-lock-cerrar {
+  position: absolute; top: var(--o-sp-4); right: var(--o-sp-4);
+  display: grid; place-items: center; width: var(--o-touch); height: var(--o-touch); padding: 0;
+  background: transparent; border: none; border-radius: var(--o-radius-control);
+  color: var(--o-text-2); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--o-dur-1) var(--o-ease-out);
+}
+.o-lock-cerrar:active { background: var(--o-surface-2); }
+.o-lock-cerrar:focus-visible { outline: none; box-shadow: var(--o-focus); }
+.o-lock-cerrar svg { width: var(--o-icon); height: var(--o-icon); }
+.o-lock-titulo {
+  margin: 0 0 var(--o-sp-2); font-size: var(--o-fs-lg); font-weight: var(--o-fw-black);
+  letter-spacing: var(--o-ls-label); color: var(--o-text); text-align: center;
+}
+.o-lock-sub { margin: 0 0 var(--o-sp-6); font-size: var(--o-fs-sm); color: var(--o-text-2); text-align: center; }
+.o-lock-puntos { display: flex; gap: var(--o-sp-4); margin-bottom: var(--o-sp-3); }
+.o-lock-puntos.shake { animation: o-lock-tiembla var(--o-dur-4) var(--o-ease-out); }
+.o-lock-punto {
+  width: var(--o-sp-4); height: var(--o-sp-4); box-sizing: border-box;
+  border: 2px solid var(--o-text-2); border-radius: var(--o-radius-circle); background: transparent;
+  transition: background-color var(--o-dur-1) var(--o-ease-out), border-color var(--o-dur-1) var(--o-ease-out);
+}
+.o-lock-punto--lleno { background: var(--o-text); border-color: var(--o-text); }
+.o-lock-error {
+  display: flex; align-items: center; justify-content: center; gap: var(--o-sp-2);
+  min-height: var(--o-sp-6); margin: 0 0 var(--o-sp-4);
+  font-size: var(--o-fs-sm); font-weight: var(--o-fw-semibold); color: var(--o-alert-t); text-align: center;
+}
+.o-lock-error[hidden] { display: flex; visibility: hidden; } /* reserva su alto: el teclado no salta */
+.o-lock-error-ico { width: var(--o-icon-sm); height: var(--o-icon-sm); flex-shrink: 0; }
+.o-lock-teclado { width: 100%; max-width: calc(var(--o-dialog-max) - var(--o-sp-9)); }
+.o-lock-olvide {
+  min-height: var(--o-touch); margin-top: var(--o-sp-3); padding: 0 var(--o-sp-4);
+  background: transparent; border: none; border-radius: var(--o-radius-control);
+  color: var(--o-text-2); font: inherit; font-size: var(--o-fs-sm); cursor: pointer;
+}
+.o-lock-olvide:focus-visible { outline: none; box-shadow: var(--o-focus); }
+@keyframes o-lock-tiembla {
+  20%, 60% { transform: translateX(calc(var(--o-tiembla) * -2)); }
+  40%, 80% { transform: translateX(calc(var(--o-tiembla) * 2)); }
+}
+
+/* ---------------------------------------------------------------------
    Cabecera de un módulo: título, línea de resumen y botón principal
    (Hábitos, Plan…).
    --------------------------------------------------------------------- */

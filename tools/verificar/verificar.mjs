@@ -1643,7 +1643,7 @@ async function main() {
     afirmar(cambiar.pantalla.titulo === 'Cambiar PIN' && cambiar.pantalla.subtitulo === 'Ingresa tu PIN actual', `cambiar: pantalla ${JSON.stringify(cambiar.pantalla)}`);
     afirmar(cambiar.trasCancelar.activo && cambiar.trasCancelar.pinA, `cambiar, cancelar: ${JSON.stringify(cambiar.trasCancelar)}`);
     afirmar(cambiar.incorrecto.aviso === 'PIN incorrecto' && cambiar.incorrecto.pantalla.titulo === 'Cambiar PIN' && cambiar.incorrecto.pinA, `cambiar con el PIN actual incorrecto: ${JSON.stringify(cambiar.incorrecto)}`);
-    afirmar(cambiar.correcto.pantalla.titulo === 'Crea tu PIN' && cambiar.correcto.aviso === 'PIN activado' && cambiar.correcto.pinB && !cambiar.correcto.pinA, `cambiar con el PIN actual correcto: ${JSON.stringify(cambiar.correcto)}`);
+    afirmar(cambiar.correcto.pantalla.titulo === 'Crea tu PIN' && cambiar.correcto.aviso === 'PIN cambiado' && cambiar.correcto.pinB && !cambiar.correcto.pinA, `cambiar con el PIN actual correcto: ${JSON.stringify(cambiar.correcto)}`);
     // Desactivar: ni cancelar ni el PIN incorrecto lo quitan; el correcto sí.
     afirmar(desactivar.pantalla.titulo === 'Desactivar PIN' && desactivar.incorrecto.aviso === 'PIN incorrecto' && desactivar.incorrecto.activo && desactivar.trasCancelar.activo, `desactivar, casos que no lo quitan: ${JSON.stringify(desactivar)}`);
     afirmar(desactivar.hecho.activo === false && desactivar.hecho.guardado.marca === null && desactivar.hecho.guardado.hash === false && desactivar.hecho.vuelveActivar === 1, `desactivar: ${JSON.stringify(desactivar.hecho)}`);

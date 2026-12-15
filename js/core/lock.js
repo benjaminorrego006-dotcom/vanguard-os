@@ -2,6 +2,7 @@ import { db } from './db.js';
 import { renderNumericKeypad, initNumericKeypad } from '../components/NumericKeypad.js';
 import { Toast, ConfirmDialog } from '../utils/states.js';
 import { exportAllData } from '../utils/backup.js';
+import { oIcono } from '../components/orbita.js';
 
 const INACTIVITY_LIMIT_MS = 5 * 60 * 1000;
 const PIN_LENGTH = 4;
@@ -12,27 +13,24 @@ let activityListenersAttached = false;
 function dotsHtml(filled) {
   let html = '';
   for (let i = 0; i < PIN_LENGTH; i++) {
-    html += `<div class="pin-dot" style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent-primary); background: ${i < filled ? 'var(--accent-primary)' : 'transparent'}; transition: background 0.15s ease;"></div>`;
+    html += `<div class="o-lock-punto${i < filled ? ' o-lock-punto--lleno' : ''}"></div>`;
   }
   return html;
 }
 
 function renderOverlay(title, subtitle, { allowCancel = false, showForgot = true } = {}) {
   return `
-    <div id="lock-overlay" style="position: fixed; inset: 0; z-index: 8000; background: var(--bg-base); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;">
-      ${allowCancel ? `<button id="btn-lock-cancel" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer;">&times;</button>` : ''}
-      <div style="font-size: 22px; font-weight: 800; letter-spacing: 1px; color: var(--text-primary); margin-bottom: 8px;">${title}</div>
-      <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 28px;">${subtitle}</div>
-      <div id="lock-dots" style="display: flex; gap: 14px; margin-bottom: 32px;">${dotsHtml(0)}</div>
-      <div style="width: 100%; max-width: 280px;">
-        ${renderNumericKeypad()}
+    <div id="lock-overlay" class="o-lock" role="dialog" aria-modal="true" aria-label="${title}">
+      ${allowCancel ? `<button id="btn-lock-cancel" type="button" class="o-lock-cerrar" aria-label="Cancelar">${oIcono('cerrar')}</button>` : ''}
+      <h1 class="o-lock-titulo">${title}</h1>
+      <p class="o-lock-sub">${subtitle}</p>
+      <div id="lock-dots" class="o-lock-puntos" aria-hidden="true">${dotsHtml(0)}</div>
+      <p id="lock-error" class="o-lock-error" role="alert" hidden>${oIcono('alerta', 'o-lock-error-ico')}<span class="o-lock-error-texto"></span></p>
+      <div class="o-lock-teclado">
+        ${renderNumericKeypad({ orbita: true })}
       </div>
-      ${showForgot ? `<button id="btn-forgot-pin" style="background: transparent; border: none; color: var(--text-disabled); font-size: 13px; cursor: pointer; margin-top: 4px;">¿Olvidaste tu PIN?</button>` : ''}
+      ${showForgot ? `<button id="btn-forgot-pin" type="button" class="o-lock-olvide">¿Olvidaste tu PIN?</button>` : ''}
     </div>
-    <style>
-      @keyframes lockShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-8px); } 40%, 60% { transform: translateX(8px); } }
-      #lock-dots.shake { animation: lockShake 0.5s; }
-    </style>
   `;
 }
 
@@ -49,10 +47,10 @@ function mountPinPrompt({ title, subtitle, onSubmit, onSuccess, errorMessage = '
   const wrapper = document.createElement('div');
   wrapper.innerHTML = renderOverlay(title, subtitle, { allowCancel, showForgot });
   document.body.appendChild(wrapper.firstElementChild);
-  document.body.appendChild(wrapper.querySelector('style'));
 
   const overlay = document.getElementById('lock-overlay');
   const dotsEl = document.getElementById('lock-dots');
+  const errorEl = overlay.querySelector('#lock-error');
   let entered = '';
 
   const refreshDots = () => { dotsEl.innerHTML = dotsHtml(entered.length); };
@@ -65,6 +63,8 @@ function mountPinPrompt({ title, subtitle, onSubmit, onSuccess, errorMessage = '
       if (onSuccess) onSuccess(pin);
     } else {
       dotsEl.classList.add('shake');
+      errorEl.querySelector('.o-lock-error-texto').textContent = errorMessage;
+      errorEl.hidden = false;
       Toast(errorMessage, 'error', 1500);
       setTimeout(() => {
         entered = '';
@@ -78,6 +78,7 @@ function mountPinPrompt({ title, subtitle, onSubmit, onSuccess, errorMessage = '
     overlay,
     (val) => {
       if (entered.length >= PIN_LENGTH) return;
+      errorEl.hidden = true;
       entered += (val === '00' ? '0' : val);
       if (entered.length > PIN_LENGTH) entered = entered.slice(0, PIN_LENGTH);
       refreshDots();
@@ -144,7 +145,7 @@ export function requestPinVerification({ title = 'Confirma tu PIN', onVerified, 
 // Flujo de 2 pasos para crear/cambiar el PIN: pedir uno nuevo, luego
 // confirmarlo. Si no coinciden, se limpia y se vuelve a pedir la
 // confirmación (el primer PIN se conserva en el closure).
-export function mountSetPinFlow(onDone, onCancel) {
+export function mountSetPinFlow(onDone, onCancel, { cambio = false } = {}) {
   const askFirst = () => {
     mountPinPrompt({
       title: 'Crea tu PIN',
@@ -168,7 +169,7 @@ export function mountSetPinFlow(onDone, onCancel) {
       onSubmit: (secondPin) => secondPin === firstPin,
       onSuccess: async () => {
         await db.setPin(firstPin);
-        Toast('PIN activado', 'success');
+        Toast(cambio ? 'PIN cambiado' : 'PIN activado', 'success');
         if (onDone) onDone();
       }
     });

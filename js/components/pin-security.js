@@ -48,7 +48,7 @@ export function attachPinSecurityListeners(containerId) {
   if (btnChangePin) btnChangePin.addEventListener('click', () => {
     requestPinVerification({
       title: 'Cambiar PIN',
-      onVerified: () => mountSetPinFlow(refresh)
+      onVerified: () => mountSetPinFlow(refresh, undefined, { cambio: true })
     });
   });
 
