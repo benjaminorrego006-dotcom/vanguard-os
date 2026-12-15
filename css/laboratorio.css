@@ -30,7 +30,7 @@
 /* --- Marco del gráfico: panel tipo tarjeta; la altura total llega en --alto --- */
 .o-vista .o-lab-grafico {
   position: relative; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
-  height: var(--alto, 220px); padding: var(--o-sp-3); overflow: hidden;
+  height: var(--alto); padding: var(--o-sp-3); overflow: hidden;
   background: var(--o-surface-1); border: 1px solid var(--o-line); border-radius: var(--o-radius-card);
 }
 .o-vista .o-lab-grafico canvas { display: block; width: 100% !important; max-width: 100%; }
