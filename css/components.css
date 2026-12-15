@@ -383,11 +383,11 @@ input[type="date"] { color-scheme: dark; }
    viejas. :not([style*="50%"]) protege los círculos genuinos (icon-chip,
    avatares, el +/- del timer de descanso). Aplica a todos los scopes
    MK III que siguen vivos hasta su fase. */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-anotaciones) :is(.card, .list-row, .chaflan) {
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :is(.card, .list-row, .chaflan) {
   border-radius: var(--o-radius-card) !important;
   clip-path: none !important;
 }
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-anotaciones) :is(button, input, select, textarea):not(.icon-chip):not([style*="50%"]):not([class^="o-"]):not([class*=" o-"]) {
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :is(button, input, select, textarea):not(.icon-chip):not([style*="50%"]):not([class^="o-"]):not([class*=" o-"]) {
   border-radius: var(--o-radius-control) !important;
   clip-path: none !important;
 }
@@ -395,7 +395,7 @@ input[type="date"] { color-scheme: dark; }
 
 /* Foco visible de los botones principales (antes un drop-shadow, porque el
    chaflán recortaba el outline; sin chaflán vuelve el outline). */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas, .mk3-anotaciones) :is(.btn-primary, .mk3-fab):focus-visible {
+:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :is(.btn-primary, .mk3-fab):focus-visible {
   outline: 2px solid var(--o-text);
   outline-offset: 2px;
 }
@@ -609,45 +609,6 @@ input[type="date"] { color-scheme: dark; }
 }
 
 /* ============================================================
-   MK III — fase "vida": Ritual, Planificador y Anotaciones.
-   Mismo patrón que los otros scopes MK III de arriba: variables
-   semánticas de superficie/texto/acento redefinidas en .mk3-X, más
-   geometría/box-shadow replicadas acá en vez de sumadas a los
-   selectores agrupados de arriba, para que este bloque se pegue
-   entero sin editar ninguna línea existente. Cada sección tiene su
-   propio acento (violeta amanecer / verde / gris azulado) para que
-   se distingan entre sí en el heatmap y en el log de eventos — igual
-   que Entreno/Finanzas/Tareas no comparten color entre ellas.
-   ============================================================ */
-.mk3-anotaciones {
-  --bg-base: var(--o-surface-1); /* puente Órbita: relleno de filas y campos */
-  --surface-1: var(--panel);
-  --surface-2: var(--line);
-  --surface-border: var(--line);
-  --text-primary: var(--t1);
-  --text-secondary: var(--t2);
-  --text-disabled: var(--t3);
-  --accent-notas: #94A3B8;           /* gris azulado: la nota manda, no el color */
-  --accent-primary: var(--accent-notas);
-  --state-high: var(--rd);
-  --accent-notas-t: #94A3B8; --accent-primary-t: var(--accent-notas-t); --state-high-t: var(--rd-t);
-  font-variant-numeric: tabular-nums;
-}
-
-.mk3-anotaciones * {
-  box-shadow: none !important;
-}
-
-/* Geometría de estos tres scopes: la regla común de arriba (sin chaflán,
-   radios de Órbita). */
-
-.mk3-anotaciones [style*="text-transform: uppercase"] {
-  font-size: 11px !important;
-  letter-spacing: 2px !important;
-  font-family: var(--font-display) !important;
-}
-
-/* ============================================================
    Finanzas — rediseño visual (referencia: vanguard-finanzas-module/).
    Patrones genéricos de layout (eyebrow tags, stats grid, listas de
    fila plana, budget cards, empty states) — no dependen de datos, por
@@ -808,8 +769,6 @@ html[data-tema="gris"] .fin-amt--gasto { color: var(--state-high-t) !important; 
 :where(html[data-tema="gris"] .mk3-finanzas :is(h1, h2, h3, h4, .num, .fin-stat-value)) { color: var(--am-t); }
 :where(html[data-tema="gris"] .mk3-tareas) :is(h1, h2, h3, h4, .num) { --text-primary: var(--vi-t); --t1: var(--vi-t); }
 :where(html[data-tema="gris"] .mk3-tareas :is(h1, h2, h3, h4, .num)) { color: var(--vi-t); }
-:where(html[data-tema="gris"] .mk3-anotaciones) :is(h1, h2, h3, h4, .num) { --text-primary: var(--accent-notas-t); --t1: var(--accent-notas-t); }
-:where(html[data-tema="gris"] .mk3-anotaciones :is(h1, h2, h3, h4, .num)) { color: var(--accent-notas-t); }
 
 /* Teclado numérico y chips de los formularios de Finanzas (Gasto, Ingreso,
    Ahorro) y la entrada del check de su confirmación. Antes vivían en el
