@@ -295,75 +295,6 @@ input[type="date"] { color-scheme: dark; }
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-primary) 18%, transparent);
 }
 
-/* ============================================================
-   VANGUARD MK III — activado dentro de <html class="mk3-entreno">,
-   <html class="mk3-finanzas"> o <html class="mk3-tareas"> (alternadas
-   por el router en app.js según la vista montada, nunca dos a la vez).
-   Rollout por fase: Entreno, Finanzas, y ahora Tareas — con esto las
-   tres secciones quedan migradas.
-
-   Redefine las variables semánticas de superficie/texto/acento en vez
-   de tocar cada plantilla: todo lo que ya usa var(--surface-1),
-   var(--text-primary), var(--accent-teal)/var(--accent-purple), etc. (la
-   enorme mayoría del HTML de cada sección) hereda la paleta nueva
-   automáticamente. Geometría y tipografía sí necesitan reglas con
-   !important porque varias plantillas fijan border-radius/font-family por
-   elemento, que gana por especificidad inline sobre cualquier regla de
-   clase sin !important.
-   ============================================================ */
-.mk3-entreno {
-  --bg-base: var(--o-surface-1); /* puente Órbita: relleno de filas y campos */
-  --surface-1: var(--panel);
-  --surface-2: var(--line);
-  --surface-border: var(--line);
-  --text-primary: var(--t1);
-  --text-secondary: var(--t2);
-  --text-disabled: var(--t3);
-  --accent-teal: var(--cy);
-  --accent-primary: var(--cy); /* focus ring de inputs (.input-group input:focus) */
-  --state-high: var(--rd); /* el rojo solo debe verse en alertas reales */
-  --accent-teal-t: var(--cy-t); --accent-primary-t: var(--cy-t); --state-high-t: var(--rd-t); /* tokens de texto (tema Gris, variables.css) */
-  font-variant-numeric: tabular-nums;
-}
-
-.mk3-finanzas {
-  --bg-base: var(--o-surface-1); /* puente Órbita: relleno de filas y campos */
-  --surface-1: var(--panel);
-  --surface-2: var(--line);
-  --surface-border: var(--line);
-  --text-primary: var(--t1);
-  --text-secondary: var(--t2);
-  --text-disabled: var(--t3);
-  --accent-purple: var(--am); /* Finanzas dejaba de compartir el morado con Tareas */
-  --accent-primary: var(--am);
-  --state-high: var(--rd);
-  --accent-purple-t: var(--am-t); --accent-primary-t: var(--am-t); --state-high-t: var(--rd-t);
-  font-variant-numeric: tabular-nums;
-}
-
-.mk3-tareas {
-  --bg-base: var(--o-surface-1); /* puente Órbita: relleno de filas y campos */
-  --surface-1: var(--panel);
-  --surface-2: var(--line);
-  --surface-border: var(--line);
-  --text-primary: var(--t1);
-  --text-secondary: var(--t2);
-  --text-disabled: var(--t3);
-  --accent-purple: var(--vi); /* Tareas ya no comparte el morado con Finanzas */
-  --accent-primary: var(--vi);
-  --state-high: var(--rd);
-  --accent-purple-t: var(--vi-t); --accent-primary-t: var(--vi-t); --state-high-t: var(--rd-t);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Las hojas Órbita (.o-ui) que una vista MK III todavía aloja conservan su
-   sombra y su anillo de foco. Lo mismo las vistas Órbita (.o-vista) que
-   conviven con estos ámbitos mientras se migran por partes: sin esta salida,
-   el anillo de foco de sus chips, botones y etiquetas no se veía. */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :not(.o-ui):not(.o-ui *):not(.o-vista):not(.o-vista *) {
-  box-shadow: none !important;
-}
-
 /* Dos familias, no una: la mono en TODO cansaba la lectura y borraba la
    jerarquía entre un dato y su descripción. La base (heredada de body,
    ver layout.css) es sans (--font-body); .num/.dato marca explícitamente
@@ -375,56 +306,7 @@ input[type="date"] { color-scheme: dark; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Geometría — puente MK III → Órbita («Esquina Vanguard», 24-11-2026):
-   sin chaflán (clip-path) en ningún lado. Tarjetas, filas y paneles
-   (incluida la tarjeta principal .card-hero) llevan el radio de tarjeta;
-   botones (también .btn-primary y el FAB), campos y pestañas, el de
-   control. El !important les gana a los radios inline de las plantillas
-   viejas. :not([style*="50%"]) protege los círculos genuinos (icon-chip,
-   avatares, el +/- del timer de descanso). Aplica a todos los scopes
-   MK III que siguen vivos hasta su fase. */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :is(.card, .list-row, .chaflan) {
-  border-radius: var(--o-radius-card) !important;
-  clip-path: none !important;
-}
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :is(button, input, select, textarea):not(.icon-chip):not([style*="50%"]):not([class^="o-"]):not([class*=" o-"]) {
-  border-radius: var(--o-radius-control) !important;
-  clip-path: none !important;
-}
 .chaflan { border-radius: var(--o-radius-card); }
-
-/* Foco visible de los botones principales (antes un drop-shadow, porque el
-   chaflán recortaba el outline; sin chaflán vuelve el outline). */
-:is(.mk3-entreno, .mk3-finanzas, .mk3-tareas) :is(.btn-primary, .mk3-fab):focus-visible {
-  outline: 2px solid var(--o-text);
-  outline-offset: 2px;
-}
-
-/* Selector de categoría de Progreso (Entreno: GYM/Calistenia/HIIT, más
-   "Todos" en Tendencia): radio de control de Órbita y la opción activa en
-   el cian de Entreno (--cy sobre --cyb). */
-.mk3-entreno .progreso-cat {
-  flex: 1;
-  padding: 9px 6px;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--o-radius-control);
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 12px;
-  cursor: pointer;
-}
-.mk3-entreno .progreso-cat.active {
-  border-color: var(--cy);
-  background: var(--cyb);
-  color: var(--cy-t);
-}
-.mk3-entreno .progreso-cat:focus-visible {
-  outline: 2px solid var(--o-text);
-  outline-offset: 2px;
-  border-color: var(--cy);
-}
 
 /* Vida extra de la racha global (escudos). Acento de Hábitos (--vi): las
    vidas viven en el reactor de Hábitos y se resumen en el chip de Hoy.
@@ -536,32 +418,6 @@ input[type="date"] { color-scheme: dark; }
 }
 .alerta-caja-mas { color: var(--text-secondary); }
 
-/* Resto de Progreso y badges de Entreno: rectos, como todo lo que no es
-   jerarquía principal (ver la regla "recto" de arriba). Antes eran
-   border-radius inline (14px el contenedor de pestañas, 18px/8px la
-   tarjeta y la nota de Tendencia) o el 4px global de .badge. */
-.mk3-entreno .badge { border-radius: var(--o-radius-chip); }
-.mk3-entreno .progreso-tabs {
-  display: flex;
-  gap: 6px;
-  background: var(--surface-1);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--o-radius-control);
-  padding: 5px;
-  margin-bottom: 22px;
-  overflow-x: auto;
-}
-.mk3-entreno .progreso-tendencia-card { padding: 18px; }
-.mk3-entreno .progreso-tendencia-info {
-  margin-top: 12px;
-  padding: 10px;
-  background: var(--surface-2);
-  border-radius: var(--o-radius-card);
-  font-size: 11px;
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
 /* Hoja inferior (bottom sheet) — Gasto/Ingreso/Ahorro/Transferir y el alta
    de hábito. Con el teclado abierto, un modal centrado queda partido a la
    mitad; una hoja que sube desde abajo deja el campo justo sobre el
@@ -598,24 +454,12 @@ input[type="date"] { color-scheme: dark; }
   background-color: var(--o-sheet) !important;
 }
 
-/* Etiquetas de categoría/sección: todas las que ya se escribieron con
-   text-transform: uppercase inline pasan a 11px / tracking 2px. */
-.mk3-entreno [style*="text-transform: uppercase"],
-.mk3-finanzas [style*="text-transform: uppercase"],
-.mk3-tareas [style*="text-transform: uppercase"] {
-  font-size: 11px !important;
-  letter-spacing: 2px !important;
-  font-family: var(--font-display) !important;
-}
-
 /* ============================================================
    Finanzas — rediseño visual (referencia: vanguard-finanzas-module/).
    Patrones genéricos de layout (eyebrow tags, stats grid, listas de
    fila plana, budget cards, empty states) — no dependen de datos, por
    eso viven acá como utilidades en vez de estar inline en finanzas.js.
-   El chaflán/color ámbar ya los pone el bloque MK III de arriba
-   (.mk3-finanzas .card / button / input / select): estas clases
-   solo definen tipografía y layout, no geometría ni acento.
+   Estas clases solo definen tipografía y layout, no geometría ni acento.
    ============================================================ */
 .fin-eyebrow { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em; color: var(--text-secondary); margin: 0; }
 
@@ -753,22 +597,6 @@ html[data-tema="gris"] :is(.btn-primary, #confirm-ok)[style*="state-high"] {
    que siempre. */
 html[data-tema="gris"] .fin-amt--gasto { color: var(--state-high-t) !important; }
 
-
-/* Títulos y números destacados (h1–h4, .num; en Finanzas también
-   .fin-stat-value) con el acento del módulo, como texto. Dos partes, las
-   dos sin especificidad (:where) para no pisar ningún color propio:
-   - el color por defecto para los que no declaran uno;
-   - --text-primary/--t1 pasan al acento dentro de ellos, así los que
-     declaran el texto principal también lo toman.
-   Los que ya traen un color de texto (dinero en verde o rojo, alertas,
-   etiquetas de acento, texto secundario) lo conservan. Hoy y
-   Configuración no entran: van en blanco. */
-:where(html[data-tema="gris"] .mk3-entreno) :is(h1, h2, h3, h4, .num) { --text-primary: var(--cy-t); --t1: var(--cy-t); }
-:where(html[data-tema="gris"] .mk3-entreno :is(h1, h2, h3, h4, .num)) { color: var(--cy-t); }
-:where(html[data-tema="gris"] .mk3-finanzas) :is(h1, h2, h3, h4, .num, .fin-stat-value) { --text-primary: var(--am-t); --t1: var(--am-t); }
-:where(html[data-tema="gris"] .mk3-finanzas :is(h1, h2, h3, h4, .num, .fin-stat-value)) { color: var(--am-t); }
-:where(html[data-tema="gris"] .mk3-tareas) :is(h1, h2, h3, h4, .num) { --text-primary: var(--vi-t); --t1: var(--vi-t); }
-:where(html[data-tema="gris"] .mk3-tareas :is(h1, h2, h3, h4, .num)) { color: var(--vi-t); }
 
 /* Teclado numérico y chips de los formularios de Finanzas (Gasto, Ingreso,
    Ahorro) y la entrada del check de su confirmación. Antes vivían en el
