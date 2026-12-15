@@ -51,14 +51,14 @@ export function cssVar(name) {
 // Paleta de acentos ya usada en el resto de la app, resuelta a valores reales.
 export function appPalette() {
   return {
-    purple: cssVar('--accent-purple'),
-    teal: cssVar('--accent-teal'),
-    blue: cssVar('--accent-blue'),
-    orange: cssVar('--accent-orange'),
-    high: cssVar('--state-high'),
-    medium: cssVar('--state-medium'),
-    low: cssVar('--state-low'),
-    success: cssVar('--state-success'),
+    purple: cssVar('--o-chart-oro'),
+    teal: cssVar('--o-chart-cian'),
+    blue: cssVar('--o-chart-azul'),
+    orange: cssVar('--o-chart-naranja'),
+    high: cssVar('--o-chart-alto'),
+    medium: cssVar('--o-chart-medio'),
+    low: cssVar('--o-chart-bajo'),
+    success: cssVar('--o-chart-exito'),
     textSecondary: cssVar('--o-text-2'),
     surfaceBorder: cssVar('--o-line')
   };

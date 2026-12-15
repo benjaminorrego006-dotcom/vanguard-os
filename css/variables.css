@@ -93,6 +93,17 @@
   --state-low: #22C55E;
   --state-success: #22C55E;
 
+  /* --- Colores de gráficos (charts.js): conservan el color histórico de
+     los gráficos; en modo sobrio pasan a grises (abajo). --- */
+  --o-chart-oro: #C9A24A;
+  --o-chart-cian: #06B6D4;
+  --o-chart-azul: #3B82F6;
+  --o-chart-naranja: #F59E0B;
+  --o-chart-alto: #EF4444;
+  --o-chart-medio: #F59E0B;
+  --o-chart-bajo: #22C55E;
+  --o-chart-exito: #22C55E;
+
   /* --- Superficies vidrio (glassmorphism, tipo iOS) --- */
   --glass-bg: rgba(20, 20, 28, 0.72);
   --glass-border: rgba(245, 245, 247, 0.08);
@@ -210,6 +221,15 @@ html[data-tema="gris"] {
   --state-medium: #9C9CA2;
   --state-low: #A8A8AE;
   --state-success: #A8A8AE;
+
+  --o-chart-oro: #D0D0D4;
+  --o-chart-cian: #B4B4BA;
+  --o-chart-azul: #7A7A80;
+  --o-chart-naranja: #9C9CA2;
+  --o-chart-alto: #8E8E94;
+  --o-chart-medio: #9C9CA2;
+  --o-chart-bajo: #A8A8AE;
+  --o-chart-exito: #A8A8AE;
   --fondo-alerta: #8E8E94;
   --fondo-exito: #A8A8AE;
   --fondo-aviso: #9C9CA2;
