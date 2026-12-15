@@ -630,21 +630,6 @@ class Router {
       else item.removeAttribute('aria-current');
     });
 
-    // Vanguard MK III (paleta/tipografía/geometría nuevas): rollout
-    // completo — Entreno, Finanzas y Tareas. Ver los bloques
-    // .mk3-entreno / .mk3-finanzas / .mk3-tareas en
-    // components.css: se activan acá porque es el único punto por el que
-    // pasa toda navegación, sin importar qué vista la dispare. El scope
-    // vive en this.root (el contenedor de la vista montada, no en
-    // <html>) — preparación para la pantalla única que viene después,
-    // donde varios módulos van a estar montados a la vez, cada uno en su
-    // propio contenedor con su propio scope, sin pisarse entre ellos.
-    // Hábitos, Plan, Finanzas y Entreno ya son Órbita (Fases 6 a 9): sus
-    // vistas llevan .o-mod-* y no usan ámbito MK III en #view-root. Las
-    // sub-pantallas y hojas de Entreno que siguen en MK III van dentro de un
-    // contenedor .mk3-entreno de la propia vista hasta que se migren.
-    this.root.classList.remove('mk3-entreno');
-
     try {
 
       // Limpia la vista saliente ANTES de tirar su HTML (que se lleva sus

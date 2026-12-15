@@ -7,7 +7,7 @@
    vistas previas (plantilla y rutina generada) y los formularios de
    rutina; después el historial, el progreso completo y Cuerpo (9c), la
    sesión activa (9d) y, desde la 9e, las hojas, el temporizador de HIIT y
-   el descanso activo. Ya nada de Entreno usa el ámbito .mk3-entreno.
+   el descanso activo. Todo Entreno usa solo tokens --o-*.
    ===================================================================== */
 
 .o-ent .o-tabs { margin-bottom: var(--o-sp-5); }

@@ -6,8 +6,8 @@
    Recurrentes usan el layout lista + detalle (orbita.css, .o-ld*). Acento
    del módulo (ámbar → naranjo) vía .o-mod-finanzas; rojo solo para
    alertas reales (saldo negativo, sobregiro, cobro que no alcanza), siempre
-   con ícono y texto. Las hojas de formulario siguen con MK III dentro de
-   .mk3-finanzas hasta que se migren.
+   con ícono y texto. Todo Finanzas, hojas de formulario incluidas, usa solo
+   tokens --o-*.
    ===================================================================== */
 
 .o-fin > #fin-cuerpo > .o-tabs { margin-bottom: var(--o-sp-5); }

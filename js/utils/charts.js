@@ -36,22 +36,11 @@ export function ensureChartJs() {
 // Resuelve una variable CSS (--accent-purple, etc.) a su valor real, porque
 // el canvas 2D no entiende var(--x) como fillStyle/borderColor.
 //
-// OJO: se lee de #view-root, NO de document.documentElement. Desde el
-// refactor que bajó el scope de Vanguard MK III de <html> a #view-root
-// (ver app.js: this.root.classList.toggle('mk3-entreno', ...)), las clases
-// mk3-entreno/mk3-finanzas/mk3-tareas nunca vuelven a estar en <html> —
-// leer de ahí devolvía siempre el valor de :root sin ninguna de las
-// redefiniciones por módulo (ej. --accent-teal quedaba fijo en su default
-// #06B6D4 en vez de heredar --cy retinteado dentro de Entreno). Los
-// gráficos que piden un token semántico (--accent-purple/--accent-teal, no
-// el token base --cy/--am/--vi directo) quedaban con el color del acento
-// de marca o el default viejo sin importar qué módulo estaba montado.
-//
-// Entreno (Fase 9a) llevaba su ámbito MK III en un contenedor de la vista
-// (.mk3-entreno); desde la 9e ya no lo tiene y se lee del contenedor del
-// módulo (.o-mod-entreno), que da los mismos valores.
+// OJO: se lee de #view-root (o del contenedor del módulo, .o-mod-entreno),
+// NO de document.documentElement: así los gráficos heredan las
+// redefiniciones de tokens por módulo en vez del valor fijo de :root.
 function ambitoGraficos() {
-  return document.querySelector('#view-root .mk3-entreno, #view-root .o-vista.o-mod-entreno') || document.getElementById('view-root') || document.documentElement;
+  return document.querySelector('#view-root .o-vista.o-mod-entreno') || document.getElementById('view-root') || document.documentElement;
 }
 
 export function cssVar(name) {
@@ -76,14 +65,13 @@ export function appPalette() {
 }
 
 // Familia tipográfica para texto de Chart.js (ticks, tooltips): el canvas
-// no hereda CSS, así que el toggle de Vanguard MK III (html.mk3-entreno /
-// html.mk3-finanzas / html.mk3-tareas, ver components.css) no le llega
-// solo — hay que preguntarle a la clase directamente. Devuelve undefined
-// fuera de esos scopes para que Chart.js use su propia fuente por defecto.
+// no hereda CSS, así que hay que preguntarle a la clase del módulo
+// directamente. Devuelve undefined fuera de Entreno para que Chart.js use
+// su propia fuente por defecto.
 export function chartFontFamily() {
   const scope = ambitoGraficos();
   const classes = scope.classList;
-  return (classes.contains('mk3-entreno') || classes.contains('mk3-finanzas') || classes.contains('mk3-tareas') || classes.contains('o-mod-entreno'))
+  return (classes.contains('o-mod-entreno'))
     ? "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
     : undefined;
 }

@@ -2066,7 +2066,7 @@ async function main() {
     await irA(page, 'entrenamiento');
     await page.waitForSelector('[data-ent-tab]');
     afirmar(await page.locator('.o-vista.o-mod-entreno').count() === 1, 'la vista no es Órbita');
-    afirmar(!(await page.evaluate(() => document.getElementById('view-root').classList.contains('mk3-entreno'))), '#view-root conserva .mk3-entreno');
+    afirmar(!(await page.evaluate(() => [...document.getElementById('view-root').classList].some((c) => c.startsWith('mk3-')))), '#view-root conserva un ámbito .mk3-*');
     afirmar(await pestanaEnt() === 'inicio', 'no arranca en Inicio');
     // Una categoría de Inicio abre Rutinas en esa categoría.
     await page.locator('.btn-explorar[data-cat="hiit"]').click();
@@ -2495,7 +2495,7 @@ async function main() {
           await aRutinas('hiit');
           await page.locator('#ent-rutinas .btn-iniciar-sesion').first().click();
           await page.waitForSelector('#btn-hiit-start');
-          afirmar(!(await page.$eval('#entrenamiento-sub-content', (c) => !!c.closest('.mk3-entreno') || c.classList.contains('mk3-entreno'))), `${donde}: el temporizador sigue en el ámbito MK III`);
+          afirmar(!(await page.$eval('#entrenamiento-sub-content', (c) => [c, ...(function* () { for (let p = c.parentElement; p; p = p.parentElement) yield p; })()].some((n) => [...n.classList].some((k) => k.startsWith('mk3-'))))), `${donde}: el temporizador sigue en un ámbito MK III (.mk3-*)`);
           for (const m of ['free', 'emom', 'amrap', 'tabata']) {
             await page.locator(`.hiit-mode-btn[data-mode="${m}"]`).click();
             afirmar(await page.$eval(`.hiit-mode-btn[data-mode="${m}"]`, (b) => b.getAttribute('aria-pressed') === 'true'), `${donde}: el modo ${m} no quedó marcado`);
