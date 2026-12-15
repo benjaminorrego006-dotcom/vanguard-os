@@ -25,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { AHORA_FOTO, prepararEscenario, servir } from './foto-finanzas.mjs';
+import { sembrarAzar } from './azar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const VIEWPORTS_ANIMACIONES = [
@@ -686,6 +687,7 @@ export async function probarEntreno(browser, base) {
     const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: vp.width, height: vp.height }, timezoneId: 'America/Santiago', locale: 'es-CL', serviceWorkers: 'block' });
     await context.route(/supabase\.co/, (r) => r.abort());
     await context.clock.install({ time: AHORA_FOTO });
+    await sembrarAzar(context, 1); // semilla 1: A6 pasó 3/3 (siempre hay una rutina gym con un ejercicio con PR)
     await context.addInitScript(registrarAnimados);
     await context.addInitScript(() => {
       window.__capas = { barrido: 0, destello: 0 };
