@@ -3,6 +3,7 @@ import { renderNumericKeypad, initNumericKeypad } from '../components/NumericKey
 import { Toast, ConfirmDialog } from '../utils/states.js';
 import { exportAllData } from '../utils/backup.js';
 import { oIcono } from '../components/orbita.js';
+import { escapeHtml } from '../utils/escape.js';
 
 const INACTIVITY_LIMIT_MS = 5 * 60 * 1000;
 const PIN_LENGTH = 4;
@@ -20,7 +21,7 @@ function dotsHtml(filled) {
 
 function renderOverlay(title, subtitle, { allowCancel = false, showForgot = true } = {}) {
   return `
-    <div id="lock-overlay" class="o-lock" role="dialog" aria-modal="true" aria-label="${title}">
+    <div id="lock-overlay" class="o-lock" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
       ${allowCancel ? `<button id="btn-lock-cancel" type="button" class="o-lock-cerrar" aria-label="Cancelar">${oIcono('cerrar')}</button>` : ''}
       <h1 class="o-lock-titulo">${title}</h1>
       <p class="o-lock-sub">${subtitle}</p>

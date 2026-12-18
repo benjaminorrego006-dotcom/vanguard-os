@@ -74,8 +74,7 @@ export function renderResultados(res, consulta) {
 }
 
 // Ficha de un ejercicio: datos del catálogo, en qué rutinas está y su
-// progreso (el mismo detalle que se abre durante la sesión; sigue en
-// MK III hasta la 9c, dentro de .mk3-entreno).
+// progreso (el mismo detalle que se abre durante la sesión).
 export const FICHA_CHART_ID = 'ficha-ejercicio-chart';
 
 export function rutinasConEjercicio(rutinas, nombre) {
