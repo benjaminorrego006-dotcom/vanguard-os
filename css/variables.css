@@ -405,6 +405,7 @@ html[data-tema="gris"] {
   --o-vista-entra: 200ms; /* …y la nueva sube y aparece */
   --o-move-vista: 8px;
   --o-switch-borde: 2px;
+  --o-lock-borde: 2px;  /* borde de los puntos del PIN */
   --o-disabled: 0.45;   /* opacidad de un control deshabilitado */
 }
 

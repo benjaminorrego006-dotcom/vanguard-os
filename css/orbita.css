@@ -495,7 +495,7 @@ html[data-tema="gris"] .o-mision { background-image: none; }
 .o-lock-puntos.shake { animation: o-lock-tiembla var(--o-dur-4) var(--o-ease-out); }
 .o-lock-punto {
   width: var(--o-sp-4); height: var(--o-sp-4); box-sizing: border-box;
-  border: 2px solid var(--o-text-2); border-radius: var(--o-radius-circle); background: transparent;
+  border: var(--o-lock-borde) solid var(--o-text-2); border-radius: var(--o-radius-circle); background: transparent;
   transition: background-color var(--o-dur-1) var(--o-ease-out), border-color var(--o-dur-1) var(--o-ease-out);
 }
 .o-lock-punto--lleno { background: var(--o-text); border-color: var(--o-text); }
@@ -647,6 +647,5 @@ html[data-tema="gris"] .o-rit-ico { background: var(--o-surface-2); color: var(-
 html[data-tema="gris"] .o-rit-campo--lleno::before, html[data-tema="gris"] .o-rit-barra > span { background: var(--o-text-2); }
 html[data-tema="gris"] .o-rit :is(.o-input:focus, .o-chip[aria-pressed="true"]) { border-color: var(--o-text-2); }
 html[data-tema="gris"] .o-rit { --o-mod: var(--o-text-2); --o-mod-t: var(--o-text); }
-/* El root de la app sigue con .mk3-ritual (app.js:644) y su regla :where de modo gris pinta los títulos con el acento viejo. */
 html[data-tema="gris"] .o-rit .o-mod-titulo { color: var(--o-text); }
 @media (min-width: 768px) { .o-rit { gap: var(--o-sp-4); } }

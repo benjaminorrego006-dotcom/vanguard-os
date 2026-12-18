@@ -193,6 +193,25 @@ export function mountOnboardingInicial() {
 
   document.getElementById('btn-onboarding-inicial-finalizar').addEventListener('click', () => cerrarOnboarding(modal));
 
+  // Trampa de foco: Tab / Shift+Tab circulan entre los botones visibles del diálogo.
+  modal.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...modal.querySelectorAll('button:not([disabled])')].filter(b => !b.closest('[hidden]'));
+    if (!items.length) return;
+    const primero = items[0];
+    const ultimo = items[items.length - 1];
+    if (!modal.contains(document.activeElement)) {
+      e.preventDefault();
+      primero.focus();
+    } else if (e.shiftKey && document.activeElement === primero) {
+      e.preventDefault();
+      ultimo.focus();
+    } else if (!e.shiftKey && document.activeElement === ultimo) {
+      e.preventDefault();
+      primero.focus();
+    }
+  });
+
   // history.js (id + clase open) empuja la entrada de historial; "atrás" o
   // Escape le sacan «open»: ahí se da por visto, igual que Saltar.
   let abierto = false;
